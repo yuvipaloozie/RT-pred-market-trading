@@ -1,0 +1,4794 @@
+{
+  "generated_at": "2026-12-19T00:59:33.636421+00:00",
+  "universe": {
+    "n_events": 92,
+    "n_contracts": 1111,
+    "date_min": "2024-04-01",
+    "date_max": "2026-12-14",
+    "total_volume_contracts": 70761434.0,
+    "avg_strikes_per_movie": 12.08,
+    "median_spread_cents": 3.0,
+    "p75_spread_cents": 5.0,
+    "spread_by_bucket": [
+      {
+        "bucket": "00-10%",
+        "n_candles": 930,
+        "median_spread_c": 2.0,
+        "p75_spread_c": 4.0,
+        "mean_spread_c": 3.03
+      },
+      {
+        "bucket": "10-20%",
+        "n_candles": 583,
+        "median_spread_c": 3.0,
+        "p75_spread_c": 6.0,
+        "mean_spread_c": 4.72
+      },
+      {
+        "bucket": "20-30%",
+        "n_candles": 552,
+        "median_spread_c": 4.0,
+        "p75_spread_c": 6.0,
+        "mean_spread_c": 5.12
+      },
+      {
+        "bucket": "30-40%",
+        "n_candles": 372,
+        "median_spread_c": 3.0,
+        "p75_spread_c": 5.0,
+        "mean_spread_c": 4.9
+      },
+      {
+        "bucket": "40-50%",
+        "n_candles": 517,
+        "median_spread_c": 3.0,
+        "p75_spread_c": 5.0,
+        "mean_spread_c": 4.43
+      },
+      {
+        "bucket": "50-60%",
+        "n_candles": 506,
+        "median_spread_c": 3.0,
+        "p75_spread_c": 6.0,
+        "mean_spread_c": 4.96
+      },
+      {
+        "bucket": "60-70%",
+        "n_candles": 559,
+        "median_spread_c": 4.0,
+        "p75_spread_c": 6.0,
+        "mean_spread_c": 5.87
+      },
+      {
+        "bucket": "70-80%",
+        "n_candles": 614,
+        "median_spread_c": 4.0,
+        "p75_spread_c": 6.0,
+        "mean_spread_c": 5.29
+      },
+      {
+        "bucket": "80-90%",
+        "n_candles": 828,
+        "median_spread_c": 3.0,
+        "p75_spread_c": 6.0,
+        "mean_spread_c": 4.69
+      },
+      {
+        "bucket": "90-100%",
+        "n_candles": 1353,
+        "median_spread_c": 3.0,
+        "p75_spread_c": 4.0,
+        "mean_spread_c": 3.29
+      }
+    ]
+  },
+  "horizons": {
+    "h7": {
+      "label": "T-7d (Pre-Embargo)",
+      "n_contracts": 285,
+      "n_events": 85,
+      "brier": 0.08305,
+      "brier_reliability": 0.01177,
+      "brier_resolution": 0.17855,
+      "brier_uncertainty": 0.24997,
+      "mean_p": 0.5659,
+      "mean_y": 0.5053,
+      "yes_bias": {
+        "point": -0.06063157894736841,
+        "ci_low": -0.09876361405575186,
+        "ci_high": -0.02130851063829789,
+        "p_val": 0.001,
+        "se": 0.0199742382226922
+      },
+      "logit_alpha": {
+        "point": -0.9198749537917061,
+        "ci_low": -1.663360929827514,
+        "ci_high": -0.35530715540143837,
+        "p_val": 0.0,
+        "se": 0.3321724840876349
+      },
+      "logit_beta": {
+        "point": 1.5805955950938475,
+        "ci_low": 1.3199733856327467,
+        "ci_high": 2.1397031212600295,
+        "p_val": 0.0,
+        "se": 0.2148698136142272
+      },
+      "calibration_bins": [
+        {
+          "bin": "0-10%",
+          "n": 53,
+          "mean_p": 0.0379,
+          "realized_y": 0.0,
+          "bias_y_minus_p": -0.0379,
+          "median_spread": 0.01
+        },
+        {
+          "bin": "10-20%",
+          "n": 25,
+          "mean_p": 0.1306,
+          "realized_y": 0.0,
+          "bias_y_minus_p": -0.1306,
+          "median_spread": 0.02
+        },
+        {
+          "bin": "20-30%",
+          "n": 18,
+          "mean_p": 0.2283,
+          "realized_y": 0.1111,
+          "bias_y_minus_p": -0.1172,
+          "median_spread": 0.025
+        },
+        {
+          "bin": "30-40%",
+          "n": 13,
+          "mean_p": 0.34,
+          "realized_y": 0.2308,
+          "bias_y_minus_p": -0.1092,
+          "median_spread": 0.04
+        },
+        {
+          "bin": "40-50%",
+          "n": 12,
+          "mean_p": 0.4533,
+          "realized_y": 0.25,
+          "bias_y_minus_p": -0.2033,
+          "median_spread": 0.03
+        },
+        {
+          "bin": "50-60%",
+          "n": 10,
+          "mean_p": 0.559,
+          "realized_y": 0.3,
+          "bias_y_minus_p": -0.259,
+          "median_spread": 0.04
+        },
+        {
+          "bin": "60-70%",
+          "n": 18,
+          "mean_p": 0.6406,
+          "realized_y": 0.3889,
+          "bias_y_minus_p": -0.2517,
+          "median_spread": 0.025
+        },
+        {
+          "bin": "70-80%",
+          "n": 19,
+          "mean_p": 0.7426,
+          "realized_y": 0.7368,
+          "bias_y_minus_p": -0.0058,
+          "median_spread": 0.05
+        },
+        {
+          "bin": "80-90%",
+          "n": 24,
+          "mean_p": 0.8473,
+          "realized_y": 0.7917,
+          "bias_y_minus_p": -0.0556,
+          "median_spread": 0.03
+        },
+        {
+          "bin": "90-100%",
+          "n": 93,
+          "mean_p": 0.9728,
+          "realized_y": 1.0,
+          "bias_y_minus_p": 0.0272,
+          "median_spread": 0.01
+        }
+      ]
+    },
+    "h3": {
+      "label": "T-3d (Embargo Window)",
+      "n_contracts": 370,
+      "n_events": 88,
+      "brier": 0.0354,
+      "brier_reliability": 0.0038,
+      "brier_resolution": 0.21754,
+      "brier_uncertainty": 0.24982,
+      "mean_p": 0.5148,
+      "mean_y": 0.5135,
+      "yes_bias": {
+        "point": -0.0012432432432432402,
+        "ci_low": -0.02299395754716981,
+        "ci_high": 0.021331322994084603,
+        "p_val": 0.917,
+        "se": 0.011346695870821905
+      },
+      "logit_alpha": {
+        "point": -0.0471651253503719,
+        "ci_low": -0.849437423711753,
+        "ci_high": 0.5890606068237323,
+        "p_val": 0.848,
+        "se": 0.3772551723728625
+      },
+      "logit_beta": {
+        "point": 1.3964340705363127,
+        "ci_low": 1.10623366962527,
+        "ci_high": 2.121772809074264,
+        "p_val": 0.0,
+        "se": 0.2635308095494765
+      },
+      "calibration_bins": [
+        {
+          "bin": "0-10%",
+          "n": 140,
+          "mean_p": 0.0204,
+          "realized_y": 0.0071,
+          "bias_y_minus_p": -0.0133,
+          "median_spread": 0.01
+        },
+        {
+          "bin": "10-20%",
+          "n": 17,
+          "mean_p": 0.1388,
+          "realized_y": 0.0,
+          "bias_y_minus_p": -0.1388,
+          "median_spread": 0.04
+        },
+        {
+          "bin": "20-30%",
+          "n": 10,
+          "mean_p": 0.246,
+          "realized_y": 0.2,
+          "bias_y_minus_p": -0.046,
+          "median_spread": 0.045
+        },
+        {
+          "bin": "30-40%",
+          "n": 3,
+          "mean_p": 0.3533,
+          "realized_y": 0.3333,
+          "bias_y_minus_p": -0.02,
+          "median_spread": 0.04
+        },
+        {
+          "bin": "40-50%",
+          "n": 7,
+          "mean_p": 0.4314,
+          "realized_y": 0.2857,
+          "bias_y_minus_p": -0.1457,
+          "median_spread": 0.04
+        },
+        {
+          "bin": "50-60%",
+          "n": 7,
+          "mean_p": 0.5357,
+          "realized_y": 0.8571,
+          "bias_y_minus_p": 0.3214,
+          "median_spread": 0.24
+        },
+        {
+          "bin": "60-70%",
+          "n": 10,
+          "mean_p": 0.643,
+          "realized_y": 0.7,
+          "bias_y_minus_p": 0.057,
+          "median_spread": 0.03
+        },
+        {
+          "bin": "70-80%",
+          "n": 6,
+          "mean_p": 0.7108,
+          "realized_y": 0.8333,
+          "bias_y_minus_p": 0.1225,
+          "median_spread": 0.03
+        },
+        {
+          "bin": "80-90%",
+          "n": 17,
+          "mean_p": 0.8465,
+          "realized_y": 0.8235,
+          "bias_y_minus_p": -0.0229,
+          "median_spread": 0.05
+        },
+        {
+          "bin": "90-100%",
+          "n": 153,
+          "mean_p": 0.9795,
+          "realized_y": 0.9935,
+          "bias_y_minus_p": 0.0139,
+          "median_spread": 0.01
+        }
+      ]
+    },
+    "h1": {
+      "label": "T-1d (Post-Embargo)",
+      "n_contracts": 376,
+      "n_events": 88,
+      "brier": 0.0125,
+      "brier_reliability": 0.00359,
+      "brier_resolution": 0.24051,
+      "brier_uncertainty": 0.24982,
+      "mean_p": 0.5232,
+      "mean_y": 0.5133,
+      "yes_bias": {
+        "point": -0.009933510638297869,
+        "ci_low": -0.0226268014333567,
+        "ci_high": 0.0008116919092785529,
+        "p_val": 0.075,
+        "se": 0.005933811600345064
+      },
+      "logit_alpha": {
+        "point": -0.9831950121897939,
+        "ci_low": -5.496482625756715,
+        "ci_high": 0.358736453268869,
+        "p_val": 0.124,
+        "se": 18.97922585835062
+      },
+      "logit_beta": {
+        "point": 1.7204520199273086,
+        "ci_low": 1.4436578582211486,
+        "ci_high": 23.028706916340987,
+        "p_val": 0.0,
+        "se": 23.358296184877105
+      },
+      "calibration_bins": [
+        {
+          "bin": "0-10%",
+          "n": 166,
+          "mean_p": 0.0147,
+          "realized_y": 0.0,
+          "bias_y_minus_p": -0.0147,
+          "median_spread": 0.01
+        },
+        {
+          "bin": "10-20%",
+          "n": 5,
+          "mean_p": 0.156,
+          "realized_y": 0.0,
+          "bias_y_minus_p": -0.156,
+          "median_spread": 0.12
+        },
+        {
+          "bin": "20-30%",
+          "n": 1,
+          "mean_p": 0.21,
+          "realized_y": 0.0,
+          "bias_y_minus_p": -0.21,
+          "median_spread": 0.11
+        },
+        {
+          "bin": "30-40%",
+          "n": 6,
+          "mean_p": 0.3483,
+          "realized_y": 0.3333,
+          "bias_y_minus_p": -0.015,
+          "median_spread": 0.015
+        },
+        {
+          "bin": "40-50%",
+          "n": 4,
+          "mean_p": 0.4475,
+          "realized_y": 0.25,
+          "bias_y_minus_p": -0.1975,
+          "median_spread": 0.025
+        },
+        {
+          "bin": "60-70%",
+          "n": 2,
+          "mean_p": 0.665,
+          "realized_y": 0.0,
+          "bias_y_minus_p": -0.665,
+          "median_spread": 0.13
+        },
+        {
+          "bin": "70-80%",
+          "n": 3,
+          "mean_p": 0.7533,
+          "realized_y": 0.6667,
+          "bias_y_minus_p": -0.0867,
+          "median_spread": 0.07
+        },
+        {
+          "bin": "80-90%",
+          "n": 4,
+          "mean_p": 0.8575,
+          "realized_y": 0.75,
+          "bias_y_minus_p": -0.1075,
+          "median_spread": 0.09
+        },
+        {
+          "bin": "90-100%",
+          "n": 185,
+          "mean_p": 0.9859,
+          "realized_y": 1.0,
+          "bias_y_minus_p": 0.0141,
+          "median_spread": 0.01
+        }
+      ]
+    }
+  },
+  "implied_cdf": {
+    "h7": {
+      "label": "T-7d",
+      "n_movies": 51,
+      "mean_error": -3.25,
+      "median_error": -2.763,
+      "std_error": 11.355,
+      "t_stat": -2.044,
+      "p_val": 0.041,
+      "mae": 8.85,
+      "rmse": 11.7,
+      "frac_market_overestimated": 0.5686,
+      "mono_violations": 0,
+      "mono_pairs": 176,
+      "all_movies": [
+        {
+          "event": "KXRT-OTH",
+          "title": "Other Mommy Rotten Tomatoes score?",
+          "actual": 17.0,
+          "implied": 51.7,
+          "error": -34.7,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTMOANA2",
+          "title": "Moana 2 Rotten Tomatoes score?",
+          "actual": 65.0,
+          "implied": 69.07,
+          "error": -4.07,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-KLA",
+          "title": "Klara and the Sun Rotten Tomatoes score?",
+          "actual": 25.0,
+          "implied": 29.49,
+          "error": -4.49,
+          "n_strikes": 9
+        },
+        {
+          "event": "KXRTCONJURING",
+          "title": "The Conjuring: Last Rites Rotten Tomatoes score?",
+          "actual": 56.0,
+          "implied": 63.75,
+          "error": -7.75,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTNOSFERATU",
+          "title": "Nosferatu Rotten Tomatoes score?",
+          "actual": 86.0,
+          "implied": 87.65,
+          "error": -1.65,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-EBE",
+          "title": "Ebenezer Rotten Tomatoes score?",
+          "actual": 54.0,
+          "implied": 42.45,
+          "error": 11.55,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTWEAPONS",
+          "title": "Weapons Rotten Tomatoes score?",
+          "actual": 95.0,
+          "implied": 91.22,
+          "error": 3.78,
+          "n_strikes": 3
+        },
+        {
+          "event": "RTWATCHERS",
+          "title": "The Watchers Rotten Tomatoes score?",
+          "actual": 29.0,
+          "implied": 49.67,
+          "error": -20.67,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTMINECRAFT",
+          "title": "A Minecraft Movie Rotten Tomatoes score?",
+          "actual": 47.0,
+          "implied": 46.58,
+          "error": 0.42,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTTHERUNNINGMAN",
+          "title": "The Running Man Rotten Tomatoes score?",
+          "actual": 65.0,
+          "implied": 76.65,
+          "error": -11.65,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTHONEYDONT",
+          "title": "Honey Don't! Rotten Tomatoes score?",
+          "actual": 45.0,
+          "implied": 47.76,
+          "error": -2.76,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-HUN",
+          "title": "The Hunger Games: Sunrise on the Reaping Rotten Tomatoes score?",
+          "actual": 69.0,
+          "implied": 72.26,
+          "error": -3.26,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTWICKED",
+          "title": "Wicked Rotten Tomatoes score?",
+          "actual": 90.0,
+          "implied": 84.08,
+          "error": 5.92,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRT-FOC",
+          "title": "Focker-In-Law Rotten Tomatoes score?",
+          "actual": 33.0,
+          "implied": 43.25,
+          "error": -10.25,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-IPL",
+          "title": "I Play Rocky Rotten Tomatoes score?",
+          "actual": 89.0,
+          "implied": 85.13,
+          "error": 3.87,
+          "n_strikes": 5
+        },
+        {
+          "event": "RTSPEAKNOEVIL",
+          "title": "Speak No Evil Rotten Tomatoes score?",
+          "actual": 85.0,
+          "implied": 70.76,
+          "error": 14.24,
+          "n_strikes": 4
+        },
+        {
+          "event": "RTBEETLEJUICE",
+          "title": "Beetlejuice Beetlejuice Rotten Tomatoes score?",
+          "actual": 76.0,
+          "implied": 76.1,
+          "error": -0.1,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-WILD",
+          "title": "Wild Horse Nine Rotten Tomatoes score?",
+          "actual": 94.0,
+          "implied": 89.73,
+          "error": 4.27,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRT-ZER",
+          "title": "ZERO A.D.: The Birth of Christ Rotten Tomatoes score?",
+          "actual": 44.0,
+          "implied": 51.5,
+          "error": -7.5,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRT-YOUC",
+          "title": "You Can See Everything Rotten Tomatoes score?",
+          "actual": 99.0,
+          "implied": 96.55,
+          "error": 2.45,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTREGRETTINGYOU",
+          "title": "Regretting You Rotten Tomatoes score?",
+          "actual": 30.0,
+          "implied": 57.25,
+          "error": -27.25,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-VIO",
+          "title": "Violent Night 2 Rotten Tomatoes score?",
+          "actual": 43.0,
+          "implied": 46.06,
+          "error": -3.06,
+          "n_strikes": 5
+        },
+        {
+          "event": "RTREAGAN",
+          "title": "Reagan Rotten Tomatoes score?",
+          "actual": 18.0,
+          "implied": 28.55,
+          "error": -10.55,
+          "n_strikes": 3
+        },
+        {
+          "event": "RTBORDERLANDS",
+          "title": "Borderlands Rotten Tomatoes score?",
+          "actual": 9.0,
+          "implied": 38.62,
+          "error": -29.62,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-SOC",
+          "title": "The Social Reckoning Rotten Tomatoes score?",
+          "actual": 55.0,
+          "implied": 72.52,
+          "error": -17.52,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTSMURFS",
+          "title": "Smurfs Rotten Tomatoes score?",
+          "actual": 21.0,
+          "implied": 37.45,
+          "error": -16.45,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTREDONE",
+          "title": "Red One Rotten Tomatoes score?",
+          "actual": 33.0,
+          "implied": 36.12,
+          "error": -3.12,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-ONL",
+          "title": "The Only Living Pickpocket in New York Rotten Tomatoes score?",
+          "actual": 97.0,
+          "implied": 92.76,
+          "error": 4.24,
+          "n_strikes": 7
+        },
+        {
+          "event": "KXMISSIONIMPOSSIBLE",
+          "title": "Mission: Impossible \u00e2\u0080\u0093 The Final Reckoning Rotten Tomatoes score?",
+          "actual": 80.0,
+          "implied": 71.66,
+          "error": 8.34,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-WILDW",
+          "title": "Wildwood Rotten Tomatoes score?",
+          "actual": 100.0,
+          "implied": 88.03,
+          "error": 11.97,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-CAT",
+          "title": "The Cat in the Hat Rotten Tomatoes score?",
+          "actual": 47.0,
+          "implied": 70.43,
+          "error": -23.43,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-CLA",
+          "title": "Clayface Rotten Tomatoes score?",
+          "actual": 76.0,
+          "implied": 78.2,
+          "error": -2.2,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTBLACKPHONE2",
+          "title": "Black Phone 2 Rotten Tomatoes score?",
+          "actual": 74.0,
+          "implied": 81.47,
+          "error": -7.47,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-HEX",
+          "title": "Hexed Rotten Tomatoes score?",
+          "actual": 65.0,
+          "implied": 59.53,
+          "error": 5.47,
+          "n_strikes": 7
+        },
+        {
+          "event": "RTAPES",
+          "title": "Kingdom of the Planet of the Apes Rotten Tomatoes score?",
+          "actual": 81.0,
+          "implied": 68.17,
+          "error": 12.83,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTCAPTAINAMERICA",
+          "title": "Captain America: Brave New World Rotten Tomatoes score?",
+          "actual": 51.0,
+          "implied": 65.95,
+          "error": -14.95,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-SENS",
+          "title": "Sense and Sensibility Rotten Tomatoes score?",
+          "actual": 76.0,
+          "implied": 75.7,
+          "error": 0.3,
+          "n_strikes": 5
+        },
+        {
+          "event": "RTBLITZ",
+          "title": "Blitz Rotten Tomatoes score?",
+          "actual": 77.0,
+          "implied": 79.95,
+          "error": -2.95,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTZOOTOPIA2",
+          "title": "Zootopia 2 Rotten Tomatoes score?",
+          "actual": 91.0,
+          "implied": 86.51,
+          "error": 4.49,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTPREDATORBADLANDS",
+          "title": "Predator: Badlands Rotten Tomatoes score?",
+          "actual": 85.0,
+          "implied": 75.64,
+          "error": 9.36,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-MON",
+          "title": "The Mongoose Rotten Tomatoes score?",
+          "actual": 29.0,
+          "implied": 34.38,
+          "error": -5.38,
+          "n_strikes": 3
+        },
+        {
+          "event": "RTQUIETPLACEDAYONE",
+          "title": "A Quiet Place: Day One Rotten Tomatoes score?",
+          "actual": 85.0,
+          "implied": 73.03,
+          "error": 11.97,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-WHA",
+          "title": "Whalefall Rotten Tomatoes score?",
+          "actual": 70.0,
+          "implied": 74.2,
+          "error": -4.2,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRT-FUR",
+          "title": "The Further Mis-Adventures of Cliff Booth Rotten Tomatoes score?",
+          "actual": 77.0,
+          "implied": 79.78,
+          "error": -2.78,
+          "n_strikes": 7
+        },
+        {
+          "event": "KXRTSNOWWHITE",
+          "title": "Disney's Snow White Rotten Tomatoes score?",
+          "actual": 44.0,
+          "implied": 57.89,
+          "error": -13.89,
+          "n_strikes": 8
+        },
+        {
+          "event": "KXRT-WIC",
+          "title": "Wicker Rotten Tomatoes score?",
+          "actual": 94.0,
+          "implied": 93.16,
+          "error": 0.84,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTELLAMCCAY",
+          "title": "Ella McCay Rotten Tomatoes score?",
+          "actual": 22.0,
+          "implied": 36.8,
+          "error": -14.8,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT28YEARSLATER",
+          "title": "28 Years Later Rotten Tomatoes score?",
+          "actual": 89.0,
+          "implied": 82.92,
+          "error": 6.08,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTACCOUNTANT2",
+          "title": "The Accountant 2 Rotten Tomatoes score?",
+          "actual": 78.0,
+          "implied": 68.08,
+          "error": 9.92,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTSINNERS",
+          "title": "Sinners Rotten Tomatoes score?",
+          "actual": 98.0,
+          "implied": 90.44,
+          "error": 7.56,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-GOD",
+          "title": "Godzilla Minus Zero Rotten Tomatoes score?",
+          "actual": 90.0,
+          "implied": 87.12,
+          "error": 2.88,
+          "n_strikes": 4
+        }
+      ],
+      "sample_movies": [
+        {
+          "event": "KXRT-OTH",
+          "title": "Other Mommy Rotten Tomatoes score?",
+          "actual": 17.0,
+          "implied": 51.7,
+          "error": -34.7,
+          "n_strikes": 5
+        },
+        {
+          "event": "RTBORDERLANDS",
+          "title": "Borderlands Rotten Tomatoes score?",
+          "actual": 9.0,
+          "implied": 38.62,
+          "error": -29.62,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTREGRETTINGYOU",
+          "title": "Regretting You Rotten Tomatoes score?",
+          "actual": 30.0,
+          "implied": 57.25,
+          "error": -27.25,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-CAT",
+          "title": "The Cat in the Hat Rotten Tomatoes score?",
+          "actual": 47.0,
+          "implied": 70.43,
+          "error": -23.43,
+          "n_strikes": 3
+        },
+        {
+          "event": "RTWATCHERS",
+          "title": "The Watchers Rotten Tomatoes score?",
+          "actual": 29.0,
+          "implied": 49.67,
+          "error": -20.67,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-SOC",
+          "title": "The Social Reckoning Rotten Tomatoes score?",
+          "actual": 55.0,
+          "implied": 72.52,
+          "error": -17.52,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTSMURFS",
+          "title": "Smurfs Rotten Tomatoes score?",
+          "actual": 21.0,
+          "implied": 37.45,
+          "error": -16.45,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTCAPTAINAMERICA",
+          "title": "Captain America: Brave New World Rotten Tomatoes score?",
+          "actual": 51.0,
+          "implied": 65.95,
+          "error": -14.95,
+          "n_strikes": 3
+        },
+        {
+          "event": "RTSPEAKNOEVIL",
+          "title": "Speak No Evil Rotten Tomatoes score?",
+          "actual": 85.0,
+          "implied": 70.76,
+          "error": 14.24,
+          "n_strikes": 4
+        },
+        {
+          "event": "RTAPES",
+          "title": "Kingdom of the Planet of the Apes Rotten Tomatoes score?",
+          "actual": 81.0,
+          "implied": 68.17,
+          "error": 12.83,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-WILDW",
+          "title": "Wildwood Rotten Tomatoes score?",
+          "actual": 100.0,
+          "implied": 88.03,
+          "error": 11.97,
+          "n_strikes": 5
+        },
+        {
+          "event": "RTQUIETPLACEDAYONE",
+          "title": "A Quiet Place: Day One Rotten Tomatoes score?",
+          "actual": 85.0,
+          "implied": 73.03,
+          "error": 11.97,
+          "n_strikes": 4
+        }
+      ]
+    },
+    "h3": {
+      "label": "T-3d",
+      "n_movies": 69,
+      "mean_error": 2.315,
+      "median_error": 1.093,
+      "std_error": 7.509,
+      "t_stat": 2.561,
+      "p_val": 0.0104,
+      "mae": 4.6,
+      "rmse": 7.81,
+      "frac_market_overestimated": 0.3768,
+      "mono_violations": 1,
+      "mono_pairs": 268,
+      "all_movies": [
+        {
+          "event": "KXRT-OTH",
+          "title": "Other Mommy Rotten Tomatoes score?",
+          "actual": 17.0,
+          "implied": 22.12,
+          "error": -5.12,
+          "n_strikes": 7
+        },
+        {
+          "event": "KXRTMOANA2",
+          "title": "Moana 2 Rotten Tomatoes score?",
+          "actual": 65.0,
+          "implied": 51.55,
+          "error": 13.45,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-KLA",
+          "title": "Klara and the Sun Rotten Tomatoes score?",
+          "actual": 25.0,
+          "implied": 23.14,
+          "error": 1.86,
+          "n_strikes": 12
+        },
+        {
+          "event": "KXRTCONJURING",
+          "title": "The Conjuring: Last Rites Rotten Tomatoes score?",
+          "actual": 56.0,
+          "implied": 55.35,
+          "error": 0.65,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTHAPPYGILMORE2",
+          "title": "Happy Gilmore 2 Rotten Tomatoes score?",
+          "actual": 66.0,
+          "implied": 47.77,
+          "error": 18.23,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-HOWT",
+          "title": "How to Rob a Bank Rotten Tomatoes score?",
+          "actual": 35.0,
+          "implied": 32.79,
+          "error": 2.21,
+          "n_strikes": 4
+        },
+        {
+          "event": "RTINSIDEOUT2",
+          "title": "Inside Out 2 Rotten Tomatoes score?",
+          "actual": 91.0,
+          "implied": 92.77,
+          "error": -1.77,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTNOSFERATU",
+          "title": "Nosferatu Rotten Tomatoes score?",
+          "actual": 86.0,
+          "implied": 85.83,
+          "error": 0.17,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXLASTSUMMER",
+          "title": "I Know What You Did Last Summer Rotten Tomatoes score?",
+          "actual": 38.0,
+          "implied": 37.82,
+          "error": 0.18,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTNOWYOUSEEME3",
+          "title": "Now You See Me: Now You Don't Rotten Tomatoes score?",
+          "actual": 59.0,
+          "implied": 31.95,
+          "error": 27.05,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-EBE",
+          "title": "Ebenezer Rotten Tomatoes score?",
+          "actual": 54.0,
+          "implied": 50.97,
+          "error": 3.03,
+          "n_strikes": 8
+        },
+        {
+          "event": "KXRTWEAPONS",
+          "title": "Weapons Rotten Tomatoes score?",
+          "actual": 95.0,
+          "implied": 95.13,
+          "error": -0.13,
+          "n_strikes": 3
+        },
+        {
+          "event": "RTWATCHERS",
+          "title": "The Watchers Rotten Tomatoes score?",
+          "actual": 29.0,
+          "implied": 25.65,
+          "error": 3.35,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTMINECRAFT",
+          "title": "A Minecraft Movie Rotten Tomatoes score?",
+          "actual": 47.0,
+          "implied": 46.33,
+          "error": 0.67,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTJURASSICWORLDREBIRTH",
+          "title": "Jurassic World Rebirth Rotten Tomatoes score?",
+          "actual": 52.0,
+          "implied": 50.5,
+          "error": 1.5,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTTHERUNNINGMAN",
+          "title": "The Running Man Rotten Tomatoes score?",
+          "actual": 65.0,
+          "implied": 40.55,
+          "error": 24.45,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTHONEYDONT",
+          "title": "Honey Don't! Rotten Tomatoes score?",
+          "actual": 45.0,
+          "implied": 63.42,
+          "error": -18.42,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRT-HUN",
+          "title": "The Hunger Games: Sunrise on the Reaping Rotten Tomatoes score?",
+          "actual": 69.0,
+          "implied": 70.12,
+          "error": -1.12,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTELIO",
+          "title": "Elio Rotten Tomatoes score?",
+          "actual": 84.0,
+          "implied": 81.53,
+          "error": 2.47,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTWICKED",
+          "title": "Wicked Rotten Tomatoes score?",
+          "actual": 90.0,
+          "implied": 88.63,
+          "error": 1.37,
+          "n_strikes": 7
+        },
+        {
+          "event": "KXRT-FOC",
+          "title": "Focker-In-Law Rotten Tomatoes score?",
+          "actual": 33.0,
+          "implied": 30.55,
+          "error": 2.45,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-IPL",
+          "title": "I Play Rocky Rotten Tomatoes score?",
+          "actual": 89.0,
+          "implied": 90.68,
+          "error": -1.68,
+          "n_strikes": 5
+        },
+        {
+          "event": "RTSPEAKNOEVIL",
+          "title": "Speak No Evil Rotten Tomatoes score?",
+          "actual": 85.0,
+          "implied": 86.69,
+          "error": -1.69,
+          "n_strikes": 6
+        },
+        {
+          "event": "RTBEETLEJUICE",
+          "title": "Beetlejuice Beetlejuice Rotten Tomatoes score?",
+          "actual": 76.0,
+          "implied": 77.39,
+          "error": -1.39,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-WILD",
+          "title": "Wild Horse Nine Rotten Tomatoes score?",
+          "actual": 94.0,
+          "implied": 90.35,
+          "error": 3.65,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRT-ZER",
+          "title": "ZERO A.D.: The Birth of Christ Rotten Tomatoes score?",
+          "actual": 44.0,
+          "implied": 48.46,
+          "error": -4.46,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRTSARAHSOIL",
+          "title": "Sarah's Oil Rotten Tomatoes score?",
+          "actual": 80.0,
+          "implied": 46.94,
+          "error": 33.06,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-YOUC",
+          "title": "You Can See Everything Rotten Tomatoes score?",
+          "actual": 99.0,
+          "implied": 97.05,
+          "error": 1.95,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTREGRETTINGYOU",
+          "title": "Regretting You Rotten Tomatoes score?",
+          "actual": 30.0,
+          "implied": 27.99,
+          "error": 2.01,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-VIO",
+          "title": "Violent Night 2 Rotten Tomatoes score?",
+          "actual": 43.0,
+          "implied": 37.54,
+          "error": 5.46,
+          "n_strikes": 7
+        },
+        {
+          "event": "RTREAGAN",
+          "title": "Reagan Rotten Tomatoes score?",
+          "actual": 18.0,
+          "implied": 20.36,
+          "error": -2.36,
+          "n_strikes": 3
+        },
+        {
+          "event": "RTBORDERLANDS",
+          "title": "Borderlands Rotten Tomatoes score?",
+          "actual": 9.0,
+          "implied": 7.85,
+          "error": 1.15,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRT-SOC",
+          "title": "The Social Reckoning Rotten Tomatoes score?",
+          "actual": 55.0,
+          "implied": 56.4,
+          "error": -1.4,
+          "n_strikes": 5
+        },
+        {
+          "event": "RTALIENROMULUS",
+          "title": "Alien: Romulus Rotten Tomatoes score?",
+          "actual": 82.0,
+          "implied": 79.37,
+          "error": 2.63,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTTHEHOUSEMAID",
+          "title": "The Housemaid Rotten Tomatoes score?",
+          "actual": 75.0,
+          "implied": 75.8,
+          "error": -0.8,
+          "n_strikes": 7
+        },
+        {
+          "event": "KXRTSMURFS",
+          "title": "Smurfs Rotten Tomatoes score?",
+          "actual": 21.0,
+          "implied": 23.02,
+          "error": -2.02,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTREDONE",
+          "title": "Red One Rotten Tomatoes score?",
+          "actual": 33.0,
+          "implied": 35.15,
+          "error": -2.15,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-ONL",
+          "title": "The Only Living Pickpocket in New York Rotten Tomatoes score?",
+          "actual": 97.0,
+          "implied": 92.96,
+          "error": 4.04,
+          "n_strikes": 7
+        },
+        {
+          "event": "KXMISSIONIMPOSSIBLE",
+          "title": "Mission: Impossible \u00e2\u0080\u0093 The Final Reckoning Rotten Tomatoes score?",
+          "actual": 80.0,
+          "implied": 75.82,
+          "error": 4.18,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-WILDW",
+          "title": "Wildwood Rotten Tomatoes score?",
+          "actual": 100.0,
+          "implied": 91.88,
+          "error": 8.12,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-STRA",
+          "title": "Street Fighter Rotten Tomatoes score?",
+          "actual": 42.0,
+          "implied": 48.5,
+          "error": -6.5,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTWICKEDFORGOOD",
+          "title": "Wicked: For Good Rotten Tomatoes score?",
+          "actual": 70.0,
+          "implied": 66.58,
+          "error": 3.42,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTUNBREAKABLEBOY",
+          "title": "Unbreakable Boy Rotten Tomatoes score?",
+          "actual": 45.0,
+          "implied": 41.9,
+          "error": 3.1,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-CAT",
+          "title": "The Cat in the Hat Rotten Tomatoes score?",
+          "actual": 47.0,
+          "implied": 48.77,
+          "error": -1.77,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-CLA",
+          "title": "Clayface Rotten Tomatoes score?",
+          "actual": 76.0,
+          "implied": 83.25,
+          "error": -7.25,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTBLACKPHONE2",
+          "title": "Black Phone 2 Rotten Tomatoes score?",
+          "actual": 74.0,
+          "implied": 72.97,
+          "error": 1.03,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-HEX",
+          "title": "Hexed Rotten Tomatoes score?",
+          "actual": 65.0,
+          "implied": 66.38,
+          "error": -1.38,
+          "n_strikes": 7
+        },
+        {
+          "event": "RTAPES",
+          "title": "Kingdom of the Planet of the Apes Rotten Tomatoes score?",
+          "actual": 81.0,
+          "implied": 77.33,
+          "error": 3.67,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTCAPTAINAMERICA",
+          "title": "Captain America: Brave New World Rotten Tomatoes score?",
+          "actual": 51.0,
+          "implied": 55.07,
+          "error": -4.07,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-SENS",
+          "title": "Sense and Sensibility Rotten Tomatoes score?",
+          "actual": 76.0,
+          "implied": 74.5,
+          "error": 1.5,
+          "n_strikes": 5
+        },
+        {
+          "event": "RTBLITZ",
+          "title": "Blitz Rotten Tomatoes score?",
+          "actual": 77.0,
+          "implied": 81.3,
+          "error": -4.3,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTZOOTOPIA2",
+          "title": "Zootopia 2 Rotten Tomatoes score?",
+          "actual": 91.0,
+          "implied": 87.73,
+          "error": 3.27,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTJWBALLERINA",
+          "title": "From the World of John Wick: Ballerina Rotten Tomatoes score?",
+          "actual": 75.0,
+          "implied": 70.49,
+          "error": 4.51,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTPREDATORBADLANDS",
+          "title": "Predator: Badlands Rotten Tomatoes score?",
+          "actual": 85.0,
+          "implied": 84.98,
+          "error": 0.02,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-MON",
+          "title": "The Mongoose Rotten Tomatoes score?",
+          "actual": 29.0,
+          "implied": 28.6,
+          "error": 0.4,
+          "n_strikes": 7
+        },
+        {
+          "event": "RTQUIETPLACEDAYONE",
+          "title": "A Quiet Place: Day One Rotten Tomatoes score?",
+          "actual": 85.0,
+          "implied": 79.33,
+          "error": 5.67,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-WHA",
+          "title": "Whalefall Rotten Tomatoes score?",
+          "actual": 70.0,
+          "implied": 68.91,
+          "error": 1.09,
+          "n_strikes": 8
+        },
+        {
+          "event": "KXRTCAUGHTSTEALING",
+          "title": "Caught Stealing Rotten Tomatoes score?",
+          "actual": 84.0,
+          "implied": 86.15,
+          "error": -2.15,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTROOFMAN",
+          "title": "Roofman Rotten Tomatoes score?",
+          "actual": 84.0,
+          "implied": 76.29,
+          "error": 7.71,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-FUR",
+          "title": "The Further Mis-Adventures of Cliff Booth Rotten Tomatoes score?",
+          "actual": 77.0,
+          "implied": 79.73,
+          "error": -2.73,
+          "n_strikes": 7
+        },
+        {
+          "event": "KXRTSNOWWHITE",
+          "title": "Disney's Snow White Rotten Tomatoes score?",
+          "actual": 44.0,
+          "implied": 45.25,
+          "error": -1.25,
+          "n_strikes": 11
+        },
+        {
+          "event": "KXRT-WIC",
+          "title": "Wicker Rotten Tomatoes score?",
+          "actual": 94.0,
+          "implied": 94.03,
+          "error": -0.03,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTELLAMCCAY",
+          "title": "Ella McCay Rotten Tomatoes score?",
+          "actual": 22.0,
+          "implied": 15.4,
+          "error": 6.6,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTNOBODY2",
+          "title": "Nobody 2 Rotten Tomatoes score?",
+          "actual": 76.0,
+          "implied": 77.75,
+          "error": -1.75,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT28YEARSLATER",
+          "title": "28 Years Later Rotten Tomatoes score?",
+          "actual": 89.0,
+          "implied": 90.22,
+          "error": -1.22,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRTACCOUNTANT2",
+          "title": "The Accountant 2 Rotten Tomatoes score?",
+          "actual": 78.0,
+          "implied": 63.52,
+          "error": 14.48,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTFIGHTORFLIGHT",
+          "title": "Fight or Flight Rotten Tomatoes score?",
+          "actual": 77.0,
+          "implied": 72.11,
+          "error": 4.89,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTSINNERS",
+          "title": "Sinners Rotten Tomatoes score?",
+          "actual": 98.0,
+          "implied": 90.48,
+          "error": 7.52,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-GOD",
+          "title": "Godzilla Minus Zero Rotten Tomatoes score?",
+          "actual": 90.0,
+          "implied": 89.58,
+          "error": 0.42,
+          "n_strikes": 6
+        }
+      ],
+      "sample_movies": [
+        {
+          "event": "KXRTHONEYDONT",
+          "title": "Honey Don't! Rotten Tomatoes score?",
+          "actual": 45.0,
+          "implied": 63.42,
+          "error": -18.42,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRT-CLA",
+          "title": "Clayface Rotten Tomatoes score?",
+          "actual": 76.0,
+          "implied": 83.25,
+          "error": -7.25,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-STRA",
+          "title": "Street Fighter Rotten Tomatoes score?",
+          "actual": 42.0,
+          "implied": 48.5,
+          "error": -6.5,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-OTH",
+          "title": "Other Mommy Rotten Tomatoes score?",
+          "actual": 17.0,
+          "implied": 22.12,
+          "error": -5.12,
+          "n_strikes": 7
+        },
+        {
+          "event": "KXRT-ZER",
+          "title": "ZERO A.D.: The Birth of Christ Rotten Tomatoes score?",
+          "actual": 44.0,
+          "implied": 48.46,
+          "error": -4.46,
+          "n_strikes": 6
+        },
+        {
+          "event": "RTBLITZ",
+          "title": "Blitz Rotten Tomatoes score?",
+          "actual": 77.0,
+          "implied": 81.3,
+          "error": -4.3,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTCAPTAINAMERICA",
+          "title": "Captain America: Brave New World Rotten Tomatoes score?",
+          "actual": 51.0,
+          "implied": 55.07,
+          "error": -4.07,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-FUR",
+          "title": "The Further Mis-Adventures of Cliff Booth Rotten Tomatoes score?",
+          "actual": 77.0,
+          "implied": 79.73,
+          "error": -2.73,
+          "n_strikes": 7
+        },
+        {
+          "event": "KXRTSARAHSOIL",
+          "title": "Sarah's Oil Rotten Tomatoes score?",
+          "actual": 80.0,
+          "implied": 46.94,
+          "error": 33.06,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTNOWYOUSEEME3",
+          "title": "Now You See Me: Now You Don't Rotten Tomatoes score?",
+          "actual": 59.0,
+          "implied": 31.95,
+          "error": 27.05,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTTHERUNNINGMAN",
+          "title": "The Running Man Rotten Tomatoes score?",
+          "actual": 65.0,
+          "implied": 40.55,
+          "error": 24.45,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTHAPPYGILMORE2",
+          "title": "Happy Gilmore 2 Rotten Tomatoes score?",
+          "actual": 66.0,
+          "implied": 47.77,
+          "error": 18.23,
+          "n_strikes": 4
+        }
+      ]
+    },
+    "h1": {
+      "label": "T-1d",
+      "n_movies": 69,
+      "mean_error": 1.924,
+      "median_error": 0.63,
+      "std_error": 5.855,
+      "t_stat": 2.73,
+      "p_val": 0.0063,
+      "mae": 3.41,
+      "rmse": 6.12,
+      "frac_market_overestimated": 0.4058,
+      "mono_violations": 1,
+      "mono_pairs": 271,
+      "all_movies": [
+        {
+          "event": "KXRT-OTH",
+          "title": "Other Mommy Rotten Tomatoes score?",
+          "actual": 17.0,
+          "implied": 18.28,
+          "error": -1.28,
+          "n_strikes": 7
+        },
+        {
+          "event": "KXRTMOANA2",
+          "title": "Moana 2 Rotten Tomatoes score?",
+          "actual": 65.0,
+          "implied": 46.35,
+          "error": 18.65,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-KLA",
+          "title": "Klara and the Sun Rotten Tomatoes score?",
+          "actual": 25.0,
+          "implied": 23.14,
+          "error": 1.86,
+          "n_strikes": 12
+        },
+        {
+          "event": "KXRTCONJURING",
+          "title": "The Conjuring: Last Rites Rotten Tomatoes score?",
+          "actual": 56.0,
+          "implied": 55.93,
+          "error": 0.07,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTHAPPYGILMORE2",
+          "title": "Happy Gilmore 2 Rotten Tomatoes score?",
+          "actual": 66.0,
+          "implied": 62.62,
+          "error": 3.38,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-HOWT",
+          "title": "How to Rob a Bank Rotten Tomatoes score?",
+          "actual": 35.0,
+          "implied": 36.15,
+          "error": -1.15,
+          "n_strikes": 4
+        },
+        {
+          "event": "RTINSIDEOUT2",
+          "title": "Inside Out 2 Rotten Tomatoes score?",
+          "actual": 91.0,
+          "implied": 91.21,
+          "error": -0.21,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTNOSFERATU",
+          "title": "Nosferatu Rotten Tomatoes score?",
+          "actual": 86.0,
+          "implied": 87.67,
+          "error": -1.67,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXLASTSUMMER",
+          "title": "I Know What You Did Last Summer Rotten Tomatoes score?",
+          "actual": 38.0,
+          "implied": 37.76,
+          "error": 0.24,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTNOWYOUSEEME3",
+          "title": "Now You See Me: Now You Don't Rotten Tomatoes score?",
+          "actual": 59.0,
+          "implied": 31.89,
+          "error": 27.11,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-EBE",
+          "title": "Ebenezer Rotten Tomatoes score?",
+          "actual": 54.0,
+          "implied": 52.94,
+          "error": 1.06,
+          "n_strikes": 8
+        },
+        {
+          "event": "KXRTWEAPONS",
+          "title": "Weapons Rotten Tomatoes score?",
+          "actual": 95.0,
+          "implied": 95.47,
+          "error": -0.47,
+          "n_strikes": 3
+        },
+        {
+          "event": "RTWATCHERS",
+          "title": "The Watchers Rotten Tomatoes score?",
+          "actual": 29.0,
+          "implied": 25.55,
+          "error": 3.45,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTMINECRAFT",
+          "title": "A Minecraft Movie Rotten Tomatoes score?",
+          "actual": 47.0,
+          "implied": 43.67,
+          "error": 3.33,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTJURASSICWORLDREBIRTH",
+          "title": "Jurassic World Rebirth Rotten Tomatoes score?",
+          "actual": 52.0,
+          "implied": 49.93,
+          "error": 2.07,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTTHERUNNINGMAN",
+          "title": "The Running Man Rotten Tomatoes score?",
+          "actual": 65.0,
+          "implied": 40.49,
+          "error": 24.51,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTHONEYDONT",
+          "title": "Honey Don't! Rotten Tomatoes score?",
+          "actual": 45.0,
+          "implied": 45.49,
+          "error": -0.49,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRT-HUN",
+          "title": "The Hunger Games: Sunrise on the Reaping Rotten Tomatoes score?",
+          "actual": 69.0,
+          "implied": 71.48,
+          "error": -2.48,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTELIO",
+          "title": "Elio Rotten Tomatoes score?",
+          "actual": 84.0,
+          "implied": 83.11,
+          "error": 0.89,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTWICKED",
+          "title": "Wicked Rotten Tomatoes score?",
+          "actual": 90.0,
+          "implied": 88.02,
+          "error": 1.98,
+          "n_strikes": 7
+        },
+        {
+          "event": "KXRT-FOC",
+          "title": "Focker-In-Law Rotten Tomatoes score?",
+          "actual": 33.0,
+          "implied": 30.6,
+          "error": 2.4,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-IPL",
+          "title": "I Play Rocky Rotten Tomatoes score?",
+          "actual": 89.0,
+          "implied": 92.84,
+          "error": -3.84,
+          "n_strikes": 5
+        },
+        {
+          "event": "RTSPEAKNOEVIL",
+          "title": "Speak No Evil Rotten Tomatoes score?",
+          "actual": 85.0,
+          "implied": 84.96,
+          "error": 0.04,
+          "n_strikes": 6
+        },
+        {
+          "event": "RTBEETLEJUICE",
+          "title": "Beetlejuice Beetlejuice Rotten Tomatoes score?",
+          "actual": 76.0,
+          "implied": 77.01,
+          "error": -1.01,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-WILD",
+          "title": "Wild Horse Nine Rotten Tomatoes score?",
+          "actual": 94.0,
+          "implied": 89.69,
+          "error": 4.31,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRT-ZER",
+          "title": "ZERO A.D.: The Birth of Christ Rotten Tomatoes score?",
+          "actual": 44.0,
+          "implied": 46.99,
+          "error": -2.99,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRTSARAHSOIL",
+          "title": "Sarah's Oil Rotten Tomatoes score?",
+          "actual": 80.0,
+          "implied": 70.8,
+          "error": 9.2,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-YOUC",
+          "title": "You Can See Everything Rotten Tomatoes score?",
+          "actual": 99.0,
+          "implied": 97.27,
+          "error": 1.73,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTREGRETTINGYOU",
+          "title": "Regretting You Rotten Tomatoes score?",
+          "actual": 30.0,
+          "implied": 27.96,
+          "error": 2.04,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-VIO",
+          "title": "Violent Night 2 Rotten Tomatoes score?",
+          "actual": 43.0,
+          "implied": 42.8,
+          "error": 0.2,
+          "n_strikes": 7
+        },
+        {
+          "event": "RTREAGAN",
+          "title": "Reagan Rotten Tomatoes score?",
+          "actual": 18.0,
+          "implied": 15.58,
+          "error": 2.42,
+          "n_strikes": 3
+        },
+        {
+          "event": "RTBORDERLANDS",
+          "title": "Borderlands Rotten Tomatoes score?",
+          "actual": 9.0,
+          "implied": 8.65,
+          "error": 0.35,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRT-SOC",
+          "title": "The Social Reckoning Rotten Tomatoes score?",
+          "actual": 55.0,
+          "implied": 55.68,
+          "error": -0.68,
+          "n_strikes": 5
+        },
+        {
+          "event": "RTALIENROMULUS",
+          "title": "Alien: Romulus Rotten Tomatoes score?",
+          "actual": 82.0,
+          "implied": 77.92,
+          "error": 4.08,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTTHEHOUSEMAID",
+          "title": "The Housemaid Rotten Tomatoes score?",
+          "actual": 75.0,
+          "implied": 75.03,
+          "error": -0.03,
+          "n_strikes": 7
+        },
+        {
+          "event": "KXRTSMURFS",
+          "title": "Smurfs Rotten Tomatoes score?",
+          "actual": 21.0,
+          "implied": 23.09,
+          "error": -2.09,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTREDONE",
+          "title": "Red One Rotten Tomatoes score?",
+          "actual": 33.0,
+          "implied": 33.06,
+          "error": -0.06,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-ONL",
+          "title": "The Only Living Pickpocket in New York Rotten Tomatoes score?",
+          "actual": 97.0,
+          "implied": 95.41,
+          "error": 1.59,
+          "n_strikes": 7
+        },
+        {
+          "event": "KXMISSIONIMPOSSIBLE",
+          "title": "Mission: Impossible \u00e2\u0080\u0093 The Final Reckoning Rotten Tomatoes score?",
+          "actual": 80.0,
+          "implied": 78.51,
+          "error": 1.49,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-WILDW",
+          "title": "Wildwood Rotten Tomatoes score?",
+          "actual": 100.0,
+          "implied": 97.48,
+          "error": 2.52,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-STRA",
+          "title": "Street Fighter Rotten Tomatoes score?",
+          "actual": 42.0,
+          "implied": 42.9,
+          "error": -0.9,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTWICKEDFORGOOD",
+          "title": "Wicked: For Good Rotten Tomatoes score?",
+          "actual": 70.0,
+          "implied": 65.77,
+          "error": 4.23,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTUNBREAKABLEBOY",
+          "title": "Unbreakable Boy Rotten Tomatoes score?",
+          "actual": 45.0,
+          "implied": 47.73,
+          "error": -2.73,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-CAT",
+          "title": "The Cat in the Hat Rotten Tomatoes score?",
+          "actual": 47.0,
+          "implied": 36.02,
+          "error": 10.98,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-CLA",
+          "title": "Clayface Rotten Tomatoes score?",
+          "actual": 76.0,
+          "implied": 85.36,
+          "error": -9.36,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTBLACKPHONE2",
+          "title": "Black Phone 2 Rotten Tomatoes score?",
+          "actual": 74.0,
+          "implied": 75.87,
+          "error": -1.87,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-HEX",
+          "title": "Hexed Rotten Tomatoes score?",
+          "actual": 65.0,
+          "implied": 65.09,
+          "error": -0.09,
+          "n_strikes": 7
+        },
+        {
+          "event": "RTAPES",
+          "title": "Kingdom of the Planet of the Apes Rotten Tomatoes score?",
+          "actual": 81.0,
+          "implied": 77.39,
+          "error": 3.61,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTCAPTAINAMERICA",
+          "title": "Captain America: Brave New World Rotten Tomatoes score?",
+          "actual": 51.0,
+          "implied": 55.07,
+          "error": -4.07,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-SENS",
+          "title": "Sense and Sensibility Rotten Tomatoes score?",
+          "actual": 76.0,
+          "implied": 73.38,
+          "error": 2.62,
+          "n_strikes": 5
+        },
+        {
+          "event": "RTBLITZ",
+          "title": "Blitz Rotten Tomatoes score?",
+          "actual": 77.0,
+          "implied": 81.9,
+          "error": -4.9,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTZOOTOPIA2",
+          "title": "Zootopia 2 Rotten Tomatoes score?",
+          "actual": 91.0,
+          "implied": 88.97,
+          "error": 2.03,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTJWBALLERINA",
+          "title": "From the World of John Wick: Ballerina Rotten Tomatoes score?",
+          "actual": 75.0,
+          "implied": 74.22,
+          "error": 0.78,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTPREDATORBADLANDS",
+          "title": "Predator: Badlands Rotten Tomatoes score?",
+          "actual": 85.0,
+          "implied": 85.71,
+          "error": -0.71,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-MON",
+          "title": "The Mongoose Rotten Tomatoes score?",
+          "actual": 29.0,
+          "implied": 31.38,
+          "error": -2.38,
+          "n_strikes": 7
+        },
+        {
+          "event": "RTQUIETPLACEDAYONE",
+          "title": "A Quiet Place: Day One Rotten Tomatoes score?",
+          "actual": 85.0,
+          "implied": 79.38,
+          "error": 5.62,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-WHA",
+          "title": "Whalefall Rotten Tomatoes score?",
+          "actual": 70.0,
+          "implied": 68.53,
+          "error": 1.47,
+          "n_strikes": 8
+        },
+        {
+          "event": "KXRTCAUGHTSTEALING",
+          "title": "Caught Stealing Rotten Tomatoes score?",
+          "actual": 84.0,
+          "implied": 83.15,
+          "error": 0.85,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRTROOFMAN",
+          "title": "Roofman Rotten Tomatoes score?",
+          "actual": 84.0,
+          "implied": 84.35,
+          "error": -0.35,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-FUR",
+          "title": "The Further Mis-Adventures of Cliff Booth Rotten Tomatoes score?",
+          "actual": 77.0,
+          "implied": 79.61,
+          "error": -2.61,
+          "n_strikes": 7
+        },
+        {
+          "event": "KXRTSNOWWHITE",
+          "title": "Disney's Snow White Rotten Tomatoes score?",
+          "actual": 44.0,
+          "implied": 42.89,
+          "error": 1.11,
+          "n_strikes": 11
+        },
+        {
+          "event": "KXRT-WIC",
+          "title": "Wicker Rotten Tomatoes score?",
+          "actual": 94.0,
+          "implied": 94.31,
+          "error": -0.31,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTELLAMCCAY",
+          "title": "Ella McCay Rotten Tomatoes score?",
+          "actual": 22.0,
+          "implied": 14.3,
+          "error": 7.7,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTNOBODY2",
+          "title": "Nobody 2 Rotten Tomatoes score?",
+          "actual": 76.0,
+          "implied": 62.15,
+          "error": 13.85,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT28YEARSLATER",
+          "title": "28 Years Later Rotten Tomatoes score?",
+          "actual": 89.0,
+          "implied": 90.42,
+          "error": -1.42,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRTACCOUNTANT2",
+          "title": "The Accountant 2 Rotten Tomatoes score?",
+          "actual": 78.0,
+          "implied": 77.37,
+          "error": 0.63,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTFIGHTORFLIGHT",
+          "title": "Fight or Flight Rotten Tomatoes score?",
+          "actual": 77.0,
+          "implied": 76.97,
+          "error": 0.03,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTSINNERS",
+          "title": "Sinners Rotten Tomatoes score?",
+          "actual": 98.0,
+          "implied": 90.48,
+          "error": 7.52,
+          "n_strikes": 4
+        },
+        {
+          "event": "KXRT-GOD",
+          "title": "Godzilla Minus Zero Rotten Tomatoes score?",
+          "actual": 90.0,
+          "implied": 91.04,
+          "error": -1.04,
+          "n_strikes": 6
+        }
+      ],
+      "sample_movies": [
+        {
+          "event": "KXRT-CLA",
+          "title": "Clayface Rotten Tomatoes score?",
+          "actual": 76.0,
+          "implied": 85.36,
+          "error": -9.36,
+          "n_strikes": 4
+        },
+        {
+          "event": "RTBLITZ",
+          "title": "Blitz Rotten Tomatoes score?",
+          "actual": 77.0,
+          "implied": 81.9,
+          "error": -4.9,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTCAPTAINAMERICA",
+          "title": "Captain America: Brave New World Rotten Tomatoes score?",
+          "actual": 51.0,
+          "implied": 55.07,
+          "error": -4.07,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-IPL",
+          "title": "I Play Rocky Rotten Tomatoes score?",
+          "actual": 89.0,
+          "implied": 92.84,
+          "error": -3.84,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRT-ZER",
+          "title": "ZERO A.D.: The Birth of Christ Rotten Tomatoes score?",
+          "actual": 44.0,
+          "implied": 46.99,
+          "error": -2.99,
+          "n_strikes": 6
+        },
+        {
+          "event": "KXRTUNBREAKABLEBOY",
+          "title": "Unbreakable Boy Rotten Tomatoes score?",
+          "actual": 45.0,
+          "implied": 47.73,
+          "error": -2.73,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRT-FUR",
+          "title": "The Further Mis-Adventures of Cliff Booth Rotten Tomatoes score?",
+          "actual": 77.0,
+          "implied": 79.61,
+          "error": -2.61,
+          "n_strikes": 7
+        },
+        {
+          "event": "KXRT-HUN",
+          "title": "The Hunger Games: Sunrise on the Reaping Rotten Tomatoes score?",
+          "actual": 69.0,
+          "implied": 71.48,
+          "error": -2.48,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTNOWYOUSEEME3",
+          "title": "Now You See Me: Now You Don't Rotten Tomatoes score?",
+          "actual": 59.0,
+          "implied": 31.89,
+          "error": 27.11,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTTHERUNNINGMAN",
+          "title": "The Running Man Rotten Tomatoes score?",
+          "actual": 65.0,
+          "implied": 40.49,
+          "error": 24.51,
+          "n_strikes": 3
+        },
+        {
+          "event": "KXRTMOANA2",
+          "title": "Moana 2 Rotten Tomatoes score?",
+          "actual": 65.0,
+          "implied": 46.35,
+          "error": 18.65,
+          "n_strikes": 5
+        },
+        {
+          "event": "KXRTNOBODY2",
+          "title": "Nobody 2 Rotten Tomatoes score?",
+          "actual": 76.0,
+          "implied": 62.15,
+          "error": 13.85,
+          "n_strikes": 4
+        }
+      ]
+    }
+  },
+  "temporal_dynamics": {
+    "drift_7d_to_1d": {
+      "point": -0.049473684210526316,
+      "ci_low": -0.08979905738215331,
+      "ci_high": -0.010375292022881968,
+      "p_val": 0.012,
+      "se": 0.020187399668302665
+    },
+    "fade_up_spike_12c": {
+      "n_signals": 243,
+      "n_movies": 72,
+      "mid": {
+        "point": 0.10222222222222223,
+        "ci_low": 0.025599660119732227,
+        "ci_high": 0.17916881672597865,
+        "p_val": 0.009,
+        "se": 0.03908168442256012
+      },
+      "taker": {
+        "point": 0.025136345679012344,
+        "ci_low": -0.04659554770020659,
+        "ci_high": 0.10448002003048776,
+        "p_val": 0.488,
+        "se": 0.0391855708014337
+      }
+    },
+    "fade_down_spike_12c": {
+      "n_signals": 282,
+      "n_movies": 73,
+      "mid": {
+        "point": -0.06695035460992908,
+        "ci_low": -0.12563975409836067,
+        "ci_high": 0.0001347457627117564,
+        "p_val": 0.052,
+        "se": 0.031860102402713364
+      },
+      "taker": {
+        "point": -0.11659861702127661,
+        "ci_low": -0.1745908706390844,
+        "ci_high": -0.05498099163773741,
+        "p_val": 0.001,
+        "se": 0.030622699640847108
+      }
+    }
+  },
+  "strategies": [
+    {
+      "name": "S1: Systematic Buy NO (All Strikes, T-7d)",
+      "horizon": "h7",
+      "side": "NO",
+      "n_movies": 78,
+      "n_contracts": 175,
+      "mean_roi_mid": 0.0563,
+      "mean_roi_maker": 0.2977,
+      "mean_roi_taker": -0.0388,
+      "boot_mid": {
+        "point": 0.05629081769414789,
+        "ci_low": -0.15592039176008685,
+        "ci_high": 0.2756703145789284,
+        "p_val": 0.645,
+        "se": 0.1122795972423892
+      },
+      "boot_taker": {
+        "point": -0.03879252336289356,
+        "ci_low": -0.2436538587899745,
+        "ci_high": 0.16478414999731003,
+        "p_val": 0.643,
+        "se": 0.10402920789621706
+      },
+      "win_rate_movies_mid": 0.4487,
+      "cum_pnl_mid": 4.391,
+      "cum_pnl_taker": -3.026,
+      "t_like_sharpe_mid": 0.5,
+      "t_like_sharpe_taker": -0.36,
+      "equity_mid": [
+        [
+          "2024-04-08",
+          0.099
+        ],
+        [
+          "2024-04-15",
+          -0.901
+        ],
+        [
+          "2024-04-29",
+          -0.651
+        ],
+        [
+          "2024-05-06",
+          -0.926
+        ],
+        [
+          "2024-05-13",
+          -1.488
+        ],
+        [
+          "2024-06-05",
+          0.012
+        ],
+        [
+          "2024-06-10",
+          0.831
+        ],
+        [
+          "2024-06-17",
+          -0.169
+        ],
+        [
+          "2024-06-24",
+          -0.613
+        ],
+        [
+          "2024-07-01",
+          -1.613
+        ],
+        [
+          "2024-08-12",
+          0.745
+        ],
+        [
+          "2024-08-19",
+          0.491
+        ],
+        [
+          "2024-09-02",
+          0.898
+        ],
+        [
+          "2024-09-09",
+          -0.102
+        ],
+        [
+          "2024-09-16",
+          -0.558
+        ],
+        [
+          "2024-10-14",
+          0.081
+        ],
+        [
+          "2024-11-04",
+          -0.919
+        ],
+        [
+          "2024-11-18",
+          -1.034
+        ],
+        [
+          "2024-11-25",
+          -1.094
+        ],
+        [
+          "2024-12-02",
+          -0.332
+        ],
+        [
+          "2024-12-30",
+          -0.233
+        ],
+        [
+          "2025-01-20",
+          4.023
+        ],
+        [
+          "2025-02-17",
+          4.259
+        ],
+        [
+          "2025-02-24",
+          5.386
+        ],
+        [
+          "2025-03-24",
+          5.78
+        ],
+        [
+          "2025-03-31",
+          6.295
+        ],
+        [
+          "2025-04-07",
+          5.845
+        ],
+        [
+          "2025-04-14",
+          5.956
+        ],
+        [
+          "2025-04-28",
+          5.565
+        ],
+        [
+          "2025-05-09",
+          4.565
+        ],
+        [
+          "2025-05-12",
+          4.134
+        ],
+        [
+          "2025-05-16",
+          3.759
+        ],
+        [
+          "2025-05-19",
+          2.759
+        ],
+        [
+          "2025-05-26",
+          2.32
+        ],
+        [
+          "2025-06-09",
+          2.127
+        ],
+        [
+          "2025-06-23",
+          3.452
+        ],
+        [
+          "2025-06-23",
+          2.996
+        ],
+        [
+          "2025-07-07",
+          1.996
+        ],
+        [
+          "2025-07-21",
+          2.347
+        ],
+        [
+          "2025-07-21",
+          1.965
+        ],
+        [
+          "2025-07-28",
+          1.526
+        ],
+        [
+          "2025-08-11",
+          0.526
+        ],
+        [
+          "2025-08-18",
+          0.613
+        ],
+        [
+          "2025-08-25",
+          0.111
+        ],
+        [
+          "2025-09-08",
+          0.107
+        ],
+        [
+          "2025-09-15",
+          -0.893
+        ],
+        [
+          "2025-10-13",
+          -0.703
+        ],
+        [
+          "2025-10-20",
+          -1.703
+        ],
+        [
+          "2025-10-27",
+          0.723
+        ],
+        [
+          "2025-11-10",
+          0.249
+        ],
+        [
+          "2025-11-10",
+          0.405
+        ],
+        [
+          "2025-11-17",
+          0.504
+        ],
+        [
+          "2025-11-17",
+          2.099
+        ],
+        [
+          "2025-12-01",
+          2.976
+        ],
+        [
+          "2025-12-15",
+          3.896
+        ],
+        [
+          "2025-12-22",
+          2.896
+        ],
+        [
+          "2026-01-12",
+          3.023
+        ],
+        [
+          "2026-10-12",
+          3.743
+        ],
+        [
+          "2026-10-12",
+          5.812
+        ],
+        [
+          "2026-10-19",
+          4.812
+        ],
+        [
+          "2026-10-19",
+          5.003
+        ],
+        [
+          "2026-10-19",
+          4.939
+        ],
+        [
+          "2026-10-19",
+          4.829
+        ],
+        [
+          "2026-10-26",
+          5.43
+        ],
+        [
+          "2026-10-26",
+          4.43
+        ],
+        [
+          "2026-10-26",
+          3.43
+        ],
+        [
+          "2026-11-02",
+          2.992
+        ],
+        [
+          "2026-11-02",
+          3.237
+        ],
+        [
+          "2026-11-02",
+          2.922
+        ],
+        [
+          "2026-11-09",
+          5.891
+        ],
+        [
+          "2026-11-16",
+          6.04
+        ],
+        [
+          "2026-11-16",
+          5.293
+        ],
+        [
+          "2026-11-23",
+          5.048
+        ],
+        [
+          "2026-11-23",
+          4.048
+        ],
+        [
+          "2026-11-30",
+          4.361
+        ],
+        [
+          "2026-11-30",
+          3.908
+        ],
+        [
+          "2026-12-07",
+          4.685
+        ],
+        [
+          "2026-12-14",
+          4.391
+        ]
+      ],
+      "equity_taker": [
+        [
+          "2024-04-08",
+          0.07
+        ],
+        [
+          "2024-04-15",
+          -0.994
+        ],
+        [
+          "2024-04-29",
+          -0.828
+        ],
+        [
+          "2024-05-06",
+          -1.177
+        ],
+        [
+          "2024-05-13",
+          -1.801
+        ],
+        [
+          "2024-06-05",
+          -0.403
+        ],
+        [
+          "2024-06-10",
+          0.267
+        ],
+        [
+          "2024-06-17",
+          -0.79
+        ],
+        [
+          "2024-06-24",
+          -1.287
+        ],
+        [
+          "2024-07-01",
+          -2.344
+        ],
+        [
+          "2024-08-12",
+          -0.181
+        ],
+        [
+          "2024-08-19",
+          -0.537
+        ],
+        [
+          "2024-09-02",
+          -0.511
+        ],
+        [
+          "2024-09-09",
+          -1.572
+        ],
+        [
+          "2024-09-16",
+          -2.06
+        ],
+        [
+          "2024-10-14",
+          -1.448
+        ],
+        [
+          "2024-11-04",
+          -2.507
+        ],
+        [
+          "2024-11-18",
+          -2.683
+        ],
+        [
+          "2024-11-25",
+          -2.779
+        ],
+        [
+          "2024-12-02",
+          -2.067
+        ],
+        [
+          "2024-12-30",
+          -2.028
+        ],
+        [
+          "2025-01-20",
+          2.487
+        ],
+        [
+          "2025-02-17",
+          2.612
+        ],
+        [
+          "2025-02-24",
+          3.659
+        ],
+        [
+          "2025-03-24",
+          3.944
+        ],
+        [
+          "2025-03-31",
+          4.146
+        ],
+        [
+          "2025-04-07",
+          3.638
+        ],
+        [
+          "2025-04-14",
+          3.742
+        ],
+        [
+          "2025-04-28",
+          3.326
+        ],
+        [
+          "2025-05-09",
+          2.272
+        ],
+        [
+          "2025-05-12",
+          1.814
+        ],
+        [
+          "2025-05-16",
+          1.381
+        ],
+        [
+          "2025-05-19",
+          0.332
+        ],
+        [
+          "2025-05-26",
+          -0.144
+        ],
+        [
+          "2025-06-09",
+          -0.388
+        ],
+        [
+          "2025-06-23",
+          0.577
+        ],
+        [
+          "2025-06-23",
+          0.056
+        ],
+        [
+          "2025-07-07",
+          -1.01
+        ],
+        [
+          "2025-07-21",
+          -0.659
+        ],
+        [
+          "2025-07-21",
+          -1.142
+        ],
+        [
+          "2025-07-28",
+          -1.599
+        ],
+        [
+          "2025-08-11",
+          -2.655
+        ],
+        [
+          "2025-08-18",
+          -2.616
+        ],
+        [
+          "2025-08-25",
+          -3.316
+        ],
+        [
+          "2025-09-08",
+          -3.375
+        ],
+        [
+          "2025-09-15",
+          -4.433
+        ],
+        [
+          "2025-10-13",
+          -4.305
+        ],
+        [
+          "2025-10-20",
+          -5.365
+        ],
+        [
+          "2025-10-27",
+          -3.431
+        ],
+        [
+          "2025-11-10",
+          -3.94
+        ],
+        [
+          "2025-11-10",
+          -3.8
+        ],
+        [
+          "2025-11-17",
+          -3.75
+        ],
+        [
+          "2025-11-17",
+          -2.72
+        ],
+        [
+          "2025-12-01",
+          -2.232
+        ],
+        [
+          "2025-12-15",
+          -2.149
+        ],
+        [
+          "2025-12-22",
+          -3.18
+        ],
+        [
+          "2026-01-12",
+          -3.098
+        ],
+        [
+          "2026-10-12",
+          -2.435
+        ],
+        [
+          "2026-10-12",
+          -0.477
+        ],
+        [
+          "2026-10-19",
+          -1.539
+        ],
+        [
+          "2026-10-19",
+          -1.386
+        ],
+        [
+          "2026-10-19",
+          -1.45
+        ],
+        [
+          "2026-10-19",
+          -1.603
+        ],
+        [
+          "2026-10-26",
+          -1.108
+        ],
+        [
+          "2026-10-26",
+          -2.132
+        ],
+        [
+          "2026-10-26",
+          -3.192
+        ],
+        [
+          "2026-11-02",
+          -3.667
+        ],
+        [
+          "2026-11-02",
+          -3.442
+        ],
+        [
+          "2026-11-02",
+          -3.822
+        ],
+        [
+          "2026-11-09",
+          -1.102
+        ],
+        [
+          "2026-11-16",
+          -0.974
+        ],
+        [
+          "2026-11-16",
+          -1.759
+        ],
+        [
+          "2026-11-23",
+          -2.036
+        ],
+        [
+          "2026-11-23",
+          -3.075
+        ],
+        [
+          "2026-11-30",
+          -2.815
+        ],
+        [
+          "2026-11-30",
+          -3.329
+        ],
+        [
+          "2026-12-07",
+          -2.606
+        ],
+        [
+          "2026-12-14",
+          -3.026
+        ]
+      ]
+    },
+    {
+      "name": "S2: Fade Longshot YES (p in 0.05-0.30, T-7d)",
+      "horizon": "h7",
+      "side": "NO",
+      "n_movies": 48,
+      "n_contracts": 61,
+      "mean_roi_mid": 0.1335,
+      "mean_roi_maker": 0.1449,
+      "mean_roi_taker": 0.0937,
+      "boot_mid": {
+        "point": 0.13349011135662764,
+        "ci_low": 0.0712927720223586,
+        "ci_high": 0.18199689174429418,
+        "p_val": 0.002,
+        "se": 0.029276539183292788
+      },
+      "boot_taker": {
+        "point": 0.09365949499123616,
+        "ci_low": 0.0337653884519856,
+        "ci_high": 0.14035672060601578,
+        "p_val": 0.009,
+        "se": 0.027749573011478453
+      },
+      "win_rate_movies_mid": 0.9583,
+      "cum_pnl_mid": 6.408,
+      "cum_pnl_taker": 4.496,
+      "t_like_sharpe_mid": 4.54,
+      "t_like_sharpe_taker": 3.3,
+      "equity_mid": [
+        [
+          "2024-04-08",
+          0.099
+        ],
+        [
+          "2024-04-29",
+          0.349
+        ],
+        [
+          "2024-05-13",
+          0.665
+        ],
+        [
+          "2024-06-10",
+          0.923
+        ],
+        [
+          "2024-06-24",
+          1.034
+        ],
+        [
+          "2024-08-12",
+          1.284
+        ],
+        [
+          "2024-09-02",
+          1.415
+        ],
+        [
+          "2024-09-16",
+          1.502
+        ],
+        [
+          "2024-11-18",
+          1.681
+        ],
+        [
+          "2024-11-25",
+          1.792
+        ],
+        [
+          "2024-12-02",
+          1.904
+        ],
+        [
+          "2024-12-30",
+          2.002
+        ],
+        [
+          "2025-02-17",
+          2.078
+        ],
+        [
+          "2025-03-24",
+          2.201
+        ],
+        [
+          "2025-04-07",
+          2.3
+        ],
+        [
+          "2025-04-14",
+          2.411
+        ],
+        [
+          "2025-04-28",
+          2.631
+        ],
+        [
+          "2025-05-12",
+          2.767
+        ],
+        [
+          "2025-05-16",
+          3.017
+        ],
+        [
+          "2025-05-26",
+          3.141
+        ],
+        [
+          "2025-06-23",
+          3.228
+        ],
+        [
+          "2025-07-21",
+          3.579
+        ],
+        [
+          "2025-07-28",
+          3.703
+        ],
+        [
+          "2025-08-18",
+          3.79
+        ],
+        [
+          "2025-09-08",
+          3.994
+        ],
+        [
+          "2025-10-13",
+          4.185
+        ],
+        [
+          "2025-11-10",
+          4.238
+        ],
+        [
+          "2025-11-10",
+          4.394
+        ],
+        [
+          "2025-11-17",
+          4.493
+        ],
+        [
+          "2025-11-17",
+          4.591
+        ],
+        [
+          "2025-12-01",
+          4.907
+        ],
+        [
+          "2025-12-15",
+          5.121
+        ],
+        [
+          "2026-01-12",
+          5.248
+        ],
+        [
+          "2026-10-12",
+          5.444
+        ],
+        [
+          "2026-10-19",
+          5.635
+        ],
+        [
+          "2026-10-19",
+          5.688
+        ],
+        [
+          "2026-10-19",
+          5.85
+        ],
+        [
+          "2026-11-02",
+          5.974
+        ],
+        [
+          "2026-11-02",
+          6.219
+        ],
+        [
+          "2026-11-02",
+          6.589
+        ],
+        [
+          "2026-11-16",
+          6.738
+        ],
+        [
+          "2026-11-16",
+          6.371
+        ],
+        [
+          "2026-11-23",
+          6.503
+        ],
+        [
+          "2026-11-23",
+          5.503
+        ],
+        [
+          "2026-11-30",
+          5.614
+        ],
+        [
+          "2026-11-30",
+          6.042
+        ],
+        [
+          "2026-12-07",
+          6.321
+        ],
+        [
+          "2026-12-14",
+          6.408
+        ]
+      ],
+      "equity_taker": [
+        [
+          "2024-04-08",
+          0.07
+        ],
+        [
+          "2024-04-29",
+          0.236
+        ],
+        [
+          "2024-05-13",
+          0.458
+        ],
+        [
+          "2024-06-10",
+          0.558
+        ],
+        [
+          "2024-06-24",
+          0.628
+        ],
+        [
+          "2024-08-12",
+          0.807
+        ],
+        [
+          "2024-09-02",
+          0.841
+        ],
+        [
+          "2024-09-16",
+          0.912
+        ],
+        [
+          "2024-11-18",
+          1.029
+        ],
+        [
+          "2024-11-25",
+          1.251
+        ],
+        [
+          "2024-12-02",
+          1.321
+        ],
+        [
+          "2024-12-30",
+          1.36
+        ],
+        [
+          "2025-02-17",
+          1.399
+        ],
+        [
+          "2025-03-24",
+          1.503
+        ],
+        [
+          "2025-04-07",
+          1.542
+        ],
+        [
+          "2025-04-14",
+          1.646
+        ],
+        [
+          "2025-04-28",
+          1.839
+        ],
+        [
+          "2025-05-12",
+          1.943
+        ],
+        [
+          "2025-05-16",
+          2.109
+        ],
+        [
+          "2025-05-26",
+          2.201
+        ],
+        [
+          "2025-06-23",
+          2.22
+        ],
+        [
+          "2025-07-21",
+          2.571
+        ],
+        [
+          "2025-07-28",
+          2.687
+        ],
+        [
+          "2025-08-18",
+          2.726
+        ],
+        [
+          "2025-09-08",
+          2.879
+        ],
+        [
+          "2025-10-13",
+          3.007
+        ],
+        [
+          "2025-11-10",
+          3.036
+        ],
+        [
+          "2025-11-10",
+          3.176
+        ],
+        [
+          "2025-11-17",
+          3.225
+        ],
+        [
+          "2025-11-17",
+          3.307
+        ],
+        [
+          "2025-12-01",
+          3.558
+        ],
+        [
+          "2025-12-15",
+          3.677
+        ],
+        [
+          "2026-01-12",
+          3.76
+        ],
+        [
+          "2026-10-12",
+          3.932
+        ],
+        [
+          "2026-10-19",
+          4.085
+        ],
+        [
+          "2026-10-19",
+          4.134
+        ],
+        [
+          "2026-10-19",
+          4.287
+        ],
+        [
+          "2026-11-02",
+          4.38
+        ],
+        [
+          "2026-11-02",
+          4.605
+        ],
+        [
+          "2026-11-02",
+          4.904
+        ],
+        [
+          "2026-11-16",
+          5.032
+        ],
+        [
+          "2026-11-16",
+          4.642
+        ],
+        [
+          "2026-11-23",
+          4.76
+        ],
+        [
+          "2026-11-23",
+          3.745
+        ],
+        [
+          "2026-11-30",
+          3.838
+        ],
+        [
+          "2026-11-30",
+          4.171
+        ],
+        [
+          "2026-12-07",
+          4.425
+        ],
+        [
+          "2026-12-14",
+          4.496
+        ]
+      ]
+    },
+    {
+      "name": "S3: Fade Mid-Range YES (p in 0.30-0.70, T-7d)",
+      "horizon": "h7",
+      "side": "NO",
+      "n_movies": 45,
+      "n_contracts": 57,
+      "mean_roi_mid": 0.5087,
+      "mean_roi_maker": 1.2221,
+      "mean_roi_taker": 0.3095,
+      "boot_mid": {
+        "point": 0.508713046997406,
+        "ci_low": 0.17900049703885396,
+        "ci_high": 0.8164101713674091,
+        "p_val": 0.001,
+        "se": 0.1618056366746477
+      },
+      "boot_taker": {
+        "point": 0.3094567359268578,
+        "ci_low": 0.00939807913676263,
+        "ci_high": 0.6007262449217882,
+        "p_val": 0.046,
+        "se": 0.15045477542111124
+      },
+      "win_rate_movies_mid": 0.6667,
+      "cum_pnl_mid": 22.892,
+      "cum_pnl_taker": 13.926,
+      "t_like_sharpe_mid": 3.08,
+      "t_like_sharpe_taker": 2.06,
+      "equity_mid": [
+        [
+          "2024-05-06",
+          0.449
+        ],
+        [
+          "2024-05-13",
+          -0.551
+        ],
+        [
+          "2024-06-05",
+          0.949
+        ],
+        [
+          "2024-06-10",
+          2.89
+        ],
+        [
+          "2024-08-12",
+          4.832
+        ],
+        [
+          "2024-08-19",
+          4.578
+        ],
+        [
+          "2024-09-02",
+          5.539
+        ],
+        [
+          "2024-09-16",
+          4.539
+        ],
+        [
+          "2024-10-14",
+          5.178
+        ],
+        [
+          "2024-11-25",
+          5.375
+        ],
+        [
+          "2024-12-02",
+          6.461
+        ],
+        [
+          "2025-02-17",
+          8.093
+        ],
+        [
+          "2025-02-24",
+          9.22
+        ],
+        [
+          "2025-03-24",
+          10.634
+        ],
+        [
+          "2025-03-31",
+          12.664
+        ],
+        [
+          "2025-04-28",
+          11.664
+        ],
+        [
+          "2025-05-12",
+          10.664
+        ],
+        [
+          "2025-05-16",
+          9.664
+        ],
+        [
+          "2025-05-19",
+          8.664
+        ],
+        [
+          "2025-06-09",
+          9.277
+        ],
+        [
+          "2025-06-23",
+          10.602
+        ],
+        [
+          "2025-07-21",
+          11.454
+        ],
+        [
+          "2025-07-28",
+          10.454
+        ],
+        [
+          "2025-08-11",
+          9.454
+        ],
+        [
+          "2025-08-25",
+          9.947
+        ],
+        [
+          "2025-09-08",
+          11.725
+        ],
+        [
+          "2025-10-27",
+          12.576
+        ],
+        [
+          "2025-11-10",
+          11.576
+        ],
+        [
+          "2025-11-17",
+          12.499
+        ],
+        [
+          "2025-12-01",
+          13.938
+        ],
+        [
+          "2025-12-15",
+          16.272
+        ],
+        [
+          "2025-12-22",
+          15.272
+        ],
+        [
+          "2026-10-12",
+          16.514
+        ],
+        [
+          "2026-10-12",
+          17.839
+        ],
+        [
+          "2026-10-19",
+          18.593
+        ],
+        [
+          "2026-10-19",
+          19.721
+        ],
+        [
+          "2026-10-26",
+          21.123
+        ],
+        [
+          "2026-10-26",
+          20.123
+        ],
+        [
+          "2026-11-02",
+          19.123
+        ],
+        [
+          "2026-11-09",
+          20.504
+        ],
+        [
+          "2026-11-16",
+          19.504
+        ],
+        [
+          "2026-11-30",
+          20.019
+        ],
+        [
+          "2026-11-30",
+          19.675
+        ],
+        [
+          "2026-12-07",
+          21.453
+        ],
+        [
+          "2026-12-14",
+          22.892
+        ]
+      ],
+      "equity_taker": [
+        [
+          "2024-05-06",
+          0.369
+        ],
+        [
+          "2024-05-13",
+          -0.673
+        ],
+        [
+          "2024-06-05",
+          0.724
+        ],
+        [
+          "2024-06-10",
+          2.536
+        ],
+        [
+          "2024-08-12",
+          4.348
+        ],
+        [
+          "2024-08-19",
+          3.992
+        ],
+        [
+          "2024-09-02",
+          4.002
+        ],
+        [
+          "2024-09-16",
+          2.956
+        ],
+        [
+          "2024-10-14",
+          3.568
+        ],
+        [
+          "2024-11-25",
+          3.686
+        ],
+        [
+          "2024-12-02",
+          4.719
+        ],
+        [
+          "2025-02-17",
+          6.117
+        ],
+        [
+          "2025-02-24",
+          7.164
+        ],
+        [
+          "2025-03-24",
+          8.406
+        ],
+        [
+          "2025-03-31",
+          9.864
+        ],
+        [
+          "2025-04-28",
+          8.839
+        ],
+        [
+          "2025-05-12",
+          7.818
+        ],
+        [
+          "2025-05-16",
+          6.786
+        ],
+        [
+          "2025-05-19",
+          5.738
+        ],
+        [
+          "2025-06-09",
+          6.299
+        ],
+        [
+          "2025-06-23",
+          7.264
+        ],
+        [
+          "2025-07-21",
+          7.93
+        ],
+        [
+          "2025-07-28",
+          6.901
+        ],
+        [
+          "2025-08-11",
+          5.857
+        ],
+        [
+          "2025-08-25",
+          5.867
+        ],
+        [
+          "2025-09-08",
+          7.6
+        ],
+        [
+          "2025-10-27",
+          8.355
+        ],
+        [
+          "2025-11-10",
+          7.308
+        ],
+        [
+          "2025-11-17",
+          7.92
+        ],
+        [
+          "2025-12-01",
+          8.644
+        ],
+        [
+          "2025-12-15",
+          8.653
+        ],
+        [
+          "2025-12-22",
+          7.623
+        ],
+        [
+          "2026-10-12",
+          8.777
+        ],
+        [
+          "2026-10-12",
+          9.96
+        ],
+        [
+          "2026-10-19",
+          10.78
+        ],
+        [
+          "2026-10-19",
+          11.827
+        ],
+        [
+          "2026-10-26",
+          13.1
+        ],
+        [
+          "2026-10-26",
+          12.077
+        ],
+        [
+          "2026-11-02",
+          11.033
+        ],
+        [
+          "2026-11-09",
+          12.267
+        ],
+        [
+          "2026-11-16",
+          11.24
+        ],
+        [
+          "2026-11-30",
+          11.668
+        ],
+        [
+          "2026-11-30",
+          11.262
+        ],
+        [
+          "2026-12-07",
+          12.92
+        ],
+        [
+          "2026-12-14",
+          13.926
+        ]
+      ]
+    },
+    {
+      "name": "S4: Buy Favorite YES (p in 0.75-0.95, T-7d)",
+      "horizon": "h7",
+      "side": "YES",
+      "n_movies": 41,
+      "n_contracts": 52,
+      "mean_roi_mid": -0.0034,
+      "mean_roi_maker": 0.0184,
+      "mean_roi_taker": -0.0289,
+      "boot_mid": {
+        "point": -0.0034093266078835277,
+        "ci_low": -0.1261409642581136,
+        "ci_high": 0.10457526686279711,
+        "p_val": 0.971,
+        "se": 0.05939752056850563
+      },
+      "boot_taker": {
+        "point": -0.028870561224141538,
+        "ci_low": -0.15538487228563114,
+        "ci_high": 0.07935894268888093,
+        "p_val": 0.675,
+        "se": 0.06086379620628844
+      },
+      "win_rate_movies_mid": 0.8537,
+      "cum_pnl_mid": -0.14,
+      "cum_pnl_taker": -1.184,
+      "t_like_sharpe_mid": -0.06,
+      "t_like_sharpe_taker": -0.47,
+      "equity_mid": [
+        [
+          "2024-04-15",
+          0.075
+        ],
+        [
+          "2024-05-06",
+          0.128
+        ],
+        [
+          "2024-05-13",
+          0.427
+        ],
+        [
+          "2024-06-17",
+          0.479
+        ],
+        [
+          "2024-06-24",
+          0.555
+        ],
+        [
+          "2024-07-01",
+          0.747
+        ],
+        [
+          "2024-08-12",
+          -0.253
+        ],
+        [
+          "2024-09-09",
+          -0.189
+        ],
+        [
+          "2024-11-04",
+          -0.078
+        ],
+        [
+          "2024-11-18",
+          0.142
+        ],
+        [
+          "2024-11-25",
+          0.376
+        ],
+        [
+          "2025-01-20",
+          -0.624
+        ],
+        [
+          "2025-02-17",
+          -0.474
+        ],
+        [
+          "2025-03-24",
+          -0.363
+        ],
+        [
+          "2025-03-31",
+          -0.081
+        ],
+        [
+          "2025-04-07",
+          0.154
+        ],
+        [
+          "2025-05-09",
+          0.212
+        ],
+        [
+          "2025-05-26",
+          0.494
+        ],
+        [
+          "2025-06-23",
+          0.63
+        ],
+        [
+          "2025-07-07",
+          0.706
+        ],
+        [
+          "2025-07-21",
+          0.882
+        ],
+        [
+          "2025-08-11",
+          0.935
+        ],
+        [
+          "2025-08-25",
+          1.166
+        ],
+        [
+          "2025-09-08",
+          1.272
+        ],
+        [
+          "2025-09-15",
+          1.435
+        ],
+        [
+          "2025-10-20",
+          1.598
+        ],
+        [
+          "2025-10-27",
+          0.598
+        ],
+        [
+          "2025-11-17",
+          -0.402
+        ],
+        [
+          "2026-10-12",
+          -0.859
+        ],
+        [
+          "2026-10-19",
+          -0.733
+        ],
+        [
+          "2026-10-19",
+          -0.622
+        ],
+        [
+          "2026-10-19",
+          -0.448
+        ],
+        [
+          "2026-10-26",
+          -0.299
+        ],
+        [
+          "2026-10-26",
+          -0.126
+        ],
+        [
+          "2026-11-02",
+          0.024
+        ],
+        [
+          "2026-11-09",
+          -0.976
+        ],
+        [
+          "2026-11-16",
+          -0.797
+        ],
+        [
+          "2026-11-23",
+          -0.734
+        ],
+        [
+          "2026-11-23",
+          -0.635
+        ],
+        [
+          "2026-11-30",
+          -0.4
+        ],
+        [
+          "2026-12-14",
+          -0.14
+        ]
+      ],
+      "equity_taker": [
+        [
+          "2024-04-15",
+          0.06
+        ],
+        [
+          "2024-05-06",
+          0.098
+        ],
+        [
+          "2024-05-13",
+          0.381
+        ],
+        [
+          "2024-06-17",
+          0.39
+        ],
+        [
+          "2024-06-24",
+          0.45
+        ],
+        [
+          "2024-07-01",
+          0.579
+        ],
+        [
+          "2024-08-12",
+          -0.431
+        ],
+        [
+          "2024-09-09",
+          -0.371
+        ],
+        [
+          "2024-11-04",
+          -0.267
+        ],
+        [
+          "2024-11-18",
+          -0.127
+        ],
+        [
+          "2024-11-25",
+          0.094
+        ],
+        [
+          "2025-01-20",
+          -0.909
+        ],
+        [
+          "2025-02-17",
+          -0.839
+        ],
+        [
+          "2025-03-24",
+          -0.752
+        ],
+        [
+          "2025-03-31",
+          -0.559
+        ],
+        [
+          "2025-04-07",
+          -0.352
+        ],
+        [
+          "2025-05-09",
+          -0.343
+        ],
+        [
+          "2025-05-26",
+          0.085
+        ],
+        [
+          "2025-06-23",
+          0.177
+        ],
+        [
+          "2025-07-07",
+          0.206
+        ],
+        [
+          "2025-07-21",
+          0.343
+        ],
+        [
+          "2025-08-11",
+          0.362
+        ],
+        [
+          "2025-08-25",
+          0.567
+        ],
+        [
+          "2025-09-08",
+          0.667
+        ],
+        [
+          "2025-09-15",
+          0.783
+        ],
+        [
+          "2025-10-20",
+          0.864
+        ],
+        [
+          "2025-10-27",
+          -0.152
+        ],
+        [
+          "2025-11-17",
+          -1.166
+        ],
+        [
+          "2026-10-12",
+          -1.636
+        ],
+        [
+          "2026-10-19",
+          -1.529
+        ],
+        [
+          "2026-10-19",
+          -1.425
+        ],
+        [
+          "2026-10-19",
+          -1.264
+        ],
+        [
+          "2026-10-26",
+          -1.136
+        ],
+        [
+          "2026-10-26",
+          -0.978
+        ],
+        [
+          "2026-11-02",
+          -0.838
+        ],
+        [
+          "2026-11-09",
+          -1.85
+        ],
+        [
+          "2026-11-16",
+          -1.682
+        ],
+        [
+          "2026-11-23",
+          -1.622
+        ],
+        [
+          "2026-11-23",
+          -1.541
+        ],
+        [
+          "2026-11-30",
+          -1.305
+        ],
+        [
+          "2026-12-14",
+          -1.184
+        ]
+      ]
+    },
+    {
+      "name": "S5: Post-Embargo Fade Longshot YES (p in 0.05-0.30, T-3d)",
+      "horizon": "h3",
+      "side": "NO",
+      "n_movies": 37,
+      "n_contracts": 44,
+      "mean_roi_mid": 0.1086,
+      "mean_roi_maker": 0.1335,
+      "mean_roi_taker": 0.0621,
+      "boot_mid": {
+        "point": 0.10861349796395159,
+        "ci_low": 0.023749016056358978,
+        "ci_high": 0.16913051901642107,
+        "p_val": 0.018,
+        "se": 0.03830684457060029
+      },
+      "boot_taker": {
+        "point": 0.06212115835317818,
+        "ci_low": -0.017809660159579223,
+        "ci_high": 0.1201134382921603,
+        "p_val": 0.105,
+        "se": 0.035799610549003484
+      },
+      "win_rate_movies_mid": 0.9459,
+      "cum_pnl_mid": 4.019,
+      "cum_pnl_taker": 2.298,
+      "t_like_sharpe_mid": 2.88,
+      "t_like_sharpe_taker": 1.71,
+      "equity_mid": [
+        [
+          "2024-04-01",
+          0.075
+        ],
+        [
+          "2024-05-06",
+          0.238
+        ],
+        [
+          "2024-08-12",
+          0.571
+        ],
+        [
+          "2024-08-19",
+          0.624
+        ],
+        [
+          "2024-09-02",
+          0.797
+        ],
+        [
+          "2024-09-16",
+          0.909
+        ],
+        [
+          "2024-11-18",
+          1.009
+        ],
+        [
+          "2024-11-25",
+          1.12
+        ],
+        [
+          "2025-01-20",
+          1.231
+        ],
+        [
+          "2025-03-24",
+          1.436
+        ],
+        [
+          "2025-03-31",
+          1.612
+        ],
+        [
+          "2025-04-07",
+          1.964
+        ],
+        [
+          "2025-04-28",
+          0.964
+        ],
+        [
+          "2025-05-12",
+          0.49
+        ],
+        [
+          "2025-05-16",
+          0.666
+        ],
+        [
+          "2025-06-09",
+          0.753
+        ],
+        [
+          "2025-07-07",
+          0.852
+        ],
+        [
+          "2025-07-28",
+          0.939
+        ],
+        [
+          "2025-08-18",
+          1.238
+        ],
+        [
+          "2025-09-08",
+          1.29
+        ],
+        [
+          "2025-10-13",
+          1.573
+        ],
+        [
+          "2025-11-24",
+          1.625
+        ],
+        [
+          "2025-12-01",
+          1.724
+        ],
+        [
+          "2025-12-15",
+          1.799
+        ],
+        [
+          "2026-01-12",
+          1.875
+        ],
+        [
+          "2026-10-12",
+          2.015
+        ],
+        [
+          "2026-10-12",
+          2.164
+        ],
+        [
+          "2026-10-19",
+          2.48
+        ],
+        [
+          "2026-10-19",
+          2.714
+        ],
+        [
+          "2026-10-26",
+          2.909
+        ],
+        [
+          "2026-11-02",
+          3.008
+        ],
+        [
+          "2026-11-02",
+          3.241
+        ],
+        [
+          "2026-11-09",
+          3.364
+        ],
+        [
+          "2026-11-09",
+          3.599
+        ],
+        [
+          "2026-11-16",
+          3.735
+        ],
+        [
+          "2026-11-30",
+          3.799
+        ],
+        [
+          "2026-12-14",
+          4.019
+        ]
+      ],
+      "equity_taker": [
+        [
+          "2024-04-01",
+          0.009
+        ],
+        [
+          "2024-05-06",
+          0.069
+        ],
+        [
+          "2024-08-12",
+          0.209
+        ],
+        [
+          "2024-08-19",
+          0.228
+        ],
+        [
+          "2024-09-02",
+          0.323
+        ],
+        [
+          "2024-09-16",
+          0.352
+        ],
+        [
+          "2024-11-18",
+          0.381
+        ],
+        [
+          "2024-11-25",
+          0.44
+        ],
+        [
+          "2025-01-20",
+          0.533
+        ],
+        [
+          "2025-03-24",
+          0.614
+        ],
+        [
+          "2025-03-31",
+          0.78
+        ],
+        [
+          "2025-04-07",
+          1.114
+        ],
+        [
+          "2025-04-28",
+          0.1
+        ],
+        [
+          "2025-05-12",
+          -0.406
+        ],
+        [
+          "2025-05-16",
+          -0.367
+        ],
+        [
+          "2025-06-09",
+          -0.286
+        ],
+        [
+          "2025-07-07",
+          -0.193
+        ],
+        [
+          "2025-07-28",
+          -0.164
+        ],
+        [
+          "2025-08-18",
+          0.057
+        ],
+        [
+          "2025-09-08",
+          0.117
+        ],
+        [
+          "2025-10-13",
+          0.27
+        ],
+        [
+          "2025-11-24",
+          0.319
+        ],
+        [
+          "2025-12-01",
+          0.459
+        ],
+        [
+          "2025-12-15",
+          0.468
+        ],
+        [
+          "2026-01-12",
+          0.507
+        ],
+        [
+          "2026-10-12",
+          0.603
+        ],
+        [
+          "2026-10-12",
+          0.744
+        ],
+        [
+          "2026-10-19",
+          1.026
+        ],
+        [
+          "2026-10-19",
+          1.233
+        ],
+        [
+          "2026-10-26",
+          1.406
+        ],
+        [
+          "2026-11-02",
+          1.499
+        ],
+        [
+          "2026-11-02",
+          1.678
+        ],
+        [
+          "2026-11-09",
+          1.806
+        ],
+        [
+          "2026-11-09",
+          2.013
+        ],
+        [
+          "2026-11-16",
+          2.073
+        ],
+        [
+          "2026-11-30",
+          2.133
+        ],
+        [
+          "2026-12-14",
+          2.298
+        ]
+      ]
+    },
+    {
+      "name": "S6: Post-Embargo Buy Favorite YES (p in 0.75-0.95, T-3d)",
+      "horizon": "h3",
+      "side": "YES",
+      "n_movies": 35,
+      "n_contracts": 38,
+      "mean_roi_mid": 0.0093,
+      "mean_roi_maker": 0.0662,
+      "mean_roi_taker": -0.0173,
+      "boot_mid": {
+        "point": 0.009333936837189406,
+        "ci_low": -0.10324108094408806,
+        "ci_high": 0.10214470116572824,
+        "p_val": 0.79,
+        "se": 0.053701854178621375
+      },
+      "boot_taker": {
+        "point": -0.017251569385873595,
+        "ci_low": -0.12766403560914136,
+        "ci_high": 0.08140518395126631,
+        "p_val": 0.859,
+        "se": 0.054053058276467156
+      },
+      "win_rate_movies_mid": 0.8857,
+      "cum_pnl_mid": 0.327,
+      "cum_pnl_taker": -0.604,
+      "t_like_sharpe_mid": 0.17,
+      "t_like_sharpe_taker": -0.31,
+      "equity_mid": [
+        [
+          "2024-04-15",
+          0.053
+        ],
+        [
+          "2024-06-17",
+          0.176
+        ],
+        [
+          "2024-09-16",
+          -0.297
+        ],
+        [
+          "2024-11-18",
+          -0.135
+        ],
+        [
+          "2024-11-25",
+          0.015
+        ],
+        [
+          "2024-12-30",
+          0.079
+        ],
+        [
+          "2025-02-24",
+          -0.921
+        ],
+        [
+          "2025-02-24",
+          -0.772
+        ],
+        [
+          "2025-03-24",
+          -0.537
+        ],
+        [
+          "2025-05-09",
+          -0.462
+        ],
+        [
+          "2025-05-26",
+          -0.339
+        ],
+        [
+          "2025-06-23",
+          -0.202
+        ],
+        [
+          "2025-06-23",
+          -0.127
+        ],
+        [
+          "2025-07-21",
+          -0.052
+        ],
+        [
+          "2025-07-28",
+          0.033
+        ],
+        [
+          "2025-08-11",
+          0.12
+        ],
+        [
+          "2025-08-18",
+          -0.88
+        ],
+        [
+          "2025-08-25",
+          -1.88
+        ],
+        [
+          "2025-09-01",
+          -1.769
+        ],
+        [
+          "2025-10-13",
+          -1.534
+        ],
+        [
+          "2025-11-10",
+          -1.435
+        ],
+        [
+          "2025-12-01",
+          -1.299
+        ],
+        [
+          "2025-12-22",
+          -1.246
+        ],
+        [
+          "2026-10-19",
+          -1.171
+        ],
+        [
+          "2026-10-19",
+          -1.096
+        ],
+        [
+          "2026-10-26",
+          -1.032
+        ],
+        [
+          "2026-11-02",
+          -0.869
+        ],
+        [
+          "2026-11-02",
+          -0.794
+        ],
+        [
+          "2026-11-09",
+          -0.645
+        ],
+        [
+          "2026-11-09",
+          -0.534
+        ],
+        [
+          "2026-11-16",
+          -0.329
+        ],
+        [
+          "2026-11-16",
+          -0.079
+        ],
+        [
+          "2026-11-23",
+          0.008
+        ],
+        [
+          "2026-11-30",
+          0.107
+        ],
+        [
+          "2026-12-14",
+          0.327
+        ]
+      ],
+      "equity_taker": [
+        [
+          "2024-04-15",
+          0.009
+        ],
+        [
+          "2024-06-17",
+          0.162
+        ],
+        [
+          "2024-09-16",
+          -0.336
+        ],
+        [
+          "2024-11-18",
+          -0.196
+        ],
+        [
+          "2024-11-25",
+          -0.114
+        ],
+        [
+          "2024-12-30",
+          -0.055
+        ],
+        [
+          "2025-02-24",
+          -1.067
+        ],
+        [
+          "2025-02-24",
+          -1.058
+        ],
+        [
+          "2025-03-24",
+          -0.822
+        ],
+        [
+          "2025-05-09",
+          -0.793
+        ],
+        [
+          "2025-05-26",
+          -0.712
+        ],
+        [
+          "2025-06-23",
+          -0.63
+        ],
+        [
+          "2025-06-23",
+          -0.549
+        ],
+        [
+          "2025-07-21",
+          -0.489
+        ],
+        [
+          "2025-07-28",
+          -0.422
+        ],
+        [
+          "2025-08-11",
+          -0.373
+        ],
+        [
+          "2025-08-18",
+          -1.385
+        ],
+        [
+          "2025-08-25",
+          -2.397
+        ],
+        [
+          "2025-09-01",
+          -2.293
+        ],
+        [
+          "2025-10-13",
+          -2.264
+        ],
+        [
+          "2025-11-10",
+          -2.182
+        ],
+        [
+          "2025-12-01",
+          -2.123
+        ],
+        [
+          "2025-12-22",
+          -2.113
+        ],
+        [
+          "2026-10-19",
+          -2.054
+        ],
+        [
+          "2026-10-19",
+          -2.005
+        ],
+        [
+          "2026-10-26",
+          -1.966
+        ],
+        [
+          "2026-11-02",
+          -1.825
+        ],
+        [
+          "2026-11-02",
+          -1.755
+        ],
+        [
+          "2026-11-09",
+          -1.576
+        ],
+        [
+          "2026-11-09",
+          -1.472
+        ],
+        [
+          "2026-11-16",
+          -1.319
+        ],
+        [
+          "2026-11-16",
+          -1.083
+        ],
+        [
+          "2026-11-23",
+          -1.012
+        ],
+        [
+          "2026-11-30",
+          -0.92
+        ],
+        [
+          "2026-12-14",
+          -0.604
+        ]
+      ]
+    }
+  ]
+}
