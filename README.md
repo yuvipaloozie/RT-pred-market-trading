@@ -34,8 +34,10 @@ Evaluated across **92 finalized movies/shows** (`1,111` strike contracts, `70.76
 | **Fade ≤-12¢ Down-Spike (Buy YES)** | `-6.7¢` Mid / `-11.7¢` Net Taker | `p = 0.052` (crashes are informed) |
 | **S2: Fade Longshot YES (`5–30¢`, T-7d)** | `+13.4%` Mid / **`+9.4%` Net Taker** | **`p = 0.009`** (48 movies, `$1`/movie) |
 | **S3: Fade Mid-Range YES (`30–70¢`, T-7d)** | `+50.9%` Mid / **`+31.0%` Net Taker** | **`p = 0.046`** (45 movies, `$1`/movie) |
+| **Pre-Embargo Taker Skew (Tick OFI)** | **`57.9%` YES taker share** (`+31.5%` ROI on Balanced flow) | `200` contracts / `78` movies (Optimism Tax + VPIN toxicity) |
+| **Cross-Venue Universe (Kalshi + Polymarket)** | **`261` resolved movie-events** (`92` Kalshi + `169` Polymarket) | `$13.15M` Polymarket vol; majority of `>=60`–`>=90` strikes resolve NO |
 
-See [notebooks/phase0_rt_market_audit.ipynb](notebooks/phase0_rt_market_audit.ipynb) for the full 6-plot visual audit.
+See [phase0_rt_market_audit.ipynb](phase0_rt_market_audit.ipynb) for the full 12-plot institutional audit and [literature/README.md](literature/README.md) for the 5-paper research foundation.
 
 ---
 
