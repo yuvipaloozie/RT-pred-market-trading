@@ -900,6 +900,79 @@ _tbl_html = (
     f'<td>${_end_bk:,.0f}</td>'
     f'</tr></tfoot></table></div>'
 )
+
+# Trade-by-Trade Annotated Equity Curve + Per-Trade P&L Bars (1-to-1 with Ledger Table below)
+_xs = np.arange(0, len(ledger_rows) + 1)
+_eq_pts = np.array([10_000.0] + [_r["bankroll"] for _r in ledger_rows], dtype=float)
+_pnls = np.array([_r["pnl"] for _r in ledger_rows], dtype=float)
+_wins = np.array([_r["win"] for _r in ledger_rows], dtype=bool)
+_tx = np.arange(1, len(ledger_rows) + 1)
+
+fig, (ax_eq, ax_bar) = plt.subplots(
+    2, 1, figsize=(12.4, 5.2), sharex=True, gridspec_kw={"height_ratios": [2.4, 1.0], "hspace": 0.08}
+)
+ax_eq.axhline(10_000.0, color=MUTED, linestyle="--", linewidth=1.0, alpha=0.75)
+ax_eq.fill_between(_xs, 10_000.0, _eq_pts, where=(_eq_pts >= 10_000.0), color=GREEN, alpha=0.09, interpolate=True)
+ax_eq.fill_between(_xs, 10_000.0, _eq_pts, where=(_eq_pts < 10_000.0), color=RED, alpha=0.09, interpolate=True)
+ax_eq.plot(_xs, _eq_pts, color=INK, linewidth=1.9, zorder=3, label="S3 Compounded Equity ($10K Start)")
+ax_eq.scatter(_tx[_wins], _eq_pts[1:][_wins], color=GREEN, edgecolor="#FFFFFF", linewidth=0.7, s=36, zorder=4, label=f"Win ({int(_wins.sum())})")
+ax_eq.scatter(_tx[~_wins], _eq_pts[1:][~_wins], color=RED, edgecolor="#FFFFFF", linewidth=0.7, s=38, zorder=5, label=f"Loss ({int((~_wins).sum())})")
+
+# Annotate top 3 winners and 2 largest losses with clean non-overlapping offsets
+_top_w_idx = sorted(np.argsort(_pnls)[-3:].tolist())
+_top_l_idx = sorted(np.argsort(_pnls)[:2].tolist())
+_w_offsets = [(-12, 24, "right"), (-10, 30, "right"), (-14, 24, "right")]
+for _k_pos, _ti in enumerate(_top_w_idx):
+    _r = ledger_rows[int(_ti)]
+    _px = int(_ti) + 1
+    _py = _eq_pts[_px]
+    _short = _r["title"][:18] + ("…" if len(_r["title"]) > 18 else "")
+    _dx, _dy, _ha = _w_offsets[_k_pos]
+    ax_eq.annotate(
+        f"#{_px} {_short} (+${_r['pnl']:,.0f})",
+        xy=(_px, _py), xytext=(_dx, _dy), textcoords="offset points", ha=_ha,
+        fontsize=7.4, color="#008A04", fontweight="semibold",
+        arrowprops=dict(arrowstyle="-", color="#008A04", lw=0.8, alpha=0.8),
+        bbox=dict(boxstyle="round,pad=0.22", fc="#FFFFFF", ec="#D1FAE5", lw=0.75, alpha=0.95),
+    )
+
+_l_offsets = [(-8, -32, "right"), (4, -36, "left")]
+for _k_pos, _ti in enumerate(_top_l_idx):
+    _r = ledger_rows[int(_ti)]
+    _px = int(_ti) + 1
+    _py = _eq_pts[_px]
+    _short = _r["title"][:18] + ("…" if len(_r["title"]) > 18 else "")
+    _dx, _dy, _ha = _l_offsets[_k_pos]
+    ax_eq.annotate(
+        f"#{_px} {_short} (-${abs(_r['pnl']):,.0f})",
+        xy=(_px, _py), xytext=(_dx, _dy), textcoords="offset points", ha=_ha,
+        fontsize=7.3, color="#D93800", fontweight="semibold",
+        arrowprops=dict(arrowstyle="-", color="#D93800", lw=0.8, alpha=0.8),
+        bbox=dict(boxstyle="round,pad=0.22", fc="#FFFFFF", ec="#FEE2E2", lw=0.75, alpha=0.95),
+    )
+
+ax_eq.annotate(
+    f"${_end_bk:,.0f} ({(_end_bk/10000-1)*100:+.1f}%)",
+    xy=(len(ledger_rows), _end_bk), xytext=(7, 0), textcoords="offset points",
+    fontsize=8.6, color=GREEN, fontweight="bold", va="center",
+)
+ax_eq.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"${x:,.0f}"))
+ax_eq.set_xlim(-0.5, len(ledger_rows) + 5.8)
+ax_eq.set_ylim(float(np.min(_eq_pts)) - 950.0, float(np.max(_eq_pts)) + 1650.0)
+ax_eq.set_ylabel("Portfolio Equity ($)")
+ax_eq.set_title("Winning S3 Sleeve (T-14d Net Taker) — Trade-by-Trade Walk-Forward Equity Curve (#1 to #40)")
+ax_eq.legend(frameon=False, loc="upper left", ncol=3, fontsize=8.0)
+ax_eq.grid(axis="y")
+
+ax_bar.bar(_tx, _pnls, color=[GREEN if w else RED for w in _wins], width=0.66, alpha=0.86)
+ax_bar.axhline(0.0, color=INK, linewidth=0.8)
+ax_bar.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"${x:+,.0f}" if x != 0 else "$0"))
+ax_bar.set_ylabel("Trade P&L ($)")
+ax_bar.set_xlabel("Chronological OOS Trade # (Matches Ledger Table Below)")
+ax_bar.grid(axis="y")
+
+fig.subplots_adjust(left=0.08, right=0.98, top=0.92, bottom=0.10, hspace=0.08)
+plt.show()
 display_html(_tbl_html)
 print(f"Rendered complete S3 chronological OOS ledger: {len(ledger_rows)} trades | {_n_win}W-{len(ledger_rows)-_n_win}L ({_n_win/len(ledger_rows)*100:.1f}%) | Ending Bankroll: ${_end_bk:,.0f} ({(_end_bk/10000-1)*100:+.2f}%)")""",
     ),
