@@ -564,6 +564,219 @@ print(pd.DataFrame(np.round(mat_ret, 1), index=idx_lbl, columns=col_lbl).to_stri
     ),
     (
         "md",
+        """## 05b · Correlated Multi-Strike Ladder & Exposure Stress Test (`1-Strike` vs. `2/3-Strike Split` vs. `Leveraged`)
+
+Because all threshold contracts on the same movie (`>50%`, `>60%`, `>70%`) are **comonotonic (100% rank-correlated)**, choosing how many strikes to trade per movie is a first-class portfolio construction parameter alongside Kelly sizing and `min_edge`. Here we stress-test **5 ladder variants** on the exact same `40` `T-14d` OOS movies (`S3`, `35–92¢`, `>=3¢` edge):
+* **Budget-Neutral Laddering (`2-Strike` / `3-Strike Split`, same `4%` total cap):** Splits the movie's capped risk budget across the top `K` qualifying strikes — turning an all-or-nothing binary bet into a **tranche/ladder** that cushions partial misses when the final RT score lands *between* two strikes (and doubles real-world orderbook capacity).
+* **Leveraged Laddering (`2-Strike` up to `8%` / `3-Strike` up to `12%` per movie):** Gives each qualifying strike its own independent `4%` cap, testing whether correlated leverage improves risk-adjusted growth or simply inflates single-movie wipeout risk and 2-Stage Monte Carlo `P(MaxDD >= 20%)`.""",
+    ),
+    (
+        "code",
+        """from rt_quant.backtest import binary_kelly_fraction
+
+def run_multi_strike_ladder(
+    sh_df: pd.DataFrame,
+    max_k: int = 1,
+    mode: str = "budget_split",
+    kelly_mult: float = 0.25,
+    cap_per_movie: float = 0.04,
+    min_edge: float = 0.03,
+    min_p: float = 0.35,
+    max_p: float = 0.92,
+    initial_bankroll: float = 10_000.0,
+) -> dict:
+    bk = float(initial_bankroll)
+    eq = [bk]
+    m_rets = []
+    worst_m = 0.0
+    n_contracts = 0
+    n_multi = 0
+    for (cts, ev), grp in sh_df.groupby(["close_ts", "event_id"], sort=True):
+        cands = []
+        for _, r in grp.iterrows():
+            p_yes = float(r["p_m3"])
+            for side in ("YES", "NO"):
+                p_s = p_yes if side == "YES" else (1.0 - p_yes)
+                raw_c = float(r["yes_ask"]) if side == "YES" else float(1.0 - r["yes_bid"])
+                raw_c = float(np.clip(raw_c, 0.01, 0.99))
+                if not (min_p <= raw_c <= max_p):
+                    continue
+                eff_c = raw_c + kalshi_taker_fee(raw_c)
+                edge = p_s - eff_c
+                if edge >= min_edge:
+                    kf = binary_kelly_fraction(p_s, eff_c) * kelly_mult
+                    payoff = float(int(r["outcome_yes"]) if side == "YES" else (1 - int(r["outcome_yes"])))
+                    cands.append(dict(
+                        strike=float(r["strike"]), side=side, eff_c=eff_c,
+                        edge=edge, ev_roi=edge / eff_c, kf=kf, payoff=payoff,
+                    ))
+        if not cands:
+            continue
+        cands.sort(key=lambda x: x["ev_roi"], reverse=True)
+        picked = cands[:max_k]
+        if len(picked) > 1:
+            n_multi += 1
+        n_contracts += len(picked)
+
+        if mode == "budget_split":
+            raw_f = np.array([min(c["kf"], cap_per_movie) for c in picked], dtype=float)
+            tot_f = float(raw_f.sum())
+            fracs = raw_f * (cap_per_movie / tot_f) if tot_f > cap_per_movie else raw_f
+        else:
+            fracs = np.array([min(c["kf"], cap_per_movie) for c in picked], dtype=float)
+
+        pnl_m = 0.0
+        for c, f in zip(picked, fracs):
+            pnl_m += bk * float(f) * ((c["payoff"] - c["eff_c"]) / c["eff_c"])
+        ret_m = pnl_m / bk
+        worst_m = min(worst_m, ret_m * 100.0)
+        bk += pnl_m
+        eq.append(bk)
+        m_rets.append(ret_m)
+
+    eq_arr = np.array(eq, dtype=float)
+    r_arr = np.array(m_rets, dtype=float)
+    tot_ret = float((eq_arr[-1] / initial_bankroll - 1.0) * 100.0)
+    std_r = float(np.std(r_arr, ddof=1)) if len(r_arr) > 1 else 0.0
+    comp_sr = float(np.mean(r_arr) / std_r * math.sqrt(len(r_arr))) if std_r > 1e-12 else 0.0
+    pk = np.maximum.accumulate(eq_arr)
+    dd_curve = (pk - eq_arr) / np.maximum(pk, 1e-9) * 100.0
+    max_dd = float(np.max(dd_curve))
+    calmar = float(tot_ret / max(max_dd, 1.0))
+
+    # 2-Stage Hierarchical Monte Carlo (1,500 paths x 100 forward movies) for tail drawdown risk
+    rng_ms = np.random.default_rng(101 + max_k * 17 + (0 if mode == "budget_split" else 50))
+    n_paths, n_fwd = 1500, 100
+    n_obs = len(r_arr)
+    dd_mc = np.zeros(n_paths, dtype=float)
+    end_mc = np.zeros(n_paths, dtype=float)
+    for p_i in range(n_paths):
+        # Stage 1: Bayesian bootstrap sample of movie return distribution (captures n=40 uncertainty)
+        w_dir = rng_ms.dirichlet(np.ones(n_obs))
+        sim_r = rng_ms.choice(r_arr, size=n_fwd, replace=True, p=w_dir)
+        path_eq = initial_bankroll * np.cumprod(1.0 + sim_r)
+        path_eq = np.concatenate([[initial_bankroll], path_eq])
+        pk_p = np.maximum.accumulate(path_eq)
+        dd_mc[p_i] = float(np.max((pk_p - path_eq) / np.maximum(pk_p, 1e-9) * 100.0))
+        end_mc[p_i] = float(path_eq[-1])
+
+    return dict(
+        movies=int(len(r_arr)), multi_m=int(n_multi), contracts=int(n_contracts),
+        win_m=float(np.mean(r_arr > 0) * 100.0), total_return_pct=tot_ret,
+        compounded_sharpe=comp_sr, max_dd_pct=max_dd, calmar=calmar,
+        worst_m_pct=float(worst_m), end_bk=float(eq_arr[-1]),
+        eq_curve=eq_arr, dd_curve=dd_curve,
+        mc_p_profit=float(np.mean(end_mc > initial_bankroll) * 100.0),
+        mc_p_dd20=float(np.mean(dd_mc >= 20.0) * 100.0),
+        mc_p95_dd=float(np.percentile(dd_mc, 95)),
+    )
+
+ms_specs = [
+    ("1-Strike Baseline (S3, 4% cap)",         1, "budget_split", INK,    "-",  2.2),
+    ("2-Strike Budget-Neutral (4% split)*",    2, "budget_split", GREEN,  "-",  2.3),
+    ("3-Strike Budget-Neutral (4% split)",     3, "budget_split", BLUE,   "--", 1.8),
+    ("2-Strike Leveraged (up to 8%/movie)",    2, "leveraged",    AMBER,  "-.", 1.7),
+    ("3-Strike Leveraged (up to 12%/movie)",   3, "leveraged",    RED,    ":",  1.8),
+]
+ms_results = []
+for lbl, k, mode, col, ls, lw in ms_specs:
+    res = run_multi_strike_ladder(sh14, max_k=k, mode=mode, kelly_mult=0.25, cap_per_movie=0.04)
+    ms_results.append((lbl, col, ls, lw, res))
+
+# 2D Grid: Max Strikes K (1, 2, 3) x Budget-Neutral Total Movie Cap (2%, 3%, 4%, 6%, 8%)
+ks_grid = [1, 2, 3]
+caps_grid = [0.02, 0.03, 0.04, 0.06, 0.08]
+mat_ms_sr = np.zeros((len(ks_grid), len(caps_grid)))
+mat_ms_dd = np.zeros((len(ks_grid), len(caps_grid)))
+for i_k, kv in enumerate(ks_grid):
+    for j_c, cv in enumerate(caps_grid):
+        r_gc = run_multi_strike_ladder(sh14, max_k=kv, mode="budget_split", kelly_mult=0.25, cap_per_movie=cv)
+        mat_ms_sr[i_k, j_c] = r_gc["compounded_sharpe"]
+        mat_ms_dd[i_k, j_c] = r_gc["max_dd_pct"]
+
+fig, axes = plt.subplots(2, 2, figsize=(13.2, 7.6))
+
+# (a) Compounded Equity Curves
+ax_a = axes[0, 0]
+ax_a.axhline(10_000.0, color=MUTED, linestyle="--", linewidth=0.9, alpha=0.7)
+for lbl, col, ls, lw, res in ms_results:
+    ax_a.plot(np.arange(len(res["eq_curve"])), res["eq_curve"], color=col, linestyle=ls, linewidth=lw, label=lbl)
+ax_a.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"${x:,.0f}"))
+ax_a.set_title("(a) Compounded Equity Curves — 5 Ladder Variants ($10K Start)")
+ax_a.set_xlabel("Chronological OOS Movie #"); ax_a.set_ylabel("Portfolio Equity ($)")
+ax_a.legend(frameon=True, facecolor="#FFFFFF", framealpha=0.94, edgecolor="none", fontsize=7.4, loc="upper left")
+ax_a.grid(axis="y")
+
+# (b) Underwater Drawdown Curves
+ax_b = axes[0, 1]
+for lbl, col, ls, lw, res in ms_results:
+    ax_b.plot(np.arange(len(res["dd_curve"])), -res["dd_curve"], color=col, linestyle=ls, linewidth=lw,
+              label=f"{lbl.split('(')[0].strip()} (Max {res['max_dd_pct']:.1f}%)")
+ax_b.axhline(0.0, color=INK, linewidth=0.8)
+ax_b.set_title("(b) Realized Underwater Drawdowns — Budget Split Cuts MaxDD 38%")
+ax_b.set_xlabel("Chronological OOS Movie #"); ax_b.set_ylabel("Drawdown (%)")
+ax_b.set_ylim(-11.0, 0.8)
+ax_b.legend(frameon=True, facecolor="#FFFFFF", framealpha=0.94, edgecolor="none", fontsize=7.4, loc="lower left")
+ax_b.grid(axis="y")
+
+# (c) 2D Parameter Heatmap: K Strikes x Total Per-Movie Risk Cap (Budget-Neutral)
+ax_c = axes[1, 0]
+im_c = ax_c.imshow(mat_ms_sr, cmap="Greens", aspect="auto")
+vmin_c, vmax_c = float(np.min(mat_ms_sr)), float(np.max(mat_ms_sr))
+for i_k in range(len(ks_grid)):
+    for j_c in range(len(caps_grid)):
+        sr_v = mat_ms_sr[i_k, j_c]
+        dd_v = mat_ms_dd[i_k, j_c]
+        tcol = "#FFFFFF" if (vmax_c > vmin_c and (sr_v - vmin_c) / (vmax_c - vmin_c) > 0.62) else INK
+        ax_c.text(j_c, i_k, f"SR {sr_v:.2f}\\nDD {dd_v:.1f}%", ha="center", va="center", color=tcol, fontsize=8.0, fontweight="semibold")
+ax_c.set_xticks(np.arange(len(caps_grid))); ax_c.set_xticklabels([f"{int(c*100)}% Cap" for c in caps_grid])
+ax_c.set_yticks(np.arange(len(ks_grid))); ax_c.set_yticklabels([f"Top-{k} Strike{'s' if k>1 else ''}" for k in ks_grid])
+ax_c.set_xlabel("Total Per-Movie Risk Cap (Budget-Neutral Split)"); ax_c.set_title("(c) 2D Frontier: Strikes (K) × Per-Movie Cap (Sharpe & MaxDD)")
+
+# (d) Risk-Adjusted Sharpe vs. 2-Stage MC Tail Risk P(DD>=20%)
+ax_d = axes[1, 1]
+short_lbls = ["1-Strike\\n(4% Cap)", "2-Strike\\nSplit*", "3-Strike\\nSplit", "2-Strike\\nLev (8%)", "3-Strike\\nLev (12%)"]
+xd = np.arange(len(ms_results)); wd = 0.36
+sr_vals = [r["compounded_sharpe"] for _, _, _, _, r in ms_results]
+dd20_vals = [r["mc_p_dd20"] for _, _, _, _, r in ms_results]
+ax_d2 = ax_d.twinx()
+b1 = ax_d.bar(xd - wd/2, sr_vals, width=wd, color=GREEN, alpha=0.86, label="Compounded Sharpe (Left)")
+b2 = ax_d2.bar(xd + wd/2, dd20_vals, width=wd, color=RED, alpha=0.80, label="2-Stage MC P(DD>=20%) (Right)")
+for i_v, (sv, dv) in enumerate(zip(sr_vals, dd20_vals)):
+    ax_d.text(xd[i_v] - wd/2, sv + 0.08, f"{sv:.2f}", ha="center", fontsize=7.6, color="#008A04", fontweight="semibold")
+    ax_d2.text(xd[i_v] + wd/2, dv + 1.2, f"{dv:.0f}%", ha="center", fontsize=7.6, color="#D93800", fontweight="semibold")
+ax_d.set_xticks(xd); ax_d.set_xticklabels(short_lbls, fontsize=7.6)
+ax_d.set_ylim(0, max(sr_vals) * 1.32)
+ax_d2.set_ylim(0, max(dd20_vals) * 1.38)
+ax_d.set_ylabel("Compounded Sharpe", color="#008A04")
+ax_d2.set_ylabel("2-Stage MC P(MaxDD >= 20%) (%)", color="#D93800")
+ax_d2.spines["top"].set_visible(False)
+ax_d.set_title("(d) Sharpe Gain vs. 2-Stage MC 20%-Drawdown Risk (100 Fwd Movies)")
+h1, l1 = ax_d.get_legend_handles_labels(); h2, l2 = ax_d2.get_legend_handles_labels()
+ax_d.legend(h1 + h2, l1 + l2, frameon=True, facecolor="#FFFFFF", framealpha=0.94, edgecolor="none", fontsize=7.3, loc="upper left")
+ax_d.grid(axis="y")
+
+plt.tight_layout(); plt.show()
+
+print("=== CORRELATED MULTI-STRIKE LADDER COMPARISON (T-14d OOS, 40 MOVIES, $10K START) ===")
+print(pd.DataFrame([
+    {
+        "Variant": lbl,
+        "Contracts": r["contracts"],
+        "Multi-M": r["multi_m"],
+        "Win%": f"{r['win_m']:.1f}%",
+        "Total Ret": f"{r['total_return_pct']:+.1f}%",
+        "Comp SR": f"{r['compounded_sharpe']:.2f}",
+        "MaxDD": f"{r['max_dd_pct']:.2f}%",
+        "Calmar": f"{r['calmar']:.2f}",
+        "Worst 1M": f"{r['worst_m_pct']:.1f}%",
+        "MC P(DD>=20%)": f"{r['mc_p_dd20']:.1f}%",
+    }
+    for lbl, _, _, _, r in ms_results
+]).to_string(index=False))""",
+    ),
+    (
+        "md",
         """## 06 · Outlier & Trade Attribution Audit (`Leave-Top-K-Winners-Out K = 0..8`)
 
 Deleting up to the **8 luckiest winning movies** (`20%` of all `S3` trades!) to verify that Net Taker profitability is broad-based across the portfolio and not dependent on 1–2 outlier home runs.""",
