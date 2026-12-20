@@ -15,8 +15,15 @@ data/**/*.parquet
 data/kalshi_rt_candles.jsonl
 data/kalshi_rt_markets.json
 data/kalshi_rt_series.json
+data/kalshi_all_series.json
+data/*.jsonl
 data/*.duckdb
 data/*.parquet
+data/**/*.pkl
+
+# Next.js dashboard build & deps
+dashboard/node_modules/
+dashboard/.next/
 
 # Secrets & environment
 .env
