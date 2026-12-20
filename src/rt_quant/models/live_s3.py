@@ -1,0 +1,482 @@
+"""Live S3 Regime A scoring pipeline (CatBoost + Ridge base-rate + Market-Anchored calibrator).
+
+Trains strictly on historical films in `data/pit_store/` (zero lookahead):
+  1. `CatBoostDistributionalPrior(iterations=220, depth=5, cohort_weighting=True)` on >= 2016-01-01
+  2. `RegimeADistributionalPrior(ridge_alpha=30.0, scale_alpha=50.0)` on all historical films
+  3. 60/40 Beta mixture (`combine_beta_mixture([d_cat, d_ridge], weights=(0.60, 0.40))`)
+  4. Market-Anchored Regime A logistic calibrator (`fit_market_anchored_logit`) fitted on
+     historical T-7d Kalshi contracts (`logit(mid)`, `ens_diff_z`, `hype_div`, `pre_drift_14_7`).
+
+For upcoming live Kalshi films, computes EB career/studio/genre/window priors against the
+historical corpus sufficient statistics and outputs calibrated strike probabilities, Taker/Maker
+edges, and S3 sleeve eligibility (35-92c, min_edge >= 3c, max 1 contract/movie, 0.15x Kelly / 3% cap).
+"""
+
+from __future__ import annotations
+
+import math
+import pickle
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Optional
+
+import numpy as np
+import pandas as pd
+
+from rt_quant.backtest.friction import kalshi_taker_fee
+from rt_quant.backtest.kelly import binary_kelly_fraction
+from rt_quant.backtest import logit, sigmoid
+from rt_quant.execution.paper_ledger import (
+    S3_KELLY_MULT,
+    S3_MAX_MOVIE_RISK_PCT,
+    S3_MAX_PRICE,
+    S3_MAX_SPREAD,
+    S3_MIN_EDGE,
+    S3_MIN_PRICE,
+    classify_embargo_status,
+)
+from rt_quant.features.eb_features import build_pit_features
+from rt_quant.ingestion.tmdb import (
+    TMDBCollector,
+    classify_release_window,
+    detect_sequel_or_franchise,
+)
+from rt_quant.models.prior import RegimeADistributionalPrior, market_ladder_to_beta
+from rt_quant.models.distributional_gbdt import combine_beta_mixture, fit_market_anchored_logit
+from rt_quant.models.gradient_boosted_priors import CatBoostDistributionalPrior
+from rt_quant.store.pit_store import PITStore
+
+DEFAULT_STORE_DIR = Path("data/pit_store")
+DEFAULT_MODEL_CACHE = DEFAULT_STORE_DIR / "s3_pure_live_model.pkl"
+
+
+@dataclass
+class S3TrainedBundle:
+    trained_at: str
+    movies_mtime: float
+    n_train_movies: int
+    n_cal_contracts: int
+    cat_model: CatBoostDistributionalPrior
+    ridge_model: RegimeADistributionalPrior
+    theta: tuple[float, float, float, float, float]  # (a_cal, b_cal, c_ens, c_hype, c_drift)
+    hist_movies_tail: pd.DataFrame  # minimal columns needed to append a live film for EB lookup
+
+
+class S3LiveScorer:
+    """Trains or loads the cached S3 Regime A model and scores upcoming Kalshi RT events."""
+
+    def __init__(
+        self,
+        store_dir: str | Path = DEFAULT_STORE_DIR,
+        cache_path: str | Path = DEFAULT_MODEL_CACHE,
+    ) -> None:
+        self.store_dir = Path(store_dir)
+        self.cache_path = Path(cache_path)
+        self.bundle: Optional[S3TrainedBundle] = None
+
+    def load_or_train(self, force_retrain: bool = False) -> S3TrainedBundle:
+        movies_path = self.store_dir / "movies.parquet"
+        movies_mtime = movies_path.stat().st_mtime if movies_path.exists() else 0.0
+
+        if not force_retrain and self.cache_path.exists():
+            try:
+                with open(self.cache_path, "rb") as fh:
+                    cached: S3TrainedBundle = pickle.load(fh)
+                if abs(cached.movies_mtime - movies_mtime) < 1e-6:
+                    self.bundle = cached
+                    return cached
+            except Exception:
+                pass
+
+        with PITStore(self.store_dir) as store:
+            store.register_existing()
+            movies_df = store.con.execute("SELECT * FROM movies ORDER BY release_date ASC").df()
+            pageviews_df = store.con.execute("SELECT * FROM pageviews").df()
+            snaps_all = store.query_market_snapshots(venue="kalshi")
+
+        feat_df = build_pit_features(movies_df, pageviews_df)
+        valid_all = feat_df.dropna(subset=["final_rt_score"]).copy()
+        valid_modern = valid_all[valid_all["release_date"] >= "2016-01-01"].copy()
+        if len(valid_modern) < 100:
+            valid_modern = valid_all
+
+        m_ridge = RegimeADistributionalPrior(ridge_alpha=30.0, scale_alpha=50.0).fit(valid_all)
+        m_cat = CatBoostDistributionalPrior(iterations=220, depth=5, cohort_weighting=True).fit(valid_modern)
+
+        # Fit M3-Pure market-anchored logistic calibrator strictly on non-festival (`is_festival_premiere == 0`) historical contracts
+        snaps_t7 = snaps_all[snaps_all["horizon_days"] == 7].copy()
+        snaps_t14 = snaps_all[snaps_all["horizon_days"] == 14].copy()
+        t14_map = dict(zip(snaps_t14["ticker"], snaps_t14["mid_price"].astype(float)))
+        snaps_t7["pre_drift_14_7"] = (snaps_t7["mid_price"] - snaps_t7["ticker"].map(t14_map)).fillna(0.0)
+
+        X_rows: list[list[float]] = []
+        y_rows: list[int] = []
+
+        feat_by_mid = {str(r["movie_id"]): r for _, r in valid_all.iterrows()}
+        for mid, grp in snaps_t7.groupby("movie_id"):
+            frow = feat_by_mid.get(str(mid))
+            if frow is None:
+                continue
+            # Regime A Purity: exclude festival premieres from M3-Pure logistic calibration
+            if int(frow.get("is_festival_premiere", 0) or 0) == 1:
+                continue
+            d_c = m_cat.predict_dist(frow)
+            d_r = m_ridge.predict_dist(frow)
+            d_e = combine_beta_mixture([d_c, d_r], weights=(0.60, 0.40))
+            ladder = list(zip(grp["strike"].astype(float), grp["mid_price"].astype(float)))
+            mkt_d = market_ladder_to_beta(ladder)
+            ens_diff_z = (d_e.mean_score - mkt_d.mean_score) / 25.0
+            hype_div = float(np.clip(frow.get("hype_base_divergence", 0.0), -3.0, 3.0))
+            for _, cr in grp.iterrows():
+                if pd.isna(cr.get("outcome_yes")):
+                    continue
+                p_m = float(np.clip(cr["mid_price"], 0.01, 0.99))
+                drift = float(cr.get("pre_drift_14_7", 0.0))
+                X_rows.append([logit(p_m), ens_diff_z, hype_div, drift])
+                y_rows.append(int(cr["outcome_yes"]))
+
+        if len(y_rows) >= 25 and len(set(y_rows)) == 2:
+            theta_arr = fit_market_anchored_logit(
+                np.asarray(X_rows, dtype=float),
+                np.asarray(y_rows, dtype=float),
+                lam_intercept=2.0,
+                lam_slope=4.0,
+                lam_feats=14.0,
+            )
+            theta = (
+                float(theta_arr[0]),
+                float(np.clip(theta_arr[1], 0.85, 1.90)),
+                float(theta_arr[2]),
+                float(theta_arr[3]),
+                float(theta_arr[4]),
+            )
+        else:
+            theta = (-0.15, 1.0, 0.0, 0.0, 0.0)
+
+        keep_cols = [
+            c
+            for c in [
+                "movie_id", "title", "release_date", "director", "writer", "lead_actor",
+                "producer", "studio", "primary_genre", "mpaa_rating", "release_window",
+                "is_sequel", "is_franchise", "is_festival_premiere", "runtime_min",
+                "budget_usd", "prev_installment_rt_score", "has_prev_installment",
+                "final_rt_score", "source", "wiki_edits_30d", "wiki_bytes_pre",
+                "trouble_nlp_count", "has_trouble_nlp",
+            ]
+            if c in movies_df.columns
+        ]
+
+        bundle = S3TrainedBundle(
+            trained_at=datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+            movies_mtime=movies_mtime,
+            n_train_movies=int(len(valid_all)),
+            n_cal_contracts=int(len(y_rows)),
+            cat_model=m_cat,
+            ridge_model=m_ridge,
+            theta=theta,
+            hist_movies_tail=movies_df[keep_cols].copy(),
+        )
+
+        try:
+            with open(self.cache_path, "wb") as fh:
+                pickle.dump(bundle, fh)
+        except Exception:
+            pass
+
+        self.bundle = bundle
+        return bundle
+
+    def _build_live_feature_row(
+        self,
+        event_ticker: str,
+        movie_title: str,
+        release_date: Optional[str],
+        enrich_meta: bool = True,
+    ) -> pd.Series:
+        assert self.bundle is not None
+        rel_str = (release_date or datetime.now(timezone.utc).strftime("%Y-%m-%d"))[:10]
+        is_seq, is_fra = detect_sequel_or_franchise(movie_title)
+
+        meta: dict[str, Any] = {}
+        if enrich_meta:
+            try:
+                meta = TMDBCollector(timeout=6).collect_movie(movie_title, rel_str) or {}
+            except Exception:
+                meta = {}
+
+        live_id = f"live:{event_ticker}"
+        live_row: dict[str, Any] = {
+            "movie_id": live_id,
+            "title": movie_title,
+            "release_date": "2099-12-31",  # strictly after all historical movies for PIT EB lookup
+            "director": meta.get("director") or "Unknown",
+            "writer": meta.get("writer") or "Unknown",
+            "lead_actor": meta.get("lead_actor") or "Unknown",
+            "producer": meta.get("producer") or "Unknown",
+            "studio": meta.get("studio") or "Indie/Other",
+            "primary_genre": meta.get("primary_genre") or "Drama",
+            "mpaa_rating": meta.get("mpaa_rating") or "Unknown",
+            "release_window": classify_release_window(rel_str),
+            "is_sequel": int(meta.get("is_sequel", is_seq)),
+            "is_franchise": int(meta.get("is_franchise", is_fra)),
+            "is_festival_premiere": int(meta.get("is_festival_premiere", 0)),
+            "runtime_min": meta.get("runtime_min") or 110.0,
+            "budget_usd": meta.get("budget_usd"),
+            "prev_installment_rt_score": None,
+            "has_prev_installment": 0,
+            "final_rt_score": np.nan,
+            "source": "kalshi_live",
+        }
+
+        combined = pd.concat(
+            [self.bundle.hist_movies_tail, pd.DataFrame([live_row])],
+            ignore_index=True,
+        )
+        feat_all = build_pit_features(combined, pageviews_df=None)
+        return feat_all[feat_all["movie_id"] == live_id].iloc[0]
+
+    def build_live_features_batch(
+        self,
+        events: list[dict[str, Any]],
+        meta_by_event: Optional[dict[str, dict[str, Any]]] = None,
+    ) -> dict[str, pd.Series]:
+        """Compute PIT EB features for all live events in one single pass."""
+        assert self.bundle is not None
+        meta_map = meta_by_event or {}
+        live_rows: list[dict[str, Any]] = []
+        id_map: dict[str, str] = {}
+
+        for ev in events:
+            ev_ticker = str(ev["event_ticker"])
+            movie_title = str(ev["movie_title"])
+            rel_str = (ev.get("release_date") or datetime.now(timezone.utc).strftime("%Y-%m-%d"))[:10]
+            is_seq, is_fra = detect_sequel_or_franchise(movie_title)
+            meta = meta_map.get(ev_ticker) or {}
+            live_id = f"live:{ev_ticker}"
+            id_map[live_id] = ev_ticker
+            live_rows.append(
+                {
+                    "movie_id": live_id,
+                    "title": movie_title,
+                    "release_date": "2099-12-31",
+                    "director": meta.get("director") or "Unknown",
+                    "writer": meta.get("writer") or "Unknown",
+                    "lead_actor": meta.get("lead_actor") or "Unknown",
+                    "producer": meta.get("producer") or "Unknown",
+                    "studio": meta.get("studio") or "Indie/Other",
+                    "primary_genre": meta.get("primary_genre") or "Drama",
+                    "mpaa_rating": meta.get("mpaa_rating") or "Unknown",
+                    "release_window": classify_release_window(rel_str),
+                    "is_sequel": int(meta.get("is_sequel", is_seq)),
+                    "is_franchise": int(meta.get("is_franchise", is_fra)),
+                    "is_festival_premiere": int(meta.get("is_festival_premiere", 0)),
+                    "runtime_min": meta.get("runtime_min") or 110.0,
+                    "budget_usd": meta.get("budget_usd"),
+                    "prev_installment_rt_score": None,
+                    "has_prev_installment": 0,
+                    "final_rt_score": np.nan,
+                    "source": "kalshi_live",
+                }
+            )
+
+        if not live_rows:
+            return {}
+
+        combined = pd.concat(
+            [self.bundle.hist_movies_tail, pd.DataFrame(live_rows)],
+            ignore_index=True,
+        )
+        feat_all = build_pit_features(combined, pageviews_df=None)
+        live_feats = feat_all[feat_all["movie_id"].isin(id_map.keys())]
+        return {id_map[str(r["movie_id"])]: r for _, r in live_feats.iterrows()}
+
+    def score_event(
+        self,
+        event: dict[str, Any],
+        bankroll: float,
+        drift_by_ticker: Optional[dict[str, float]] = None,
+        embargo_status: Optional[str] = None,
+        enrich_meta: bool = True,
+        precomputed_frow: Optional[pd.Series] = None,
+    ) -> dict[str, Any]:
+        """Score all strikes for a single live Kalshi RT event and pick at most 1 S3 order."""
+        if self.bundle is None:
+            self.load_or_train()
+        assert self.bundle is not None
+
+        ev_ticker = str(event["event_ticker"])
+        series_ticker = str(event["series_ticker"])
+        movie_title = str(event["movie_title"])
+        release_date = event.get("release_date")
+        close_ts = event.get("close_ts")
+        days_to_close = event.get("days_to_close")
+        markets = event.get("markets") or []
+        drift_map = drift_by_ticker or {}
+
+        frow = (
+            precomputed_frow
+            if precomputed_frow is not None
+            else self._build_live_feature_row(
+                ev_ticker, movie_title, release_date, enrich_meta=enrich_meta
+            )
+        )
+        d_cat = self.bundle.cat_model.predict_dist(frow)
+        d_ridge = self.bundle.ridge_model.predict_dist(frow)
+        d_ens = combine_beta_mixture([d_cat, d_ridge], weights=(0.60, 0.40))
+
+        ladder = [(float(m["strike"]), float(m["mid_price"])) for m in markets]
+        mkt_dist = market_ladder_to_beta(ladder)
+        ens_diff_z = (d_ens.mean_score - mkt_dist.mean_score) / 25.0
+        hype_div = float(np.clip(frow.get("hype_base_divergence", 0.0), -3.0, 3.0))
+
+        a_cal, b_cal, c_ens, c_hype, c_drift = self.bundle.theta
+        emb_status = embargo_status or classify_embargo_status(days_to_close, 0.0)
+
+        scored_strikes: list[dict[str, Any]] = []
+        best_order_cand: Optional[dict[str, Any]] = None
+
+        for m in markets:
+            strike = float(m["strike"])
+            mid = float(np.clip(m["mid_price"], 0.01, 0.99))
+            yes_bid = float(np.clip(m["yes_bid"], 0.01, 0.99))
+            yes_ask = float(np.clip(m["yes_ask"], 0.01, 0.99))
+            pre_drift = float(drift_map.get(m["ticker"], 0.0))
+
+            p_reg_a = float(
+                np.clip(
+                    sigmoid(
+                        a_cal
+                        + b_cal * logit(mid)
+                        + c_ens * ens_diff_z
+                        + c_hype * hype_div
+                        + c_drift * pre_drift
+                    ),
+                    0.005,
+                    0.995,
+                )
+            )
+            p_cat_k = float(d_cat.survival(strike))
+            p_ridge_k = float(d_ridge.survival(strike))
+
+            # Evaluate both YES and NO sides
+            yes_taker = yes_ask
+            yes_fee = kalshi_taker_fee(yes_taker)
+            yes_taker_edge = p_reg_a - (yes_taker + yes_fee)
+            yes_maker = yes_bid
+            yes_maker_edge = p_reg_a - yes_maker
+
+            no_prob = 1.0 - p_reg_a
+            no_taker = round(1.0 - yes_bid, 4)
+            no_fee = kalshi_taker_fee(no_taker)
+            no_taker_edge = no_prob - (no_taker + no_fee)
+            no_maker = round(1.0 - yes_ask, 4)
+            no_maker_edge = no_prob - no_maker
+
+            if no_taker_edge >= yes_taker_edge:
+                best_side = "NO"
+                p_side = no_prob
+                mid_side = round(1.0 - mid, 4)
+                taker_cost = no_taker
+                taker_fee = no_fee
+                taker_edge = no_taker_edge
+                maker_cost = no_maker
+                maker_edge = no_maker_edge
+            else:
+                best_side = "YES"
+                p_side = p_reg_a
+                mid_side = mid
+                taker_cost = yes_taker
+                taker_fee = yes_fee
+                taker_edge = yes_taker_edge
+                maker_cost = yes_maker
+                maker_edge = yes_maker_edge
+
+            eff_cost = taker_cost + taker_fee
+            f_star = binary_kelly_fraction(p_side, taker_cost, taker_fee)
+            stake_frac = min(S3_MAX_MOVIE_RISK_PCT, S3_KELLY_MULT * f_star)
+            stake_usd = round(bankroll * stake_frac, 2)
+            ev_roi = taker_edge / max(eff_cost, 1e-6)
+
+            # S3-Pure Sleeve eligibility checks
+            spread = round(max(0.0, yes_ask - yes_bid), 4)
+            reject_reason = ""
+            if emb_status == "POST_EMBARGO_RT_LIVE":
+                reject_reason = "rt_reviews_live"
+            elif emb_status == "FESTIVAL_REGIME_B":
+                reject_reason = "festival_regime_b"
+            elif emb_status == "POST_EMBARGO":
+                reject_reason = "post_embargo"
+            elif emb_status == "TOO_EARLY":
+                reject_reason = "too_early_watchlist"
+            elif emb_status != "PRE_EMBARGO_WINDOW":
+                reject_reason = "outside_t14_t5_window"
+            elif spread > S3_MAX_SPREAD + 1e-9:
+                reject_reason = "spread_over_6c"
+            elif not (S3_MIN_PRICE <= taker_cost <= S3_MAX_PRICE):
+                reject_reason = "price_outside_35_92c"
+            elif taker_edge < S3_MIN_EDGE:
+                reject_reason = "edge_below_3c"
+            elif stake_usd <= 0.0:
+                reject_reason = "zero_kelly_size"
+
+            eligible = reject_reason == ""
+
+            strike_rec = {
+                "event_ticker": ev_ticker,
+                "series_ticker": series_ticker,
+                "movie_title": movie_title,
+                "release_date": release_date,
+                "close_ts": close_ts,
+                "days_to_close": days_to_close,
+                "embargo_status": emb_status,
+                "ticker": m["ticker"],
+                "strike": strike,
+                "yes_bid": yes_bid,
+                "yes_ask": yes_ask,
+                "mid_price": mid,
+                "spread": round(max(0.0, yes_ask - yes_bid), 4),
+                "yes_bid_depth": int(m.get("yes_bid_depth", 0)),
+                "yes_ask_depth": int(m.get("yes_ask_depth", 0)),
+                "volume": float(m.get("volume", 0.0)),
+                "open_interest": float(m.get("open_interest", 0.0)),
+                "p_catboost": round(p_cat_k, 4),
+                "p_ridge": round(p_ridge_k, 4),
+                "p_ens_mean": round(d_ens.mean_score, 2),
+                "p_ens_std": round(d_ens.std_score, 2),
+                "mkt_implied_mean": round(mkt_dist.mean_score, 2),
+                "p_regime_a": round(p_reg_a, 4),
+                "pre_drift_14_7": round(pre_drift, 4),
+                "best_side": best_side,
+                "model_prob_side": round(p_side, 4),
+                "market_mid_side": round(mid_side, 4),
+                "taker_cost": round(taker_cost, 4),
+                "taker_fee": round(taker_fee, 5),
+                "taker_edge": round(taker_edge, 4),
+                "maker_cost": round(maker_cost, 4),
+                "maker_edge": round(maker_edge, 4),
+                "kelly_full": round(f_star, 5),
+                "kelly_stake_usd": stake_usd,
+                "ev_roi": round(ev_roi, 4),
+                "s3_eligible": eligible,
+                "reject_reason": reject_reason,
+            }
+            scored_strikes.append(strike_rec)
+
+            if eligible and (best_order_cand is None or ev_roi > best_order_cand["ev_roi"]):
+                best_order_cand = strike_rec
+
+        return {
+            "event_ticker": ev_ticker,
+            "series_ticker": series_ticker,
+            "movie_title": movie_title,
+            "release_date": release_date,
+            "close_ts": close_ts,
+            "days_to_close": days_to_close,
+            "embargo_status": emb_status,
+            "p_ens_mean": round(d_ens.mean_score, 2),
+            "p_ens_std": round(d_ens.std_score, 2),
+            "mkt_implied_mean": round(mkt_dist.mean_score, 2),
+            "strikes": scored_strikes,
+            "best_order": best_order_cand,
+        }

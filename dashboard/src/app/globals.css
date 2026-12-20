@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #eef2f3;
+  --chrome: #0d0f12;
+  --chrome-ink: #ffffff;
+  --canvas: #f6f8f9;
+  --surface: #ffffff;
+  --surface-subtle: #f1f4f6;
+  --surface-hover: #e8edf0;
+  --border: #e2e7eb;
+  --border-strong: #cbd3da;
+  --ink: #0d0f12;
+  --ink-secondary: #525b66;
+  --ink-muted: #848e9c;
+  --lime: #96ed6b;
+  --lime-deep: #3d8b1c;
+  --mint: #89f0bd;
+  --mist: #e3ebef;
+  --accent: #3d8b1c;
+  --accent-bright: #96ed6b;
+  --accent-fg: #0a1806;
+  --accent-bg: rgba(150, 237, 107, 0.24);
+  --positive: #287a10;
+  --positive-bright: #7be04e;
+  --positive-bg: rgba(150, 237, 107, 0.28);
+  --negative: #c93b3b;
+  --negative-bright: #ef6363;
+  --negative-bg: rgba(239, 99, 99, 0.16);
+  --warning: #b45309;
+  --warning-bg: rgba(245, 158, 11, 0.14);
+  --chart-grid: #e8edf1;
+  --font-sans: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Google Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.dark {
+  --bg: #07090b;
+  --chrome: #07090b;
+  --chrome-ink: #f5f7fa;
+  --canvas: #0f1216;
+  --surface: #161a20;
+  --surface-subtle: #1d222a;
+  --surface-hover: #252b35;
+  --border: #262c36;
+  --border-strong: #37404e;
+  --ink: #f5f7fa;
+  --ink-secondary: #9aa3b2;
+  --ink-muted: #6f7a8a;
+  --lime: #96ed6b;
+  --lime-deep: #96ed6b;
+  --mint: #89f0bd;
+  --mist: #d8e3e8;
+  --accent: #96ed6b;
+  --accent-bright: #96ed6b;
+  --accent-fg: #0a1806;
+  --accent-bg: rgba(150, 237, 107, 0.18);
+  --positive: #96ed6b;
+  --positive-bright: #96ed6b;
+  --positive-bg: rgba(150, 237, 107, 0.16);
+  --negative: #f87171;
+  --negative-bright: #f87171;
+  --negative-bg: rgba(248, 113, 113, 0.16);
+  --warning: #fbbf24;
+  --warning-bg: rgba(251, 191, 36, 0.16);
+  --chart-grid: #222832;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  padding: 0;
+}
+
+::selection {
+  background: var(--positive-bg);
+  color: var(--ink);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
