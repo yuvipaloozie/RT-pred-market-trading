@@ -229,7 +229,7 @@ for i, row in s_bias.iterrows():
     ax.text(lbl_x, i, f"{row['yes_bias']:+.1f}% (p={row['bias_p']:.3f})", va="center", fontsize=8.6, color=col, fontweight="semibold")
 ax.set_yticks(range(len(s_bias)))
 ax.set_yticklabels([f"{r['vertical']} (n={int(r['n_events'])})" for _, r in s_bias.iterrows()], fontsize=9.2, color=INK)
-ax.invert_yaxis(); ax.set_xlim(-22, 18)
+ax.invert_yaxis(); ax.set_xlim(-46, 18)
 ax.set_xlabel("Mean (Realized Y - Implied P), % · 95% Event-Clustered Bootstrap CI")
 ax.set_title("Behavioral Optimism Tax Across 8 Kalshi Verticals (Negative = Overpriced YES)")
 ax.grid(axis="x"); plt.tight_layout(); plt.show()"""
@@ -296,9 +296,9 @@ ax2.grid(True); plt.tight_layout(); plt.show()"""
     ),
     (
         "md",
-        """## 04 · Cross-Vertical Correlation Matrix & Multi-Strategy Uncorrelated Portfolio
+        r"""## 04 · Cross-Vertical Correlation Matrix & Multi-Strategy Uncorrelated Portfolio
 
-Combining multiple independent retail-optimism verticals into an equal-weight monthly/event portfolio tests whether low cross-vertical correlation ($\rho \approx 0$) compounds Sharpe and smooths drawdowns relative to trading Rotten Tomatoes alone."""
+Combining multiple independent retail-optimism verticals into an equal-weight monthly/event portfolio tests whether low cross-vertical correlation (rho ≈ 0) compounds Sharpe and smooths drawdowns relative to trading Rotten Tomatoes alone."""
     ),
     (
         "code",
@@ -354,6 +354,101 @@ ax2.set_ylabel("Cumulative Net Taker PnL ($)")
 ax2.set_title("Multi-Vertical Portfolio vs. Single-Vertical RT & Macro Control")
 ax2.legend(frameon=False, loc="upper left", fontsize=8.3); ax2.grid(True)
 plt.tight_layout(); plt.show()"""
+    ),
+    (
+        "md",
+        """## 05 · Mini-EDA: Earnings Call Mentions (`KXEARNINGSMENTION*`)
+
+Deep-dive on the #1 highest-edge vertical (**`-31.7%` YES bias**, **`+48.0%` Net Taker ROI**, `p = 0.000`): checking where along the probability curve YES overpricing concentrates, net-of-fee EV by price bucket, spread friction (`7.5c` median), and **Leave-Top-2-Events-Out** concentration."""
+    ),
+    (
+        "code",
+        """def plot_vertical_mini_eda(v_name, subtitle_note):
+    sub = vdf[vdf["vertical"] == v_name].copy()
+    sub["no_ev_tkr"] = ((1 - sub["y"]) - np.clip(1.0 - sub["bid"], 0.01, 0.99) - np.array([kalshi_taker_fee(c) for c in np.clip(1.0 - sub["bid"], 0.01, 0.99)])) * 100
+    sub["p_bkt"] = pd.cut(sub["p"], bins=[0.0, 0.20, 0.35, 0.50, 0.70, 1.0], labels=["0-20c", "20-35c", "35-50c", "50-70c", "70-100c"])
+
+    # Event-level Short-YES (5-70c) Leave-Top-K-Out
+    sel = sub[(sub["p"] >= 0.05) & (sub["p"] <= 0.70)]
+    ev_rois = sel.groupby("event")["no_roi_tkr"].mean().sort_values()
+    lko = [ev_rois.iloc[:len(ev_rois)-k].mean()*100 if len(ev_rois) > k else 0.0 for k in [0, 1, 2, 3]]
+    brier = np.mean((sub["p"] - sub["y"])**2)
+    al, be = fit_logistic_calibration(sub["p"].values, sub["y"].values)
+
+    print(f"=== MINI-EDA: {v_name} ({subtitle_note}) ===")
+    print(f"  Contracts={len(sub)} | Events={sub['event'].nunique()} | Brier={brier:.4f} | Logit alpha={al:+.2f}, beta={be:.2f}")
+    print(f"  Med Spread={sub['spread'].median()*100:.1f}c | P75 Spread={sub['spread'].quantile(0.75)*100:.1f}c | Med Lead={sub['lead_days'].median():.1f}d")
+    print(f"  Short-YES (5-70c, n={len(ev_rois)} events) Leave-K-Out Net Taker ROI: Drop0={lko[0]:+.1f}% | Drop1={lko[1]:+.1f}% | Drop2={lko[2]:+.1f}% | Drop3={lko[3]:+.1f}%")
+    top_ev = sub.groupby("event").agg(n=("ticker","count"), vol=("vol","sum"), bias=("yp","mean")).sort_values("vol", ascending=False).head(5)
+    print("  Top 5 Events by Volume:\\n" + top_ev.to_string())
+
+    fig, axes = plt.subplots(1, 3, figsize=(12.2, 3.6))
+
+    # Panel 1: Calibration Curve (5 bins, mask n < 3)
+    cal = sub.groupby("p_bkt", observed=False).agg(n=("y","count"), mp=("p","mean"), ry=("y","mean")).reset_index()
+    cal_v = cal[cal["n"] >= 3]
+    axes[0].plot([0, 1], [0, 1], linestyle="--", color="#CBD5E1", linewidth=1.3)
+    axes[0].plot(cal_v["mp"], cal_v["ry"], color=RED, marker="o", linewidth=2.0, markersize=5.5)
+    for _, r in cal_v.iterrows():
+        axes[0].text(r["mp"], min(0.95, r["ry"] + 0.06), f"n={int(r['n'])}", ha="center", fontsize=7.8, color=MUTED)
+    axes[0].set_xlim(0, 1); axes[0].set_ylim(-0.04, 1.05)
+    axes[0].set_xlabel("Market Implied Prob"); axes[0].set_ylabel("Realized YES Rate")
+    axes[0].set_title(f"Calibration (Brier={brier:.3f}, α={al:+.2f})")
+    axes[0].grid(True)
+
+    # Panel 2: Net Taker EV (cents) by Price Bucket
+    ev_b = sub.groupby("p_bkt", observed=False).agg(n=("no_ev_tkr","count"), ev=("no_ev_tkr","mean")).reset_index()
+    x = np.arange(len(ev_b))
+    bcols = [GREEN if (not np.isnan(v) and v >= 0) else RED for v in ev_b["ev"]]
+    vals = [0.0 if np.isnan(v) else v for v in ev_b["ev"]]
+    axes[1].axhline(0, linestyle="--", color=INK, alpha=0.45, linewidth=1.1)
+    axes[1].bar(x, vals, color=bcols, width=0.58, alpha=0.88)
+    for i, (v, n) in enumerate(zip(vals, ev_b["n"])):
+        if n > 0:
+            axes[1].text(i, v + (1.2 if v >= 0 else -2.2), f"{v:+.0f}c\\n(n={int(n)})", ha="center", va="bottom" if v >= 0 else "top", fontsize=7.6, color=INK)
+    axes[1].set_xticks(x); axes[1].set_xticklabels(ev_b["p_bkt"].astype(str), fontsize=8.2)
+    axes[1].set_ylabel("Net Taker EV of Buying NO (cents)")
+    axes[1].set_title("Net Taker EV by Price Bucket")
+    axes[1].set_ylim(min(min(vals) - 10, -15), max(max(vals) + 12, 18))
+    axes[1].grid(axis="y")
+
+    # Panel 3: Leave-Top-K-Events-Out Stability
+    ks = [0, 1, 2, 3]
+    lcols = [GREEN if v >= 0 else RED for v in lko]
+    axes[2].axhline(0, linestyle="--", color=INK, alpha=0.45, linewidth=1.1)
+    axes[2].bar(ks, lko, color=lcols, width=0.52, alpha=0.88)
+    for k, v in zip(ks, lko):
+        axes[2].text(k, v + (1.2 if v >= 0 else -2.5), f"{v:+.1f}%", ha="center", va="bottom" if v >= 0 else "top", fontsize=8.4, color=lcols[k], fontweight="semibold")
+    axes[2].set_xticks(ks); axes[2].set_xticklabels(["Drop 0", "Drop 1", "Drop 2", "Drop 3"], fontsize=8.5)
+    axes[2].set_ylabel("Short-YES Net Taker ROI (%)")
+    axes[2].set_title(f"Outlier Stress (n={len(ev_rois)} events)")
+    axes[2].set_ylim(min(min(lko) - 8, -10), max(max(lko) + 12, 15))
+    axes[2].grid(axis="y")
+
+    fig.suptitle(f"{v_name} — Mini-EDA ({subtitle_note})", y=1.03, fontsize=12, fontweight="semibold", color=INK)
+    plt.tight_layout(); plt.show()
+
+plot_vertical_mini_eda("Earnings Mentions", "Corporate Transcripts · Med Spread 7.5c")"""
+    ),
+    (
+        "md",
+        """## 06 · Mini-EDA: Media & Speech Mentions
+
+Deep-dive on **Media / Speech Mentions** (**`-14.8%` YES bias**, **`+16.4%` Net Taker ROI**, `p = 0.000`, tight `2.0c` median spread): checking calibration, per-bucket net EV, and outlier concentration."""
+    ),
+    (
+        "code",
+        """plot_vertical_mini_eda("Media/Speech Mentions", "Broadcast & Speech · Med Spread 2.0c")"""
+    ),
+    (
+        "md",
+        """## 07 · Mini-EDA: Awards (Oscars, Emmys & Grammys)
+
+Deep-dive on **Awards** (**`-5.0%` YES bias**, `p = 0.060`, **`+6.3%` Net Taker ROI**, `4.0c` median spread): testing whether the directional edge is concentrated in longshot nominees (`0–35c`) vs. frontrunners (`70–100c`) and how sensitive it is to dropping top events."""
+    ),
+    (
+        "code",
+        """plot_vertical_mini_eda("Awards (Oscars/Emmys)", "Seasonal Q1/Q3 · Med Spread 4.0c")"""
     ),
 ]
 
