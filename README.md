@@ -5,11 +5,9 @@ A point-in-time quantitative research and trading framework for **Rotten Tomatoe
 ![Python](https://img.shields.io/badge/Python-3.11--3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![DuckDB](https://img.shields.io/badge/DuckDB-2.0-FFF000?style=for-the-badge&logo=duckdb&logoColor=black)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.10-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![CatBoost](https://img.shields.io/badge/CatBoost%20%7C%20LightGBM-Distributional-00C805?style=for-the-badge)
 ![SciPy](https://img.shields.io/badge/SciPy-1.18-8CAAE6?style=for-the-badge&logo=scipy&logoColor=white)
 ![Matplotlib](https://img.shields.io/badge/Matplotlib-3.11-11557C?style=for-the-badge)
 
-![CI](https://github.com/yuvipaloozie/RT-pred-market-trading/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
 ![Term structure of pre-embargo YES overpricing on Kalshi Rotten Tomatoes markets](assets/phase0_term_structure.png)
