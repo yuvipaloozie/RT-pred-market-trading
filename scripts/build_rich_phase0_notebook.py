@@ -15,9 +15,12 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / ".pylibs"))
+sys.path.insert(0, str(ROOT / "src"))
+import duckdb
 from rt_quant.backtest import contract_roi, fit_logistic_calibration, kalshi_taker_fee, movie_clustered_bootstrap
-from rt_quant.models import count_monotonicity_violations, implied_expected_score
+from rt_quant.models import count_monotonicity_violations, implied_expected_score, market_ladder_to_beta
 
 random.seed(42)
 
@@ -326,6 +329,83 @@ def svg_multivariate_panel(corr_labels, corr_mat, ols_coefs, r2):
     return "\n".join(lines)
 
 
+def svg_regime_purity_split(purity_rows):
+    """Dual panel: Left = Mean Actual RT vs Kalshi Implied Score by Regime Split;
+    Right = % Over-Optimistic (Actual < Kalshi) & Optimism Tax (Actual - Kalshi)."""
+    W, H = 840, 315
+    lines = [
+        f'<svg viewBox="0 0 {W} {H}" width="100%" style="background:{BG};font-family:{FONT};">',
+        f'<text x="50" y="20" fill="{INK}" font-size="12.8" font-weight="600">Mean Actual RT vs. Kalshi Implied Score (%)</text>',
+        f'<text x="468" y="20" fill="{INK}" font-size="12.8" font-weight="600">% Over-Optimistic (Actual &lt; Kalshi) &amp; Score Bias</text>',
+        f'<line x1="436" y1="10" x2="436" y2="{H-12}" stroke="{LINE}" stroke-width="1"/>',
+    ]
+
+    # Left Panel: Grouped bars (Actual RT vs Kalshi Implied) across 4 cohorts
+    pl, pr, pt, pb = 50, 416, 56, 54
+    pw, ph = pr - pl, H - pt - pb
+    ymin, ymax = 45.0, 96.0
+    def ly(v): return pt + ph - ((v - ymin) / (ymax - ymin)) * ph
+
+    # Legend (top of left panel, generous headroom)
+    lines.append(f'<rect x="{pl}" y="31" width="10" height="10" fill="{INK}" rx="2"/>')
+    lines.append(f'<text x="{pl+14}" y="39.5" fill="{DARK_GRAY}" font-size="9.5">Mean Actual RT</text>')
+    lines.append(f'<rect x="{pl+108}" y="31" width="10" height="10" fill="{MUTED}" opacity="0.55" rx="2"/>')
+    lines.append(f'<text x="{pl+122}" y="39.5" fill="{DARK_GRAY}" font-size="9.5">Kalshi Implied</text>')
+
+    for tick in [50, 60, 70, 80, 90]:
+        ty = ly(tick)
+        lines.append(f'<line x1="{pl}" y1="{ty:.1f}" x2="{pr}" y2="{ty:.1f}" stroke="{GRID}" stroke-width="1"/>')
+        lines.append(f'<text x="{pl-8}" y="{ty+3.5:.1f}" text-anchor="end" fill="{MUTED}" font-size="9.5">{tick}%</text>')
+
+    grp_w = pw / len(purity_rows)
+    bar_w = 24.0
+    for i, r in enumerate(purity_rows):
+        cx = pl + (i + 0.5) * grp_w
+        y_act = ly(r["mean_actual"])
+        y_imp = ly(r["mean_implied"])
+        base_y = ly(ymin)
+        act_col = GREEN if r["fest"] == 1 else INK
+        lines.append(f'<rect x="{cx - bar_w - 2:.1f}" y="{y_act:.1f}" width="{bar_w:.1f}" height="{max(2.0, base_y - y_act):.1f}" fill="{act_col}" opacity="0.90" rx="2"/>')
+        lines.append(f'<rect x="{cx + 2:.1f}" y="{y_imp:.1f}" width="{bar_w:.1f}" height="{max(2.0, base_y - y_imp):.1f}" fill="{MUTED}" opacity="0.50" rx="2"/>')
+        lines.append(f'<text x="{cx - bar_w/2 - 2:.1f}" y="{y_act - 5:.1f}" text-anchor="middle" fill="{act_col}" font-size="9" font-weight="600">{r["mean_actual"]:.1f}</text>')
+        lines.append(f'<text x="{cx + bar_w/2 + 2:.1f}" y="{y_imp - 5:.1f}" text-anchor="middle" fill="{MUTED}" font-size="9" font-weight="600">{r["mean_implied"]:.1f}</text>')
+        lines.append(f'<text x="{cx:.1f}" y="{H - pb + 15}" text-anchor="middle" fill="{INK}" font-size="9.2" font-weight="600">{r["short_lbl"]}</text>')
+        lines.append(f'<text x="{cx:.1f}" y="{H - pb + 28}" text-anchor="middle" fill="{MUTED}" font-size="8.5">{r["sub_lbl"]}</text>')
+
+    # Right Panel: % Over-Optimistic bars + Actual - Kalshi delta badge
+    rl, rr, rt, rb = 486, 820, 56, 54
+    rw, rh = rr - rl, H - rt - rb
+    ry_min, ry_max = 0.0, 76.0
+    def ry(v): return rt + rh - ((v - ry_min) / (ry_max - ry_min)) * rh
+
+    lines.append(f'<rect x="{rl}" y="31" width="10" height="10" fill="{RED}" opacity="0.85" rx="2"/>')
+    lines.append(f'<text x="{rl+14}" y="39.5" fill="{DARK_GRAY}" font-size="9.5">Wide Release (fest=0)</text>')
+    lines.append(f'<rect x="{rl+132}" y="31" width="10" height="10" fill="{GREEN}" opacity="0.85" rx="2"/>')
+    lines.append(f'<text x="{rl+146}" y="39.5" fill="{DARK_GRAY}" font-size="9.5">Festival / Early (fest=1)</text>')
+
+    for tick in [0, 20, 40, 50, 60]:
+        ty = ry(tick)
+        lines.append(f'<line x1="{rl}" y1="{ty:.1f}" x2="{rr}" y2="{ty:.1f}" stroke="{GRID}" stroke-width="1"/>')
+        lines.append(f'<text x="{rl-8}" y="{ty+3.5:.1f}" text-anchor="end" fill="{MUTED}" font-size="9.5">{tick}%</text>')
+    lines.append(f'<line x1="{rl}" y1="{ry(50):.1f}" x2="{rr}" y2="{ry(50):.1f}" stroke="{INK}" stroke-dasharray="3,3" stroke-width="1.1" opacity="0.45"/>')
+
+    r_grp_w = rw / len(purity_rows)
+    for i, r in enumerate(purity_rows):
+        cx = rl + (i + 0.5) * r_grp_w
+        pct = r["pct_over_opt"]
+        col = GREEN if r["fest"] == 1 else RED
+        by = ry(pct)
+        base_y = ry(0.0)
+        lines.append(f'<rect x="{cx - 20:.1f}" y="{by:.1f}" width="40" height="{max(2.0, base_y - by):.1f}" fill="{col}" opacity="0.86" rx="3"/>')
+        lines.append(f'<text x="{cx:.1f}" y="{by - 15:.1f}" text-anchor="middle" fill="{col}" font-size="9.5" font-weight="600">{pct:.1f}%</text>')
+        lines.append(f'<text x="{cx:.1f}" y="{by - 4:.1f}" text-anchor="middle" fill="{MUTED}" font-size="8.3">({r["bias_pts"]:+.2f} pts)</text>')
+        lines.append(f'<text x="{cx:.1f}" y="{H - rb + 15}" text-anchor="middle" fill="{INK}" font-size="9.2" font-weight="600">{r["short_lbl"]}</text>')
+        lines.append(f'<text x="{cx:.1f}" y="{H - rb + 28}" text-anchor="middle" fill="{MUTED}" font-size="8.5">Y&minus;P {r["yes_bias_pct"]:+.1f}%</text>')
+
+    lines.append('</svg>')
+    return "\n".join(lines)
+
+
 # Import existing 6 Robinhood-styled chart builders from build_phase0_notebook
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_phase0_notebook as bpn
@@ -464,7 +544,55 @@ def main():
     for c in ols_coefs:
         print(f"  {c['name']:<24}: beta={c['point']:+.4f} CI=[{c['ci_low']:+.4f}, {c['ci_high']:+.4f}] p={c['p_val']:.3f}")
 
-    # Generate all 9 Robinhood-minimalist SVGs
+    # 10. Pre-Embargo Regime Purity Split (Standard Wide Releases vs Festival/Early-Screening)
+    con_p = duckdb.connect()
+    snaps_df = con_p.execute("SELECT * FROM read_parquet('data/pit_store/market_snapshots.parquet')").df()
+    oos_m_df = con_p.execute("SELECT movie_id, is_festival_premiere FROM read_parquet('data/pit_store/oos_movies.parquet')").df()
+    fest_map = dict(zip(oos_m_df["movie_id"], oos_m_df["is_festival_premiere"]))
+
+    purity_rows = []
+    purity_stdout_lines = []
+    for h_days in (14, 7):
+        sh = snaps_df[(snaps_df["horizon_days"] == h_days) & (snaps_df["movie_id"].isin(fest_map))].copy()
+        m_stats = []
+        for mid, grp in sh.groupby("movie_id"):
+            lad = list(zip(grp["strike"].astype(float), grp["mid_price"].astype(float)))
+            imp = market_ladder_to_beta(lad).mean_score
+            act = float(grp["actual_score"].iloc[0])
+            m_stats.append({
+                "fest": int(fest_map[mid]),
+                "actual": act,
+                "implied": imp,
+                "err": act - imp,
+                "over_opt": 1.0 if act < imp else 0.0,
+                "yes_bias": float((grp["outcome_yes"] - grp["mid_price"]).mean()),
+            })
+        for f_val, lbl, short_lbl in [
+            (0, "Standard Wide (fest=0)", f"T-{h_days}d Wide"),
+            (1, "Festival / Early (fest=1)", f"T-{h_days}d Fest"),
+        ]:
+            sub = [x for x in m_stats if x["fest"] == f_val]
+            m_act = mean([x["actual"] for x in sub])
+            m_imp = mean([x["implied"] for x in sub])
+            m_err = mean([x["err"] for x in sub])
+            p_over = mean([x["over_opt"] for x in sub]) * 100.0
+            yb_pct = mean([x["yes_bias"] for x in sub]) * 100.0
+            purity_rows.append({
+                "horizon": f"T-{h_days}d", "fest": f_val, "n": len(sub),
+                "short_lbl": short_lbl, "sub_lbl": f"n={len(sub)} films",
+                "mean_actual": m_act, "mean_implied": m_imp,
+                "bias_pts": m_err, "pct_over_opt": p_over, "yes_bias_pct": yb_pct,
+            })
+            purity_stdout_lines.append(
+                f"T-{h_days:2d}d | {lbl:<26} | n={len(sub):2d} | Act={m_act:5.2f}% | Kal={m_imp:5.2f}% | "
+                f"Act-Kal={m_err:+5.2f} pts | OverOpt={p_over:5.1f}% | Y-P={yb_pct:+6.2f}%"
+            )
+
+    print("Pre-Embargo Regime Purity Split:")
+    for ln in purity_stdout_lines:
+        print(" ", ln)
+
+    # Generate all 10 Robinhood-minimalist SVGs
     u = res["universe"]
     svgs = {
         "uni": svg_univariate_panel(movie_scores, movie_log_vols, movie_lifespans),
@@ -476,6 +604,7 @@ def main():
         "spike": bpn.svg_spike_asymmetry(res["temporal_dynamics"]),
         "roi": bpn.svg_strategy_roi_bars(res["strategies"]),
         "eq": bpn.svg_equity_chart(res["strategies"]),
+        "purity": svg_regime_purity_split(purity_rows),
     }
 
     # Build FULL, REAL, SELF-CONTAINED runnable Python code cells for the Jupyter Notebook!
@@ -602,6 +731,35 @@ for s in res["strategies"]:
             "stdout": "\n".join(f"{s['name'][:36]:<36} | Cum Mid=${s['cum_pnl_mid']:+6.2f} | Cum Tkr=${s['cum_pnl_taker']:+6.2f}" for s in res["strategies"] if s["name"].startswith(("S2", "S3", "S4", "S5"))),
             "svg": svgs["eq"],
         },
+        {
+            "num": "10",
+            "part": "Regime Purity Split",
+            "title": "Pre-Embargo Regime Purity: Standard Wide Releases vs. Festival Premieres",
+            "summary": "Splitting finalized Kalshi markets by <code>is_festival_premiere</code> exposes a structural Regime A/B boundary: <strong>Festival / Early-Screening releases</strong> (<code>fest=1</code>, n=19 at T-14d, n=21 at T-7d) already have public critic reviews at T-14d/T-7d, and Kalshi actually <strong>under-prices</strong> them by <strong>+3.56 pts</strong> (T-14d) and <strong>+3.71 pts</strong> (T-7d; only <strong>33.3%</strong> over-optimistic, 66.7% beat Kalshi, Y&minus;P = &minus;0.5%). Blind retail over-optimism lives strictly inside <strong>Standard Wide Releases</strong> (<code>fest=0</code>, n=59/62; Y&minus;P = &minus;10.5% at T-14d, &minus;8.1% at T-7d).",
+            "code": """import duckdb
+from rt_quant.models import market_ladder_to_beta
+
+con = duckdb.connect()
+snaps = con.execute("SELECT * FROM read_parquet('../data/pit_store/market_snapshots.parquet')").df()
+oos_m = con.execute("SELECT movie_id, is_festival_premiere FROM read_parquet('../data/pit_store/oos_movies.parquet')").df()
+fest_map = dict(zip(oos_m["movie_id"], oos_m["is_festival_premiere"]))
+
+for h in (14, 7):
+    sh = snaps[(snaps["horizon_days"] == h) & (snaps["movie_id"].isin(fest_map))]
+    rows_h = []
+    for mid, grp in sh.groupby("movie_id"):
+        imp = market_ladder_to_beta(list(zip(grp["strike"].astype(float), grp["mid_price"].astype(float)))).mean_score
+        act = float(grp["actual_score"].iloc[0])
+        rows_h.append({"fest": int(fest_map[mid]), "act": act, "imp": imp, "err": act - imp,
+                       "over": float(act < imp), "yp": float((grp["outcome_yes"] - grp["mid_price"]).mean())})
+    for f_val, lbl in [(0, "Standard Wide (fest=0)"), (1, "Festival / Early (fest=1)")]:
+        sub = [x for x in rows_h if x["fest"] == f_val]
+        print(f"T-{h:2d}d | {lbl:<26} | n={len(sub):2d} | Act={sum(x['act'] for x in sub)/len(sub):5.2f}% | "
+              f"Kal={sum(x['imp'] for x in sub)/len(sub):5.2f}% | Act-Kal={sum(x['err'] for x in sub)/len(sub):+5.2f} pts | "
+              f"OverOpt={sum(x['over'] for x in sub)/len(sub)*100:5.1f}% | Y-P={sum(x['yp'] for x in sub)/len(sub)*100:+6.2f}%")""",
+            "stdout": "\n".join(purity_stdout_lines),
+            "svg": svgs["purity"],
+        },
     ]
 
     # Write rich .ipynb (both root and notebooks/)
@@ -706,7 +864,7 @@ for s in res["strategies"]:
   .verdict p {{ margin:0; font-size:13.5px; color:#374151; }}
 </style></head><body><div class="wrap">
   <div class="top-bar">
-    <div class="brand">RT Markets <span>Phase 0 Full Statistical EDA (9 Plots)</span></div>
+    <div class="brand">RT Markets <span>Phase 0 Full Statistical EDA (10 Plots)</span></div>
     <div class="meta-date">{u['date_min']} &ndash; {u['date_max']} &middot; Kalshi Live Data</div>
   </div>
   <header class="hero">
@@ -729,7 +887,7 @@ for s in res["strategies"]:
 
     with open("phase0_rt_market_audit.html", "w", encoding="utf-8") as f:
         f.write(page)
-    print("Wrote 9-plot full-code notebooks/phase0_rt_market_audit.ipynb & phase0_rt_market_audit.html")
+    print("Wrote 10-plot full-code notebooks/phase0_rt_market_audit.ipynb & phase0_rt_market_audit.html")
 
 
 if __name__ == "__main__":

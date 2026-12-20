@@ -622,6 +622,132 @@ print(f"Disagreement Audit: |Cat-Mkt| > 15 pts (n={len(hi_d)}): Kalshi MAE={hi_d
     ),
     (
         "md",
+        r"""## 05c · Regime A Purity Audit: Pre-Embargo Wide Releases vs. Festival Premieres
+
+Live Phase 4 auditing exposed a critical **Regime A / Regime B structural boundary**: festival premieres and early platform releases (`is_festival_premiere == 1`, e.g., NYFF / Sundance / Venice / TIFF) **already have public critic reviews** at `T-14d` and `T-7d`.
+* **Base-Rate Prior (All 2,323 Films Preserved):** We **never** drop festival premieres from the 2,323-film Base-Rate training corpus — `is_festival_premiere` is our **#1 positive RT predictor**.
+* **Why Mixing Poisons Regime A's Optimism-Tax Intercept ($\alpha_0$):** In Kalshi's historical tape, festival releases are actually **under-priced** (`Actual − Kalshi = +3.56 pts` at `T-14d`, `+3.71 pts` at `T-7d`; only `33.3%` over-optimistic, `66.7%` beat Kalshi). Mixing them into Regime A's expanding-window training pool dilutes the learned optimism-tax intercept (`α₀: −1.063 → −0.982` at `T-14d`; `−0.899 → −0.821` at `T-7d`) and applies a short-YES prior to already-reviewed prestige films (**`−9.1%` BSS** on festival releases at `T-7d`). Routing `is_festival_premiere == 1` to **Regime B** and purifying Regime A to `is_festival_premiere == 0` lifts OOS BSS at both **`T-14d` (`+10.1% → +11.8%`)** and **`T-7d` (`+7.1% → +8.7%`)**.""",
+    ),
+    (
+        "code",
+        """# Regime A Purity Audit across T-14d and T-7d:
+# (a) All Listed Movies (Unfiltered Regime A)
+# (b) Pure Pre-Embargo Regime A (is_festival_premiere == 0, trained & evaluated purely on pre-embargo films)
+# (c) Festival / Early-Screening Cohort (is_festival_premiere == 1, evaluated under unfiltered Regime A -> routed to Regime B)
+ens_map = dict(zip(oos_movies["movie_id"], oos_movies["ens_prior_mean"]))
+hype_map = dict(zip(oos_movies["movie_id"], oos_movies["hype_base_divergence"]))
+fest_map = dict(zip(oos_movies["movie_id"], oos_movies["is_festival_premiere"]))
+
+def _eval_regime_a_horizon(sh_in):
+    sh = sh_in.sort_values(["close_ts", "event_id", "strike"]).copy()
+    pX, py, preds = [], [], []
+    last_th = np.array([0.0, 1.0, 0.0, 0.0])
+    for ev, grp in sh.groupby("event_id", sort=False):
+        mid_e = grp.iloc[0]["movie_id"]
+        lad = list(zip(grp["strike"].astype(float), grp["mid_price"].astype(float)))
+        mkt_m = market_ladder_to_beta(lad).mean_score
+        ediff = (ens_map[mid_e] - mkt_m) / 25.0
+        hdiv = float(np.clip(hype_map[mid_e], -3.0, 3.0))
+        if len(py) >= 25 and len(set(py)) == 2:
+            th = fit_market_anchored_logit(np.asarray(pX), np.asarray(py), lam_intercept=2.0, lam_slope=4.0, lam_feats=14.0)
+            last_th = th
+        else:
+            th = np.array([0.0, 1.0, 0.0, 0.0])
+        for idx_r, rr in grp.iterrows():
+            pr = float(np.clip(sigmoid(th[0] + np.clip(th[1], 0.85, 1.90) * logit(float(rr["mid_price"])) + th[2] * ediff + th[3] * hdiv), 0.005, 0.995))
+            preds.append((idx_r, pr))
+        for _, rr in grp.iterrows():
+            pX.append([logit(float(rr["mid_price"])), ediff, hdiv])
+            py.append(int(rr["outcome_yes"]))
+    sh["p_reg_a_h"] = pd.Series(dict(preds))
+    return sh, float(last_th[0])
+
+def _movie_bias_pts(sh_sub):
+    errs = []
+    for _, grp in sh_sub.groupby("movie_id"):
+        lad = list(zip(grp["strike"].astype(float), grp["mid_price"].astype(float)))
+        errs.append(float(grp["actual_score"].iloc[0]) - market_ladder_to_beta(lad).mean_score)
+    return float(np.mean(errs))
+
+purity_tbl = []
+plot_data = {14: {}, 7: {}}
+for h_d in (14, 7):
+    sh_all = snaps_df[snaps_df["horizon_days"] == h_d].dropna(subset=["actual_score"]).copy()
+    sh_all = sh_all[sh_all["movie_id"].isin(ens_map)].copy()
+    sh_all["is_festival_premiere"] = sh_all["movie_id"].map(fest_map)
+
+    sh_unfilt, a0_all = _eval_regime_a_horizon(sh_all)
+    sh_pure, a0_pure = _eval_regime_a_horizon(sh_all[sh_all["is_festival_premiere"] == 0])
+    sh_fest = sh_unfilt[sh_unfilt["is_festival_premiere"] == 1]
+
+    for key, lbl, frame, a0_str in [
+        ("all", "All Listed (Unfiltered)", sh_unfilt, f"{a0_all:+.3f}"),
+        ("pure", "Pure Pre-Embargo (fest=0)", sh_pure, f"{a0_pure:+.3f}"),
+        ("fest", "Festival Cohort (fest=1 -> Reg B)", sh_fest, "Route B"),
+    ]:
+        bss_r = movie_clustered_bss(frame, "p_reg_a_h", "mid_price", n_boot=1000)
+        bias_pts = _movie_bias_pts(frame)
+        yp_pct = float((frame["outcome_yes"] - frame["mid_price"]).mean() * 100.0)
+        n_m = int(frame["event_id"].nunique())
+        plot_data[h_d][key] = {"n": n_m, "bias_pts": bias_pts, "bss_pct": bss_r["point"] * 100.0, "p_val": bss_r["p_val"]}
+        purity_tbl.append({
+            "Horizon": f"T-{h_d}d",
+            "Cohort": lbl,
+            "Movies": n_m,
+            "Actual - Kalshi": f"{bias_pts:+.2f} pts",
+            "YES Bias (Y-P)": f"{yp_pct:+.2f}%",
+            "BSS (%)": f"{bss_r['point']*100:+.2f}%",
+            "Boot p": round(bss_r["p_val"], 3),
+            "Intercept a0": a0_str,
+        })
+
+print("=== REGIME A PURITY AUDIT (BASE-RATE KEEPS ALL 2,323 FILMS) ===")
+print(pd.DataFrame(purity_tbl).to_string(index=False))
+
+fig, axes = plt.subplots(1, 2, figsize=(12.4, 3.8))
+horizons_p = [14, 7]
+xh = np.arange(len(horizons_p))
+w = 0.24
+cohort_specs = [
+    ("all", "All Listed (Unfiltered)", MUTED),
+    ("pure", "Pure Pre-Embargo (fest=0)", GREEN),
+    ("fest", "Festival Cohort (fest=1 -> Reg B)", RED),
+]
+
+# Panel A: Actual - Kalshi Implied Score Bias (pts)
+for idx_c, (ck, clbl, ccol) in enumerate(cohort_specs):
+    vals = [plot_data[h][ck]["bias_pts"] for h in horizons_p]
+    offs = (idx_c - 1) * w
+    axes[0].bar(xh + offs, vals, width=w, color=ccol, alpha=0.88, label=clbl)
+    for i, v in enumerate(vals):
+        nm = plot_data[horizons_p[i]][ck]["n"]
+        axes[0].text(xh[i] + offs, v + 0.14, f"{v:+.2f}\\n(n={nm})", ha="center", va="bottom", fontsize=7.6, color=INK, fontweight="semibold")
+axes[0].axhline(0.0, color=INK, linewidth=0.9)
+axes[0].set_xticks(xh); axes[0].set_xticklabels(["T-14d Pre-Embargo", "T-7d Pre-Embargo"], fontsize=9.0)
+axes[0].set_ylim(-0.6, 5.6)
+axes[0].set_ylabel("Mean (Actual RT - Kalshi Implied) pts")
+axes[0].set_title("Score Mispricing Bias: Festival Films Are Under-Priced")
+axes[0].legend(frameon=False, fontsize=7.6, loc="upper left"); axes[0].grid(axis="y")
+
+# Panel B: Movie-Clustered BSS (%)
+for idx_c, (ck, clbl, ccol) in enumerate(cohort_specs):
+    vals = [plot_data[h][ck]["bss_pct"] for h in horizons_p]
+    offs = (idx_c - 1) * w
+    axes[1].bar(xh + offs, vals, width=w, color=ccol, alpha=0.88, label=clbl)
+    for i, v in enumerate(vals):
+        ypos = v + 0.6 if v >= 0 else v - 1.8
+        axes[1].text(xh[i] + offs, ypos, f"{v:+.1f}%", ha="center", va="bottom" if v >= 0 else "top", fontsize=8.1, color=INK if v >= 0 else RED, fontweight="semibold")
+axes[1].axhline(0.0, color=INK, linewidth=1.0)
+axes[1].set_xticks(xh); axes[1].set_xticklabels(["T-14d Pre-Embargo", "T-7d Pre-Embargo"], fontsize=9.0)
+axes[1].set_ylim(-14.5, 17.5)
+axes[1].set_ylabel("Movie-Clustered BSS (%)")
+axes[1].set_title("Regime A OOS Skill: Purifying Pre-Embargo Lifts BSS")
+axes[1].legend(frameon=False, fontsize=7.6, loc="upper right"); axes[1].grid(axis="y")
+
+plt.tight_layout(); plt.show()""",
+    ),
+    (
+        "md",
         """## 06 · Regime B Bayesian Updater — Synthetic Selection-Bias Stress Test (Calibrated Simulator)
 
 > **Methodology Transparency Note:** Because Rotten Tomatoes paginates historical critic review timestamps behind JS cursors, `critic_reviews.parquet` (`263,340` rows) was generated by our calibrated simulator `generate_empirical_review_trajectory(early_bias_logit=0.34)` anchored to each movie's realized settlement score. This section therefore **verifies the finite-population Beta-Binomial updater's mathematical recovery under simulated press-junket drift** (`+5.07 → +1.34` pts, CRPS `+17.1%`, `p = 0.041` vs. naive anchoring) — **NOT** live empirical proof of RT review bias. Measuring true empirical `Score(k=15) - Score(final)` drift requires live RT review timestamp polling in Phase 3.""",
