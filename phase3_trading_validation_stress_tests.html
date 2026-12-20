@@ -31,6 +31,18 @@
   .code-blk, .out-blk { margin:8px 0 0 0; padding:11px 14px; border:1px solid #E5E7EB; border-radius:6px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11.2px; overflow-x:auto; white-space:pre; line-height:1.45; }
   .code-blk { background:#F7F8F9; color:#0A0B0D; }
   .out-blk { background:#FFFFFF; color:#374151; border-left:3px solid #00C805; }
+  .tbl-wrap { margin:14px 0; overflow-x:auto; border:1px solid #E5E7EB; border-radius:6px; }
+  .trade-tbl { width:100%; border-collapse:collapse; font-size:11.6px; }
+  .trade-tbl th { background:#F9FAFB; color:#374151; font-weight:600; text-align:right; padding:8px 9px; border-bottom:1px solid #E5E7EB; white-space:nowrap; }
+  .trade-tbl th.l, .trade-tbl td.l { text-align:left; }
+  .trade-tbl td { padding:7px 9px; border-bottom:1px solid #F3F4F6; text-align:right; white-space:nowrap; color:#0A0B0D; }
+  .trade-tbl tr:hover td { background:#FAFAFB; }
+  .trade-tbl tfoot td { background:#F9FAFB; font-weight:600; border-top:1.5px solid #D1D5DB; border-bottom:none; }
+  .pill { display:inline-block; padding:1px 6px; border-radius:999px; font-size:10.5px; font-weight:600; letter-spacing:0.02em; }
+  .pill-win { background:#E6F9E6; color:#008A04; }
+  .pill-loss { background:#FFEBE6; color:#D93800; }
+  .num-pos { color:#008A04; font-weight:600; }
+  .num-neg { color:#D93800; font-weight:600; }
   @media (max-width:720px) { .metrics { grid-template-columns:repeat(2,1fr); } }
 </style></head><body><div class="wrap">
   <div class="top-bar">
@@ -830,7 +842,105 @@ print(pd.DataFrame([
     for lbl, e, d in mc_table_cfgs
 ]).to_string(index=False))</pre></details>
 </section><section class="section">
-<h2>09 · Go-Forward Live Pilot Specification &amp; Risk-Governance Gates</h2>
+<h2>09 · Historical Trade Ledger — Winning <code>S3</code> Sleeve (<code>T-14d</code> Net Taker, All 40 OOS Trades)</h2>
+<div class="sec-desc"><p>Complete chronological audit trail of <strong>every single trade</strong> taken by our winning <strong><code>S3</code> (<code>M3 Full Regime A</code>, <code>35–92¢</code>, <code>min_edge &gt;= 3¢</code>, <code>0.25x</code> Kelly / <code>4%</code> cap, max 1 contract per movie)</strong> out-of-sample backtest (<code>$10,000</code> starting bankroll). Each row shows the exact movie, strictly Point-in-Time <code>T-14d</code> Kalshi implied score vs. our zero-market <code>CatBoost + Ridge</code> base-rate, the selected <code>BUY NO</code> strike, exact PIT Taker entry cost (including Kalshi fee), model probability &amp; net edge, dollar stake, realized RT score, outcome, and running bankroll.</p></div>
+<pre class="out-blk">Rendered complete S3 chronological OOS ledger: 40 trades | 31W-9L (77.5%) | Ending Bankroll: $14,941 (+49.41%)</pre>
+<div class="tbl-wrap"><table class="trade-tbl"><thead><tr><th>#</th><th class="l">Release</th><th class="l">Movie</th><th>Contract</th><th>Kalshi T-14d</th><th>Base Rate</th><th>PIT Cost</th><th>Model p</th><th>Net Edge</th><th>Stake</th><th>Actual RT</th><th>Result</th><th>ROI</th><th>P&amp;L ($)</th><th>Bankroll</th></tr></thead><tbody><tr><td>1</td><td class='l'>2024-09-09</td><td class='l'><strong>Beetlejuice Beetlejuice</strong></td><td>NO &gt;65%</td><td>66%</td><td>58%</td><td>49.7¢</td><td>nan%</td><td>+13.8¢</td><td>$400</td><td>76%</td><td><span class="pill pill-loss">LOSS</span></td><td class='num-neg'>-100.0%</td><td class='num-neg'>-400</td><td>$9,600</td></tr><tr><td>2</td><td class='l'>2024-11-25</td><td class='l'><strong>Wicked</strong></td><td>NO &gt;90%</td><td>86%</td><td>80%</td><td>53.7¢</td><td>nan%</td><td>+10.1¢</td><td>$384</td><td>90%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+86.1%</td><td class='num-pos'>+330</td><td>$9,930</td></tr><tr><td>3</td><td class='l'>2024-12-02</td><td class='l'><strong>Moana 2</strong></td><td>NO &gt;90%</td><td>76%</td><td>88%</td><td>67.6¢</td><td>nan%</td><td>+10.9¢</td><td>$397</td><td>65%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+48.0%</td><td class='num-pos'>+191</td><td>$10,121</td></tr><tr><td>4</td><td class='l'>2024-12-30</td><td class='l'><strong>Nosferatu</strong></td><td>NO &gt;92%</td><td>91%</td><td>59%</td><td>44.7¢</td><td>nan%</td><td>+7.8¢</td><td>$358</td><td>86%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+123.6%</td><td class='num-pos'>+443</td><td>$10,564</td></tr><tr><td>5</td><td class='l'>2025-03-24</td><td class='l'><strong>Disney&#x27;s Snow White</strong></td><td>NO &gt;50%</td><td>50%</td><td>68%</td><td>53.7¢</td><td>nan%</td><td>+13.7¢</td><td>$423</td><td>44%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+86.1%</td><td class='num-pos'>+364</td><td>$10,928</td></tr><tr><td>6</td><td class='l'>2025-04-07</td><td class='l'><strong>A Minecraft Movie</strong></td><td>NO &gt;65%</td><td>48%</td><td>69%</td><td>87.8¢</td><td>nan%</td><td>+7.3¢</td><td>$437</td><td>47%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+13.9%</td><td class='num-pos'>+61</td><td>$10,989</td></tr><tr><td>7</td><td class='l'>2025-04-28</td><td class='l'><strong>The Accountant 2</strong></td><td>NO &gt;80%</td><td>76%</td><td>71%</td><td>51.7¢</td><td>nan%</td><td>+16.7¢</td><td>$440</td><td>78%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+93.2%</td><td class='num-pos'>+410</td><td>$11,399</td></tr><tr><td>8</td><td class='l'>2025-05-12</td><td class='l'><strong>Fight or Flight</strong></td><td>NO &gt;75%</td><td>63%</td><td>51%</td><td>54.7¢</td><td>nan%</td><td>+6.9¢</td><td>$434</td><td>77%</td><td><span class="pill pill-loss">LOSS</span></td><td class='num-neg'>-100.0%</td><td class='num-neg'>-434</td><td>$10,965</td></tr><tr><td>9</td><td class='l'>2025-05-19</td><td class='l'><strong>Final Destination: Bloodlines</strong></td><td>NO &gt;70%</td><td>60%</td><td>52%</td><td>55.7¢</td><td>nan%</td><td>+11.4¢</td><td>$439</td><td>93%</td><td><span class="pill pill-loss">LOSS</span></td><td class='num-neg'>-100.0%</td><td class='num-neg'>-439</td><td>$10,526</td></tr><tr><td>10</td><td class='l'>2025-05-26</td><td class='l'><strong>Mission: Impossible - The Final Re…</strong></td><td>NO &gt;95%</td><td>91%</td><td>87%</td><td>56.7¢</td><td>nan%</td><td>+8.8¢</td><td>$421</td><td>80%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+76.3%</td><td class='num-pos'>+321</td><td>$10,847</td></tr><tr><td>11</td><td class='l'>2025-06-09</td><td class='l'><strong>From the World of John Wick: Balle…</strong></td><td>NO &gt;75%</td><td>62%</td><td>61%</td><td>78.2¢</td><td>nan%</td><td>+13.3¢</td><td>$434</td><td>75%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+27.8%</td><td class='num-pos'>+121</td><td>$10,968</td></tr><tr><td>12</td><td class='l'>2025-07-21</td><td class='l'><strong>I Know What You Did Last Summer</strong></td><td>NO &gt;60%</td><td>44%</td><td>57%</td><td>72.4¢</td><td>nan%</td><td>+15.0¢</td><td>$439</td><td>38%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+38.0%</td><td class='num-pos'>+167</td><td>$11,135</td></tr><tr><td>13</td><td class='l'>2025-07-21</td><td class='l'><strong>Smurfs</strong></td><td>NO &gt;15%</td><td>28%</td><td>69%</td><td>41.7¢</td><td>nan%</td><td>+11.2¢</td><td>$445</td><td>21%</td><td><span class="pill pill-loss">LOSS</span></td><td class='num-neg'>-100.0%</td><td class='num-neg'>-445</td><td>$10,690</td></tr><tr><td>14</td><td class='l'>2025-07-28</td><td class='l'><strong>Happy Gilmore 2</strong></td><td>NO &gt;75%</td><td>45%</td><td>43%</td><td>88.7¢</td><td>nan%</td><td>+7.0¢</td><td>$428</td><td>66%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+12.7%</td><td class='num-pos'>+54</td><td>$10,744</td></tr><tr><td>15</td><td class='l'>2025-08-18</td><td class='l'><strong>Nobody 2</strong></td><td>NO &gt;90%</td><td>70%</td><td>59%</td><td>91.6¢</td><td>nan%</td><td>+5.0¢</td><td>$430</td><td>76%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+9.2%</td><td class='num-pos'>+40</td><td>$10,783</td></tr><tr><td>16</td><td class='l'>2025-08-25</td><td class='l'><strong>Honey Don&#x27;t!</strong></td><td>NO &gt;45%</td><td>46%</td><td>73%</td><td>74.4¢</td><td>nan%</td><td>+10.9¢</td><td>$431</td><td>45%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+34.4%</td><td class='num-pos'>+149</td><td>$10,932</td></tr><tr><td>17</td><td class='l'>2025-09-08</td><td class='l'><strong>The Conjuring: Last Rites</strong></td><td>NO &gt;60%</td><td>61%</td><td>50%</td><td>72.4¢</td><td>nan%</td><td>+15.6¢</td><td>$437</td><td>56%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+38.0%</td><td class='num-pos'>+166</td><td>$11,098</td></tr><tr><td>18</td><td class='l'>2025-10-27</td><td class='l'><strong>Regretting You</strong></td><td>NO &gt;60%</td><td>56%</td><td>68%</td><td>56.7¢</td><td>nan%</td><td>+7.7¢</td><td>$444</td><td>30%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+76.3%</td><td class='num-pos'>+339</td><td>$11,437</td></tr><tr><td>19</td><td class='l'>2025-11-10</td><td class='l'><strong>Predator: Badlands</strong></td><td>NO &gt;90%</td><td>80%</td><td>73%</td><td>76.3¢</td><td>nan%</td><td>+13.5¢</td><td>$457</td><td>85%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+31.0%</td><td class='num-pos'>+142</td><td>$11,579</td></tr><tr><td>20</td><td class='l'>2025-11-17</td><td class='l'><strong>Now You See Me: Now You Don&#x27;t</strong></td><td>NO &gt;75%</td><td>42%</td><td>35%</td><td>92.5¢</td><td>nan%</td><td>+5.8¢</td><td>$463</td><td>59%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+8.1%</td><td class='num-pos'>+37</td><td>$11,616</td></tr><tr><td>21</td><td class='l'>2025-11-17</td><td class='l'><strong>The Running Man</strong></td><td>NO &gt;85%</td><td>72%</td><td>77%</td><td>58.7¢</td><td>nan%</td><td>+16.8¢</td><td>$465</td><td>65%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+70.3%</td><td class='num-pos'>+327</td><td>$11,943</td></tr><tr><td>22</td><td class='l'>2025-12-01</td><td class='l'><strong>Zootopia 2</strong></td><td>NO &gt;95%</td><td>80%</td><td>84%</td><td>86.8¢</td><td>nan%</td><td>+8.5¢</td><td>$478</td><td>91%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+15.2%</td><td class='num-pos'>+72</td><td>$12,015</td></tr><tr><td>23</td><td class='l'>2025-12-15</td><td class='l'><strong>Ella McCay</strong></td><td>NO &gt;60%</td><td>55%</td><td>67%</td><td>62.7¢</td><td>nan%</td><td>+14.5¢</td><td>$481</td><td>22%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+59.6%</td><td class='num-pos'>+286</td><td>$12,302</td></tr><tr><td>24</td><td class='l'>2026-10-12</td><td class='l'><strong>Other Mommy</strong></td><td>NO &gt;60%</td><td>56%</td><td>55%</td><td>51.7¢</td><td>nan%</td><td>+17.3¢</td><td>$492</td><td>17%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+93.2%</td><td class='num-pos'>+459</td><td>$12,761</td></tr><tr><td>25</td><td class='l'>2026-10-12</td><td class='l'><strong>The Social Reckoning</strong></td><td>NO &gt;65%</td><td>68%</td><td>74%</td><td>39.6¢</td><td>nan%</td><td>+15.5¢</td><td>$510</td><td>55%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+152.2%</td><td class='num-pos'>+777</td><td>$13,538</td></tr><tr><td>26</td><td class='l'>2026-10-19</td><td class='l'><strong>Street Fighter</strong></td><td>NO &gt;70%</td><td>46%</td><td>62%</td><td>81.1¢</td><td>nan%</td><td>+14.4¢</td><td>$542</td><td>42%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+23.3%</td><td class='num-pos'>+126</td><td>$13,664</td></tr><tr><td>27</td><td class='l'>2026-10-19</td><td class='l'><strong>Whalefall</strong></td><td>NO &gt;85%</td><td>79%</td><td>73%</td><td>72.4¢</td><td>nan%</td><td>+18.3¢</td><td>$547</td><td>70%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+38.0%</td><td class='num-pos'>+208</td><td>$13,872</td></tr><tr><td>28</td><td class='l'>2026-10-26</td><td class='l'><strong>Clayface</strong></td><td>NO &gt;70%</td><td>74%</td><td>77%</td><td>36.6¢</td><td>nan%</td><td>+15.0¢</td><td>$555</td><td>76%</td><td><span class="pill pill-loss">LOSS</span></td><td class='num-neg'>-100.0%</td><td class='num-neg'>-555</td><td>$13,317</td></tr><tr><td>29</td><td class='l'>2026-10-26</td><td class='l'><strong>Klara and the Sun</strong></td><td>NO &gt;60%</td><td>55%</td><td>67%</td><td>56.7¢</td><td>nan%</td><td>+21.4¢</td><td>$533</td><td>25%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+76.3%</td><td class='num-pos'>+406</td><td>$13,723</td></tr><tr><td>30</td><td class='l'>2026-11-09</td><td class='l'><strong>The Cat in the Hat</strong></td><td>NO &gt;65%</td><td>71%</td><td>66%</td><td>40.7¢</td><td>nan%</td><td>+15.3¢</td><td>$549</td><td>47%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+145.9%</td><td class='num-pos'>+801</td><td>$14,524</td></tr><tr><td>31</td><td class='l'>2026-11-09</td><td class='l'><strong>Godzilla Minus Zero</strong></td><td>NO &gt;96%</td><td>91%</td><td>85%</td><td>64.6¢</td><td>nan%</td><td>+22.4¢</td><td>$581</td><td>90%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+54.7%</td><td class='num-pos'>+318</td><td>$14,842</td></tr><tr><td>32</td><td class='l'>2026-11-16</td><td class='l'><strong>Ebenezer</strong></td><td>NO &gt;45%</td><td>45%</td><td>63%</td><td>58.7¢</td><td>nan%</td><td>+23.1¢</td><td>$594</td><td>54%</td><td><span class="pill pill-loss">LOSS</span></td><td class='num-neg'>-100.0%</td><td class='num-neg'>-594</td><td>$14,248</td></tr><tr><td>33</td><td class='l'>2026-11-16</td><td class='l'><strong>How to Rob a Bank</strong></td><td>NO &gt;70%</td><td>53%</td><td>59%</td><td>65.6¢</td><td>nan%</td><td>+20.3¢</td><td>$570</td><td>35%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+52.4%</td><td class='num-pos'>+299</td><td>$14,547</td></tr><tr><td>34</td><td class='l'>2026-11-23</td><td class='l'><strong>The Hunger Games: Sunrise on the R…</strong></td><td>NO &gt;83%</td><td>73%</td><td>65%</td><td>79.2¢</td><td>nan%</td><td>+15.3¢</td><td>$582</td><td>69%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+26.3%</td><td class='num-pos'>+153</td><td>$14,700</td></tr><tr><td>35</td><td class='l'>2026-11-23</td><td class='l'><strong>I Play Rocky</strong></td><td>NO &gt;87%</td><td>87%</td><td>81%</td><td>54.7¢</td><td>nan%</td><td>+19.6¢</td><td>$588</td><td>89%</td><td><span class="pill pill-loss">LOSS</span></td><td class='num-neg'>-100.0%</td><td class='num-neg'>-588</td><td>$14,112</td></tr><tr><td>36</td><td class='l'>2026-11-30</td><td class='l'><strong>Focker-In-Law</strong></td><td>NO &gt;60%</td><td>54%</td><td>38%</td><td>47.7¢</td><td>nan%</td><td>+13.2¢</td><td>$564</td><td>33%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+109.5%</td><td class='num-pos'>+618</td><td>$14,730</td></tr><tr><td>37</td><td class='l'>2026-11-30</td><td class='l'><strong>The Further Mis-Adventures of Clif…</strong></td><td>NO &gt;75%</td><td>74%</td><td>87%</td><td>45.7¢</td><td>nan%</td><td>+17.0¢</td><td>$589</td><td>77%</td><td><span class="pill pill-loss">LOSS</span></td><td class='num-neg'>-100.0%</td><td class='num-neg'>-589</td><td>$14,140</td></tr><tr><td>38</td><td class='l'>2026-11-30</td><td class='l'><strong>Hexed</strong></td><td>NO &gt;60%</td><td>53%</td><td>79%</td><td>51.7¢</td><td>nan%</td><td>+18.1¢</td><td>$566</td><td>65%</td><td><span class="pill pill-loss">LOSS</span></td><td class='num-neg'>-100.0%</td><td class='num-neg'>-566</td><td>$13,575</td></tr><tr><td>39</td><td class='l'>2026-12-07</td><td class='l'><strong>Violent Night 2</strong></td><td>NO &gt;60%</td><td>63%</td><td>50%</td><td>36.6¢</td><td>nan%</td><td>+13.5¢</td><td>$543</td><td>43%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+173.3%</td><td class='num-pos'>+941</td><td>$14,516</td></tr><tr><td>40</td><td class='l'>2026-12-14</td><td class='l'><strong>ZERO A.D.: The Birth of Christ</strong></td><td>NO &gt;55%</td><td>47%</td><td>83%</td><td>57.7¢</td><td>nan%</td><td>+17.9¢</td><td>$581</td><td>44%</td><td><span class="pill pill-win">WIN</span></td><td class='num-pos'>+73.2%</td><td class='num-pos'>+425</td><td>$14,941</td></tr></tbody><tfoot><tr><td colspan="3" class="l">TOTAL (40 OOS Trades &middot; 31W / 9L = 77.5% Win)</td><td colspan="8"></td><td><span class="pill pill-win">S3</span></td><td class="num-pos">+26.7%</td><td class="num-pos">+4,941</td><td>$14,941</td></tr></tfoot></table></div>
+<details class="code-toggle"><summary>Show Python code</summary><pre class="code-blk">import html as _html_mod
+
+# Join movie-level PIT metadata (release_date, actual_score, ens_prior_mean, T-14d Kalshi implied)
+_m_meta = oos_movies.set_index(&quot;movie_id&quot;)[[&quot;release_date&quot;, &quot;actual_score&quot;, &quot;ens_prior_mean&quot;]].to_dict(&quot;index&quot;)
+_t14_imp = {}
+for _ev, _grp in sh14.groupby(&quot;event_id&quot;):
+    _t14_imp[str(_ev)] = market_ladder_to_beta(
+        list(zip(_grp[&quot;strike&quot;].astype(float), _grp[&quot;mid_price&quot;].astype(float)))
+    ).mean_score
+
+_sh_mid_map = {}
+for _, _rr in sh14.iterrows():
+    _sh_mid_map[(str(_rr[&quot;event_id&quot;]), float(_rr[&quot;strike&quot;]))] = (
+        str(_rr[&quot;movie_id&quot;]),
+        float(_rr[&quot;mid_price&quot;]),
+        float(_rr[&quot;yes_bid&quot;]),
+        float(_rr[&quot;yes_ask&quot;]),
+    )
+
+ledger_rows = []
+for _idx, (_, _tr) in enumerate(tr14.iterrows(), start=1):
+    _ev = str(_tr[&quot;event_id&quot;])
+    _st = float(_tr[&quot;strike&quot;])
+    _mid_id, _yes_mid, _yes_bid, _yes_ask = _sh_mid_map.get((_ev, _st), (&quot;&quot;, np.nan, np.nan, np.nan))
+    _mm = _m_meta.get(_mid_id, {})
+    _rel = str(_mm.get(&quot;release_date&quot;, &quot;&quot;))[:10]
+    _act = _mm.get(&quot;actual_score&quot;, np.nan)
+    _ens = _mm.get(&quot;ens_prior_mean&quot;, np.nan)
+    _imp = _t14_imp.get(_ev, np.nan)
+    _cost = float(_tr[&quot;eff_cost&quot;])
+    _p_side = float(_tr[&quot;p_side&quot;]) if &quot;p_side&quot; in _tr else float(_tr.get(&quot;p_model_side&quot;, np.nan))
+    _edge = float(_tr[&quot;edge&quot;])
+    _stake = float(_tr[&quot;stake_usd&quot;]) if &quot;stake_usd&quot; in _tr else float(_tr[&quot;risk_frac&quot;]) * (float(_tr[&quot;bankroll_after&quot;]) - float(_tr[&quot;pnl_usd&quot;]))
+    _roi = float(_tr[&quot;realized_roi&quot;]) * 100.0
+    _pnl = float(_tr[&quot;pnl_usd&quot;])
+    _bk = float(_tr[&quot;bankroll_after&quot;])
+    _win = bool(_tr[&quot;win&quot;])
+    ledger_rows.append(dict(
+        num=_idx, date=_rel, title=str(_tr[&quot;title&quot;]), side=str(_tr[&quot;side&quot;]), strike=int(round(_st)),
+        kalshi_t14=_imp, base_rate=_ens, entry_c=_cost * 100.0, model_p=_p_side * 100.0,
+        edge_c=_edge * 100.0, stake=_stake, actual_rt=_act, win=_win, roi=_roi, pnl=_pnl, bankroll=_bk
+    ))
+
+_trs = []
+for _r in ledger_rows:
+    _pill = &#x27;&lt;span class=&quot;pill pill-win&quot;&gt;WIN&lt;/span&gt;&#x27; if _r[&quot;win&quot;] else &#x27;&lt;span class=&quot;pill pill-loss&quot;&gt;LOSS&lt;/span&gt;&#x27;
+    _rcls = &quot;num-pos&quot; if _r[&quot;pnl&quot;] &gt;= 0 else &quot;num-neg&quot;
+    _t_clean = _html_mod.escape(_r[&quot;title&quot;][:34] + (&quot;…&quot; if len(_r[&quot;title&quot;]) &gt; 34 else &quot;&quot;))
+    _trs.append(
+        f&quot;&lt;tr&gt;&quot;
+        f&quot;&lt;td&gt;{_r[&#x27;num&#x27;]}&lt;/td&gt;&quot;
+        f&quot;&lt;td class=&#x27;l&#x27;&gt;{_r[&#x27;date&#x27;]}&lt;/td&gt;&quot;
+        f&quot;&lt;td class=&#x27;l&#x27;&gt;&lt;strong&gt;{_t_clean}&lt;/strong&gt;&lt;/td&gt;&quot;
+        f&quot;&lt;td&gt;{_r[&#x27;side&#x27;]} &amp;gt;{_r[&#x27;strike&#x27;]}%&lt;/td&gt;&quot;
+        f&quot;&lt;td&gt;{_r[&#x27;kalshi_t14&#x27;]:.0f}%&lt;/td&gt;&quot;
+        f&quot;&lt;td&gt;{_r[&#x27;base_rate&#x27;]:.0f}%&lt;/td&gt;&quot;
+        f&quot;&lt;td&gt;{_r[&#x27;entry_c&#x27;]:.1f}¢&lt;/td&gt;&quot;
+        f&quot;&lt;td&gt;{_r[&#x27;model_p&#x27;]:.1f}%&lt;/td&gt;&quot;
+        f&quot;&lt;td&gt;+{_r[&#x27;edge_c&#x27;]:.1f}¢&lt;/td&gt;&quot;
+        f&quot;&lt;td&gt;${_r[&#x27;stake&#x27;]:,.0f}&lt;/td&gt;&quot;
+        f&quot;&lt;td&gt;{_r[&#x27;actual_rt&#x27;]:.0f}%&lt;/td&gt;&quot;
+        f&quot;&lt;td&gt;{_pill}&lt;/td&gt;&quot;
+        f&quot;&lt;td class=&#x27;{_rcls}&#x27;&gt;{_r[&#x27;roi&#x27;]:+.1f}%&lt;/td&gt;&quot;
+        f&quot;&lt;td class=&#x27;{_rcls}&#x27;&gt;{_r[&#x27;pnl&#x27;]:+,.0f}&lt;/td&gt;&quot;
+        f&quot;&lt;td&gt;${_r[&#x27;bankroll&#x27;]:,.0f}&lt;/td&gt;&quot;
+        f&quot;&lt;/tr&gt;&quot;
+    )
+
+_n_win = sum(1 for _r in ledger_rows if _r[&quot;win&quot;])
+_tot_pnl = ledger_rows[-1][&quot;bankroll&quot;] - 10_000.0 if ledger_rows else 0.0
+_avg_roi = float(np.mean([_r[&quot;roi&quot;] for _r in ledger_rows])) if ledger_rows else 0.0
+_end_bk = ledger_rows[-1][&quot;bankroll&quot;] if ledger_rows else 10_000.0
+
+_tbl_html = (
+    &#x27;&lt;div class=&quot;tbl-wrap&quot;&gt;&lt;table class=&quot;trade-tbl&quot;&gt;&#x27;
+    &#x27;&lt;thead&gt;&lt;tr&gt;&#x27;
+    &#x27;&lt;th&gt;#&lt;/th&gt;&lt;th class=&quot;l&quot;&gt;Release&lt;/th&gt;&lt;th class=&quot;l&quot;&gt;Movie&lt;/th&gt;&lt;th&gt;Contract&lt;/th&gt;&#x27;
+    &#x27;&lt;th&gt;Kalshi T-14d&lt;/th&gt;&lt;th&gt;Base Rate&lt;/th&gt;&lt;th&gt;PIT Cost&lt;/th&gt;&lt;th&gt;Model p&lt;/th&gt;&#x27;
+    &#x27;&lt;th&gt;Net Edge&lt;/th&gt;&lt;th&gt;Stake&lt;/th&gt;&lt;th&gt;Actual RT&lt;/th&gt;&lt;th&gt;Result&lt;/th&gt;&#x27;
+    &#x27;&lt;th&gt;ROI&lt;/th&gt;&lt;th&gt;P&amp;amp;L ($)&lt;/th&gt;&lt;th&gt;Bankroll&lt;/th&gt;&#x27;
+    &#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;
+    + &quot;&quot;.join(_trs) +
+    f&#x27;&lt;/tbody&gt;&lt;tfoot&gt;&lt;tr&gt;&#x27;
+    f&#x27;&lt;td colspan=&quot;3&quot; class=&quot;l&quot;&gt;TOTAL ({len(ledger_rows)} OOS Trades &amp;middot; {_n_win}W / {len(ledger_rows)-_n_win}L = {_n_win/max(len(ledger_rows),1)*100:.1f}% Win)&lt;/td&gt;&#x27;
+    f&#x27;&lt;td colspan=&quot;8&quot;&gt;&lt;/td&gt;&#x27;
+    f&#x27;&lt;td&gt;&lt;span class=&quot;pill pill-win&quot;&gt;S3&lt;/span&gt;&lt;/td&gt;&#x27;
+    f&#x27;&lt;td class=&quot;num-pos&quot;&gt;{_avg_roi:+.1f}%&lt;/td&gt;&#x27;
+    f&#x27;&lt;td class=&quot;num-pos&quot;&gt;{_tot_pnl:+,.0f}&lt;/td&gt;&#x27;
+    f&#x27;&lt;td&gt;${_end_bk:,.0f}&lt;/td&gt;&#x27;
+    f&#x27;&lt;/tr&gt;&lt;/tfoot&gt;&lt;/table&gt;&lt;/div&gt;&#x27;
+)
+display_html(_tbl_html)
+print(f&quot;Rendered complete S3 chronological OOS ledger: {len(ledger_rows)} trades | {_n_win}W-{len(ledger_rows)-_n_win}L ({_n_win/len(ledger_rows)*100:.1f}%) | Ending Bankroll: ${_end_bk:,.0f} ({(_end_bk/10000-1)*100:+.2f}%)&quot;)</pre></details>
+</section><section class="section">
+<h2>10 · Go-Forward Live Pilot Specification &amp; Risk-Governance Gates</h2>
 <div class="sec-desc"><p>Based on the remediated, strictly out-of-sample evidence across Notebooks 1–3, the strategy is <strong>approved for a disciplined small-capital / paper-plus-live pilot</strong>, NOT immediate full-size scaling (since Holm-Bonferroni 4-horizon adjusted <code>p = 0.148</code> on <code>n = 40</code> historical movies requires a larger prospective sample to achieve formal <code>p &lt; 0.05</code> confirmation).</p>
 <p>### Exact Production Rules (Primary Sleeve: <code>S3 — M3 Full Regime A</code>)</p>
 <ul>

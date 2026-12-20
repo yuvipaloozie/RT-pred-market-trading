@@ -45,6 +45,18 @@ CSS = """
   .code-blk, .out-blk { margin:8px 0 0 0; padding:11px 14px; border:1px solid #E5E7EB; border-radius:6px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11.2px; overflow-x:auto; white-space:pre; line-height:1.45; }
   .code-blk { background:#F7F8F9; color:#0A0B0D; }
   .out-blk { background:#FFFFFF; color:#374151; border-left:3px solid #00C805; }
+  .tbl-wrap { margin:14px 0; overflow-x:auto; border:1px solid #E5E7EB; border-radius:6px; }
+  .trade-tbl { width:100%; border-collapse:collapse; font-size:11.6px; }
+  .trade-tbl th { background:#F9FAFB; color:#374151; font-weight:600; text-align:right; padding:8px 9px; border-bottom:1px solid #E5E7EB; white-space:nowrap; }
+  .trade-tbl th.l, .trade-tbl td.l { text-align:left; }
+  .trade-tbl td { padding:7px 9px; border-bottom:1px solid #F3F4F6; text-align:right; white-space:nowrap; color:#0A0B0D; }
+  .trade-tbl tr:hover td { background:#FAFAFB; }
+  .trade-tbl tfoot td { background:#F9FAFB; font-weight:600; border-top:1.5px solid #D1D5DB; border-bottom:none; }
+  .pill { display:inline-block; padding:1px 6px; border-radius:999px; font-size:10.5px; font-weight:600; letter-spacing:0.02em; }
+  .pill-win { background:#E6F9E6; color:#008A04; }
+  .pill-loss { background:#FFEBE6; color:#D93800; }
+  .num-pos { color:#008A04; font-weight:600; }
+  .num-neg { color:#D93800; font-weight:600; }
   @media (max-width:720px) { .metrics { grid-template-columns:repeat(2,1fr); } }
 """
 
@@ -205,6 +217,9 @@ def _render_code_outputs(cell: dict) -> str:
         if otype == "display_data" and "image/png" in out.get("data", {}):
             b64 = out["data"]["image/png"].replace("\n", "")
             parts.append(f'<div class="chart-box"><img src="data:image/png;base64,{b64}" alt="chart"/></div>')
+        elif otype == "display_data" and "text/html" in out.get("data", {}):
+            raw_html = "".join(out["data"]["text/html"])
+            parts.append(raw_html)
         elif otype == "stream":
             txt = "".join(out.get("text", [])).strip()
             if txt:

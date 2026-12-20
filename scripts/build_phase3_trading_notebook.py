@@ -803,7 +803,109 @@ print(pd.DataFrame([
     ),
     (
         "md",
-        """## 09 · Go-Forward Live Pilot Specification & Risk-Governance Gates
+        """## 09 · Historical Trade Ledger — Winning `S3` Sleeve (`T-14d` Net Taker, All 40 OOS Trades)
+
+Complete chronological audit trail of **every single trade** taken by our winning **`S3` (`M3 Full Regime A`, `35–92¢`, `min_edge >= 3¢`, `0.25x` Kelly / `4%` cap, max 1 contract per movie)** out-of-sample backtest (`$10,000` starting bankroll). Each row shows the exact movie, strictly Point-in-Time `T-14d` Kalshi implied score vs. our zero-market `CatBoost + Ridge` base-rate, the selected `BUY NO` strike, exact PIT Taker entry cost (including Kalshi fee), model probability & net edge, dollar stake, realized RT score, outcome, and running bankroll.""",
+    ),
+    (
+        "code",
+        """import html as _html_mod
+
+# Join movie-level PIT metadata (release_date, actual_score, ens_prior_mean, T-14d Kalshi implied)
+_m_meta = oos_movies.set_index("movie_id")[["release_date", "actual_score", "ens_prior_mean"]].to_dict("index")
+_t14_imp = {}
+for _ev, _grp in sh14.groupby("event_id"):
+    _t14_imp[str(_ev)] = market_ladder_to_beta(
+        list(zip(_grp["strike"].astype(float), _grp["mid_price"].astype(float)))
+    ).mean_score
+
+_sh_mid_map = {}
+for _, _rr in sh14.iterrows():
+    _sh_mid_map[(str(_rr["event_id"]), float(_rr["strike"]))] = (
+        str(_rr["movie_id"]),
+        float(_rr["mid_price"]),
+        float(_rr["yes_bid"]),
+        float(_rr["yes_ask"]),
+    )
+
+ledger_rows = []
+for _idx, (_, _tr) in enumerate(tr14.iterrows(), start=1):
+    _ev = str(_tr["event_id"])
+    _st = float(_tr["strike"])
+    _mid_id, _yes_mid, _yes_bid, _yes_ask = _sh_mid_map.get((_ev, _st), ("", np.nan, np.nan, np.nan))
+    _mm = _m_meta.get(_mid_id, {})
+    _rel = str(_mm.get("release_date", ""))[:10]
+    _act = _mm.get("actual_score", np.nan)
+    _ens = _mm.get("ens_prior_mean", np.nan)
+    _imp = _t14_imp.get(_ev, np.nan)
+    _cost = float(_tr["eff_cost"])
+    _p_side = float(_tr["p_side"]) if "p_side" in _tr else float(_tr.get("p_model_side", np.nan))
+    _edge = float(_tr["edge"])
+    _stake = float(_tr["stake_usd"]) if "stake_usd" in _tr else float(_tr["risk_frac"]) * (float(_tr["bankroll_after"]) - float(_tr["pnl_usd"]))
+    _roi = float(_tr["realized_roi"]) * 100.0
+    _pnl = float(_tr["pnl_usd"])
+    _bk = float(_tr["bankroll_after"])
+    _win = bool(_tr["win"])
+    ledger_rows.append(dict(
+        num=_idx, date=_rel, title=str(_tr["title"]), side=str(_tr["side"]), strike=int(round(_st)),
+        kalshi_t14=_imp, base_rate=_ens, entry_c=_cost * 100.0, model_p=_p_side * 100.0,
+        edge_c=_edge * 100.0, stake=_stake, actual_rt=_act, win=_win, roi=_roi, pnl=_pnl, bankroll=_bk
+    ))
+
+_trs = []
+for _r in ledger_rows:
+    _pill = '<span class="pill pill-win">WIN</span>' if _r["win"] else '<span class="pill pill-loss">LOSS</span>'
+    _rcls = "num-pos" if _r["pnl"] >= 0 else "num-neg"
+    _t_clean = _html_mod.escape(_r["title"][:34] + ("…" if len(_r["title"]) > 34 else ""))
+    _trs.append(
+        f"<tr>"
+        f"<td>{_r['num']}</td>"
+        f"<td class='l'>{_r['date']}</td>"
+        f"<td class='l'><strong>{_t_clean}</strong></td>"
+        f"<td>{_r['side']} &gt;{_r['strike']}%</td>"
+        f"<td>{_r['kalshi_t14']:.0f}%</td>"
+        f"<td>{_r['base_rate']:.0f}%</td>"
+        f"<td>{_r['entry_c']:.1f}¢</td>"
+        f"<td>{_r['model_p']:.1f}%</td>"
+        f"<td>+{_r['edge_c']:.1f}¢</td>"
+        f"<td>${_r['stake']:,.0f}</td>"
+        f"<td>{_r['actual_rt']:.0f}%</td>"
+        f"<td>{_pill}</td>"
+        f"<td class='{_rcls}'>{_r['roi']:+.1f}%</td>"
+        f"<td class='{_rcls}'>{_r['pnl']:+,.0f}</td>"
+        f"<td>${_r['bankroll']:,.0f}</td>"
+        f"</tr>"
+    )
+
+_n_win = sum(1 for _r in ledger_rows if _r["win"])
+_tot_pnl = ledger_rows[-1]["bankroll"] - 10_000.0 if ledger_rows else 0.0
+_avg_roi = float(np.mean([_r["roi"] for _r in ledger_rows])) if ledger_rows else 0.0
+_end_bk = ledger_rows[-1]["bankroll"] if ledger_rows else 10_000.0
+
+_tbl_html = (
+    '<div class="tbl-wrap"><table class="trade-tbl">'
+    '<thead><tr>'
+    '<th>#</th><th class="l">Release</th><th class="l">Movie</th><th>Contract</th>'
+    '<th>Kalshi T-14d</th><th>Base Rate</th><th>PIT Cost</th><th>Model p</th>'
+    '<th>Net Edge</th><th>Stake</th><th>Actual RT</th><th>Result</th>'
+    '<th>ROI</th><th>P&amp;L ($)</th><th>Bankroll</th>'
+    '</tr></thead><tbody>'
+    + "".join(_trs) +
+    f'</tbody><tfoot><tr>'
+    f'<td colspan="3" class="l">TOTAL ({len(ledger_rows)} OOS Trades &middot; {_n_win}W / {len(ledger_rows)-_n_win}L = {_n_win/max(len(ledger_rows),1)*100:.1f}% Win)</td>'
+    f'<td colspan="8"></td>'
+    f'<td><span class="pill pill-win">S3</span></td>'
+    f'<td class="num-pos">{_avg_roi:+.1f}%</td>'
+    f'<td class="num-pos">{_tot_pnl:+,.0f}</td>'
+    f'<td>${_end_bk:,.0f}</td>'
+    f'</tr></tfoot></table></div>'
+)
+display_html(_tbl_html)
+print(f"Rendered complete S3 chronological OOS ledger: {len(ledger_rows)} trades | {_n_win}W-{len(ledger_rows)-_n_win}L ({_n_win/len(ledger_rows)*100:.1f}%) | Ending Bankroll: ${_end_bk:,.0f} ({(_end_bk/10000-1)*100:+.2f}%)")""",
+    ),
+    (
+        "md",
+        """## 10 · Go-Forward Live Pilot Specification & Risk-Governance Gates
 
 Based on the remediated, strictly out-of-sample evidence across Notebooks 1–3, the strategy is **approved for a disciplined small-capital / paper-plus-live pilot**, NOT immediate full-size scaling (since Holm-Bonferroni 4-horizon adjusted `p = 0.148` on `n = 40` historical movies requires a larger prospective sample to achieve formal `p < 0.05` confirmation).
 
@@ -859,6 +961,15 @@ def execute_and_build() -> None:
             plt.close("all")
 
         plt.show = _capture_show  # type: ignore[assignment]
+        def _display_html(html_str: str) -> None:
+            outputs.append(
+                {
+                    "output_type": "display_data",
+                    "data": {"text/html": [html_str]},
+                    "metadata": {},
+                }
+            )
+        ns["display_html"] = _display_html
         with redirect_stdout(buf):
             exec(compile(src, f"<cell_{exec_count}>", "exec"), ns)
 
