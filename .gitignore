@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pylibs/
+.pytest_cache/
+.ruff_cache/
+
+# Raw large data / local DB snapshots (keep summary JSONs)
+data/**/*.jsonl
+data/**/*.duckdb
+data/**/*.parquet
+data/kalshi_rt_candles.jsonl
+data/kalshi_rt_markets.json
+data/kalshi_rt_series.json
+data/*.duckdb
+data/*.parquet
+
+# Secrets & environment
+.env
+.env.*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.ipynb_checkpoints/

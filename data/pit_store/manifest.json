@@ -1,0 +1,29 @@
+{
+  "generated_at": "2026-12-19T17:56:34.522509+00:00",
+  "elapsed_seconds": 112.3,
+  "table_counts": {
+    "movies": 2323,
+    "pageviews": 20444,
+    "critic_reviews": 263340,
+    "market_snapshots": 2211
+  },
+  "pit_checks": {
+    "pageviews_pre_release_only": true,
+    "snapshots_before_close": true
+  },
+  "kalshi_movies": 86,
+  "historical_movies": 2237,
+  "wiki_rt_2016_2024_matched": 1463,
+  "polymarket_resolved_events": 167,
+  "wikimedia_enriched_movies": 721,
+  "wikipedia_metadata_movies": 86,
+  "kalshi_total_enriched_movies": 86,
+  "kalshi_budget_populated": 64,
+  "kalshi_festival_premieres": 22,
+  "prev_installment_total": 95,
+  "prev_installment_kalshi": 21,
+  "upgrade4_generated_at": "2026-12-19T19:31:33.906782+00:00",
+  "upgrade4_elapsed_seconds": 15.36,
+  "wiki_rt_2011_2015_matched": 749,
+  "wikimedia_historical_backfilled": 637
+}
