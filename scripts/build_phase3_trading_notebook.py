@@ -523,10 +523,9 @@ mat_dd = np.zeros((len(kmults), len(edges)))
 mat_cal = np.zeros((len(kmults), len(edges)))
 
 for i, km in enumerate(kmults):
-    cap = min(0.08, max(0.025, km * 0.16))
     for j, e in enumerate(edges):
         bt = run_fractional_kelly_backtest(
-            sh14, "p_m3", execution="taker", kelly_mult=km, max_movie_risk_pct=cap,
+            sh14, "p_m3", execution="taker", kelly_mult=km, max_movie_risk_pct=0.04,
             min_edge=e, min_price=0.35, max_price=0.92,
         )
         m = compute_compounded_metrics(bt.trades)
@@ -743,13 +742,13 @@ axes[0].grid(True)
 # (b) Tail Max Drawdown Distribution (2-Stage Hierarchical vs 1-Stage Naive) — Clean headroom, zero overlap
 cnt_dd, _, _ = axes[1].hist(dd_h25, bins=26, color=RED, alpha=0.68, edgecolor="#FFFFFF",
                             label=f"2-Stage 0.25x (Med {np.median(dd_h25):.1f}%)")
-axes[1].axvline(np.percentile(dd_h25, 95), color=RED, lw=1.8, label=f"2-Stage P95 DD = {np.percentile(dd_h25, 95):.1f}%")
-axes[1].axvline(np.percentile(dd_h25, 99), color=INK, linestyle="--", lw=1.5, label=f"2-Stage P99 DD = {np.percentile(dd_h25, 99):.1f}%")
-axes[1].axvline(np.percentile(dd_naive_25, 95), color=BLUE, linestyle=":", lw=1.6, label=f"1-Stage P95 DD = {np.percentile(dd_naive_25, 95):.1f}%")
-axes[1].set_ylim(0, float(np.max(cnt_dd)) * 1.38)
+axes[1].axvline(np.percentile(dd_h25, 95), ymax=0.70, color=RED, lw=1.8, label=f"2-Stage P95 DD = {np.percentile(dd_h25, 95):.1f}%")
+axes[1].axvline(np.percentile(dd_h25, 99), ymax=0.70, color=INK, linestyle="--", lw=1.5, label=f"2-Stage P99 DD = {np.percentile(dd_h25, 99):.1f}%")
+axes[1].axvline(np.percentile(dd_naive_25, 95), ymax=0.70, color=BLUE, linestyle=":", lw=1.6, label=f"1-Stage P95 DD = {np.percentile(dd_naive_25, 95):.1f}%")
+axes[1].set_ylim(0, float(np.max(cnt_dd)) * 1.44)
 axes[1].set_title("Tail Max-Drawdown: 2-Stage vs. 1-Stage Naive")
 axes[1].set_xlabel("Max Drawdown (%)"); axes[1].set_ylabel("Simulated Paths")
-axes[1].legend(frameon=True, facecolor="#FFFFFF", framealpha=0.92, edgecolor="none", fontsize=7.3, loc="upper right")
+axes[1].legend(frameon=True, facecolor="#FFFFFF", framealpha=0.96, edgecolor="none", fontsize=7.3, loc="upper right")
 axes[1].grid(axis="y")
 
 # (c) Risk-of-Ruin vs Profit Probability Matrix — Generous top headroom so legend never touches bars

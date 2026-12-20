@@ -272,18 +272,19 @@ def main() -> None:
             title="RT Markets · Notebook 3: Trading Validation & Industrial Stress-Test Suite",
             brand_sub="Notebook 3 &middot; Walk-Forward Backtest &amp; Monte Carlo Stress Suite",
             meta_date="Walk-Forward OOS &middot; 2,000-Path Monte Carlo &middot; Slippage Breakeven",
-            kicker="Industrial Quant Validation &middot; Market-Neutral Benchmarks &amp; Sensitivity Proof",
+            kicker="Industrial Quant Validation &middot; 5-Sleeve Comparison &amp; 2-Stage Hierarchical MC",
             hero_h1="Phase 3: Trading Validation, Sensitivity &amp; Monte Carlo Stress Suite",
             hero_sub=(
-                "Dedicated trading proof on frozen OOS Regime A predictions: T-14d..T-5d entry window sweep, "
-                "5% T-Bill &amp; Blind Short-YES benchmarks, friction waterfall &amp; slippage breakeven, 2D parameter "
-                "sensitivity plateaus, Leave-Top-K-Out, 1,000-trial permutation null, and 2,000-path spaghetti Monte Carlo."
+                "Dedicated trading proof on frozen OOS Regime A predictions (35&ndash;92&cent; clean sleeve, longshot bucket excised): "
+                "T-14d..T-5d horizon sweep, 5-sleeve comparison (Blind Short-YES, M2 Cal-Only, M3 Full, Unfiltered 8&ndash;92&cent;, "
+                "Haircut Passive Maker) vs. 5% T-Bill hurdle, Compounded Sharpe &amp; Calmar 2D plateaus, Holm-adjusted bootstrap, "
+                "and 2-Stage Hierarchical Monte Carlo."
             ),
             kpis=[
-                ("Peak Regime A (T-14d)", "+55.2%", "pos", "Net Taker &middot; Sharpe 1.89 &middot; BSS +10.0%"),
-                ("Passive Maker (T-14d)", "+122.5%", "pos", "Zero Taker Fee &middot; Sharpe 2.14"),
-                ("T-7d Net Taker / Maker", "+38.8% / +66.8%", "pos", "BSS +7.5% &middot; MaxDD 12.6%"),
-                ("Monte Carlo (100 Films)", "99.9%+ Profit", "pos", "Survives -4% Alpha-Decay Shock"),
+                ("Primary S3 (35&ndash;92&cent;, T-14d)", "+49.4%", "pos", "Net Taker &middot; CompSR 2.13 &middot; MaxDD 8.5%"),
+                ("Haircut Maker (50%+1.5&cent;)", "+24.6%", "pos", "CompSR 1.95 &middot; T-7d +41.2% (cSR 3.11)"),
+                ("Bootstrap (n=40 Films)", "p = 0.037", "pos", "Holm4 p = 0.148 &middot; Pilot Target n &ge; 100"),
+                ("2-Stage MC (0.15x Pilot)", "97.0% Profit", "pos", "P(DD&ge;20%) 7.1% &middot; 0.25x -4% Decay 91.2%"),
             ],
         )
 
