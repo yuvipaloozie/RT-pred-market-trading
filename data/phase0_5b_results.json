@@ -1,0 +1,395 @@
+{
+  "scorecard": [
+    {
+      "Vertical": "Earnings Mentions",
+      "Events": 22,
+      "Maker ROI": "+42.9%",
+      "Taker+Spread ROI": "+33.4%",
+      "Drop-3 ROI": "+31.5%",
+      "Boot p": "0.000",
+      "Taker t-Sharpe": "4.06",
+      "Max DD": "-1.00R",
+      "Verdict": "GO (Pillar #2)"
+    },
+    {
+      "Vertical": "Media / Speech Mentions",
+      "Events": 11,
+      "Maker ROI": "+39.0%",
+      "Taker+Spread ROI": "+17.4%",
+      "Drop-3 ROI": "+26.0%",
+      "Boot p": "0.000",
+      "Taker t-Sharpe": "3.61",
+      "Max DD": "0.00R",
+      "Verdict": "GO (Pillar #2)"
+    },
+    {
+      "Vertical": "Awards (Oscars/Emmys)",
+      "Events": 22,
+      "Maker ROI": "+15.2%",
+      "Taker+Spread ROI": "+2.1%",
+      "Drop-3 ROI": "+2.1%",
+      "Boot p": "0.163",
+      "Taker t-Sharpe": "0.26",
+      "Max DD": "-1.86R",
+      "Verdict": "WATCHLIST (Risk-Capped)"
+    }
+  ],
+  "calibration": {
+    "Earnings Mentions": {
+      "alpha": -3.118,
+      "beta": 1.653,
+      "brier": 0.1736,
+      "bss_recal": 0.659
+    },
+    "Media/Speech Mentions": {
+      "alpha": -3.021,
+      "beta": 1.003,
+      "brier": 0.0638,
+      "bss_recal": 0.82
+    },
+    "Awards (Oscars/Emmys)": {
+      "alpha": -0.641,
+      "beta": 0.943,
+      "brier": 0.094,
+      "bss_recal": 0.075
+    }
+  },
+  "ols": {
+    "Earnings Mentions": {
+      "r2": 0.261,
+      "n": 107,
+      "clusters": 22,
+      "factors": {
+        "p": {
+          "beta_pp": -11.18,
+          "se_pp": 5.12,
+          "p": 0.029
+        },
+        "log_vol": {
+          "beta_pp": -4.14,
+          "se_pp": 2.24,
+          "p": 0.0641
+        },
+        "spread_med_imp": {
+          "beta_pp": -0.56,
+          "se_pp": 3.64,
+          "p": 0.8784
+        },
+        "lead_d": {
+          "beta_pp": -13.08,
+          "se_pp": 2.54,
+          "p": 0.0
+        },
+        "ev_mkts": {
+          "beta_pp": 2.16,
+          "se_pp": 1.37,
+          "p": 0.1143
+        }
+      }
+    },
+    "Media/Speech Mentions": {
+      "r2": 0.673,
+      "n": 92,
+      "clusters": 22,
+      "factors": {
+        "p": {
+          "beta_pp": -9.85,
+          "se_pp": 4.9,
+          "p": 0.0442
+        },
+        "log_vol": {
+          "beta_pp": -0.38,
+          "se_pp": 0.96,
+          "p": 0.691
+        },
+        "spread_med_imp": {
+          "beta_pp": -6.29,
+          "se_pp": 2.86,
+          "p": 0.0279
+        },
+        "lead_d": {
+          "beta_pp": 4.48,
+          "se_pp": 2.34,
+          "p": 0.0554
+        },
+        "ev_mkts": {
+          "beta_pp": -1.55,
+          "se_pp": 1.18,
+          "p": 0.191
+        }
+      }
+    },
+    "Awards (Oscars/Emmys)": {
+      "r2": 0.077,
+      "n": 95,
+      "clusters": 27,
+      "factors": {
+        "p": {
+          "beta_pp": -6.31,
+          "se_pp": 4.64,
+          "p": 0.1736
+        },
+        "log_vol": {
+          "beta_pp": 3.67,
+          "se_pp": 1.43,
+          "p": 0.0103
+        },
+        "spread_med_imp": {
+          "beta_pp": -0.52,
+          "se_pp": 3.53,
+          "p": 0.8836
+        },
+        "lead_d": {
+          "beta_pp": -1.31,
+          "se_pp": 1.75,
+          "p": 0.4546
+        },
+        "ev_mkts": {
+          "beta_pp": -5.54,
+          "se_pp": 3.07,
+          "p": 0.0714
+        }
+      }
+    }
+  },
+  "spikes": {
+    "Earnings Mentions": {
+      "up_n": 257,
+      "up_fwd_c": -41.9,
+      "dn_n": 280,
+      "dn_fwd_c": -31.0
+    },
+    "Media/Speech Mentions": {
+      "up_n": 190,
+      "up_fwd_c": -42.4,
+      "dn_n": 186,
+      "dn_fwd_c": -32.9
+    },
+    "Awards (Oscars/Emmys)": {
+      "up_n": 154,
+      "up_fwd_c": -6.9,
+      "dn_n": 134,
+      "dn_fwd_c": -4.7
+    }
+  },
+  "stress": {
+    "Earnings Mentions": {
+      "n_events": 22,
+      "boot_mean": 39.84,
+      "boot_ci": [
+        21.59,
+        55.82
+      ],
+      "boot_p": 0.0,
+      "drop3_roi": 31.46,
+      "vol5k_roi": 79.58,
+      "maker_roi": 42.9,
+      "taker_mid_roi": 39.84,
+      "taker_spread_roi": 33.37
+    },
+    "Media/Speech Mentions": {
+      "n_events": 11,
+      "boot_mean": 36.47,
+      "boot_ci": [
+        24.64,
+        49.84
+      ],
+      "boot_p": 0.0,
+      "drop3_roi": 25.97,
+      "vol5k_roi": 27.79,
+      "maker_roi": 39.05,
+      "taker_mid_roi": 36.47,
+      "taker_spread_roi": 17.45
+    },
+    "Awards (Oscars/Emmys)": {
+      "n_events": 22,
+      "boot_mean": 13.2,
+      "boot_ci": [
+        -6.38,
+        31.76
+      ],
+      "boot_p": 0.163,
+      "drop3_roi": 2.09,
+      "vol5k_roi": 3.61,
+      "maker_roi": 15.23,
+      "taker_mid_roi": 13.2,
+      "taker_spread_roi": 2.14
+    }
+  },
+  "term_structure": {
+    "Earnings Mentions": [
+      {
+        "horizon": "T-21d",
+        "events": 16,
+        "roi": 41.03,
+        "ci_lo": 26.89,
+        "ci_hi": 55.03,
+        "p_val": 0.0
+      },
+      {
+        "horizon": "T-14d",
+        "events": 19,
+        "roi": 48.55,
+        "ci_lo": 38.0,
+        "ci_hi": 59.54,
+        "p_val": 0.0
+      },
+      {
+        "horizon": "T-10d",
+        "events": 21,
+        "roi": 51.41,
+        "ci_lo": 40.34,
+        "ci_hi": 64.69,
+        "p_val": 0.0
+      },
+      {
+        "horizon": "T-7d",
+        "events": 21,
+        "roi": 48.89,
+        "ci_lo": 38.5,
+        "ci_hi": 61.74,
+        "p_val": 0.0
+      },
+      {
+        "horizon": "T-5d",
+        "events": 21,
+        "roi": 47.43,
+        "ci_lo": 38.8,
+        "ci_hi": 56.95,
+        "p_val": 0.0
+      },
+      {
+        "horizon": "T-3d",
+        "events": 21,
+        "roi": 46.5,
+        "ci_lo": 36.28,
+        "ci_hi": 59.21,
+        "p_val": 0.0
+      },
+      {
+        "horizon": "T-1d",
+        "events": 21,
+        "roi": 45.5,
+        "ci_lo": 34.84,
+        "ci_hi": 60.0,
+        "p_val": 0.0
+      }
+    ],
+    "Media/Speech Mentions": [
+      {
+        "horizon": "T-36h",
+        "events": 5,
+        "roi": 31.96,
+        "ci_lo": 20.38,
+        "ci_hi": 47.11,
+        "p_val": 0.0
+      },
+      {
+        "horizon": "T-24h",
+        "events": 6,
+        "roi": 32.24,
+        "ci_lo": 16.66,
+        "ci_hi": 47.06,
+        "p_val": 0.0
+      },
+      {
+        "horizon": "T-18h",
+        "events": 9,
+        "roi": 36.12,
+        "ci_lo": 16.46,
+        "ci_hi": 54.52,
+        "p_val": 0.0
+      },
+      {
+        "horizon": "T-12h",
+        "events": 12,
+        "roi": 50.79,
+        "ci_lo": 31.08,
+        "ci_hi": 78.52,
+        "p_val": 0.0
+      },
+      {
+        "horizon": "T-6h",
+        "events": 8,
+        "roi": 31.52,
+        "ci_lo": 18.41,
+        "ci_hi": 48.19,
+        "p_val": 0.0
+      },
+      {
+        "horizon": "T-3h",
+        "events": 10,
+        "roi": 28.0,
+        "ci_lo": 17.25,
+        "ci_hi": 40.72,
+        "p_val": 0.0
+      },
+      {
+        "horizon": "T-1h",
+        "events": 9,
+        "roi": 28.13,
+        "ci_lo": 13.68,
+        "ci_hi": 47.29,
+        "p_val": 0.0
+      }
+    ],
+    "Awards (Oscars/Emmys)": [
+      {
+        "horizon": "T-30d",
+        "events": 26,
+        "roi": 11.15,
+        "ci_lo": -2.67,
+        "ci_hi": 23.37,
+        "p_val": 0.105
+      },
+      {
+        "horizon": "T-21d",
+        "events": 26,
+        "roi": 8.85,
+        "ci_lo": -5.32,
+        "ci_hi": 21.33,
+        "p_val": 0.215
+      },
+      {
+        "horizon": "T-14d",
+        "events": 26,
+        "roi": 11.53,
+        "ci_lo": -9.31,
+        "ci_hi": 33.57,
+        "p_val": 0.286
+      },
+      {
+        "horizon": "T-10d",
+        "events": 23,
+        "roi": 15.54,
+        "ci_lo": -5.3,
+        "ci_hi": 38.81,
+        "p_val": 0.143
+      },
+      {
+        "horizon": "T-7d",
+        "events": 22,
+        "roi": 13.2,
+        "ci_lo": -5.06,
+        "ci_hi": 31.35,
+        "p_val": 0.168
+      },
+      {
+        "horizon": "T-3d",
+        "events": 20,
+        "roi": 8.31,
+        "ci_lo": -13.05,
+        "ci_hi": 28.25,
+        "p_val": 0.43
+      },
+      {
+        "horizon": "T-1d",
+        "events": 21,
+        "roi": 3.12,
+        "ci_lo": -16.27,
+        "ci_hi": 21.01,
+        "p_val": 0.767
+      }
+    ]
+  }
+}
