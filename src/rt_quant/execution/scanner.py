@@ -20,6 +20,9 @@ from typing import Any
 
 from rt_quant.execution.paper_ledger import (
     DEFAULT_LEDGER_PATH,
+    S3_MAX_MOVIE_RISK_PCT,
+    SLEEVE_PORT_A,
+    SLEEVE_PORT_B,
     SLEEVE_PRIMARY,
     SLEEVE_SHADOW_1STRIKE,
     PaperLedger,
@@ -113,13 +116,22 @@ def run_live_scan(
                 for et, meta in pool.map(_fetch_meta, events):
                     meta_by_event[et] = meta
 
-        # 5b. Concurrent live Rotten Tomatoes review-count gate (blocks Regime A if reviews > 0)
+        # 5b. Concurrent live Rotten Tomatoes review-count gate (fail-closed if checked=False; blocks Regime A if reviews > 0)
         rt_by_event: dict[str, dict[str, Any]] = {}
         if events:
             def _fetch_rt(ev: dict[str, Any]) -> tuple[str, dict[str, Any]]:
                 rel = ev.get("release_date") or today_str
                 yr = int(rel[:4]) if len(rel) >= 4 and rel[:4].isdigit() else None
-                return ev["event_ticker"], fetch_rt_review_status(ev["movie_title"], year=yr)
+                try:
+                    info = fetch_rt_review_status(ev["movie_title"], year=yr) or {}
+                except Exception:
+                    info = {
+                        "critic_review_count": 0,
+                        "rt_score_live": None,
+                        "rt_url": None,
+                        "checked": False,
+                    }
+                return ev["event_ticker"], info
 
             with ThreadPoolExecutor(max_workers=8) as pool:
                 for et, rt_info in pool.map(_fetch_rt, events):
@@ -176,6 +188,7 @@ def run_live_scan(
             ladder = [(float(m["strike"]), float(m["mid_price"])) for m in markets]
             mkt_mean = round(market_ladder_to_beta(ladder).mean_score, 2) if ladder else None
             rt_info = rt_by_event.get(ev_ticker) or {}
+            rt_checked = bool(rt_info.get("checked", False))
             meta_ev = meta_by_event.get(ev_ticker) or {}
             is_fest = int(meta_ev.get("is_festival_premiere", 0) or 0)
             rt_cnt = int(rt_info.get("critic_review_count", 0) or 0)
@@ -193,7 +206,12 @@ def run_live_scan(
                 rt_score_live=rt_score,
                 is_festival_premiere=is_fest,
                 rt_url=rt_info.get("rt_url"),
+                rt_checked=rt_checked,
             )
+
+            # Fail-closed guard: never authorize Regime A if RT lookup failed (`checked=False`)
+            if not rt_checked:
+                emb_info["embargo_status"] = "RT_UNVERIFIED"
 
             scored = scorer.score_event(
                 ev,
@@ -208,53 +226,123 @@ def run_live_scan(
             for srow in scored["strikes"]:
                 all_snapshot_rows.append({"scan_id": scan_id, "scanned_at": scanned_at, **srow})
 
-            # 1) Primary Sleeve: S3_PURE_2STRIKE (2-Strike Budget-Neutral Split, <= 3% cap, auto-fallback to 1)
-            eligible_list = [s for s in scored["strikes"] if s.get("s3_eligible")]
-            if eligible_list and emb_info["embargo_status"] == "PRE_EMBARGO_WINDOW" and not dry_run:
-                ids_2x = ledger.place_ladder_orders(
-                    {
-                        "created_at": scanned_at,
-                        "scan_id": scan_id,
-                        "event_ticker": ev_ticker,
-                        "series_ticker": ev["series_ticker"],
-                        "movie_title": ev["movie_title"],
-                        "release_date": ev.get("release_date"),
-                        "close_ts": ev.get("close_ts"),
-                        "days_to_close": ev.get("days_to_close"),
-                        "embargo_status": emb_info["embargo_status"],
-                    },
-                    eligible_list,
-                    max_strikes=2,
-                    sleeve_id=SLEEVE_PRIMARY,
-                )
-                for oid in ids_2x:
-                    orders_logged.append({"order_id": oid, "sleeve_id": SLEEVE_PRIMARY, **eligible_list[0]})
+            # Frozen prospective paper portfolios: ONLY trade when RT verified AND PRE_EMBARGO_WINDOW
+            if rt_checked and emb_info["embargo_status"] == "PRE_EMBARGO_WINDOW" and not dry_run:
+                # 1) Primary Sleeve: S3_PURE_2STRIKE (2-Strike Budget-Neutral Split, <= 3% cap, auto-fallback to 1)
+                eligible_list = [s for s in scored["strikes"] if s.get("s3_eligible")]
+                if eligible_list:
+                    ids_2x = ledger.place_ladder_orders(
+                        {
+                            "created_at": scanned_at,
+                            "scan_id": scan_id,
+                            "event_ticker": ev_ticker,
+                            "series_ticker": ev["series_ticker"],
+                            "movie_title": ev["movie_title"],
+                            "release_date": ev.get("release_date"),
+                            "close_ts": ev.get("close_ts"),
+                            "days_to_close": ev.get("days_to_close"),
+                            "embargo_status": emb_info["embargo_status"],
+                        },
+                        eligible_list,
+                        max_strikes=2,
+                        sleeve_id=SLEEVE_PRIMARY,
+                    )
+                    for oid in ids_2x:
+                        orders_logged.append({"order_id": oid, "sleeve_id": SLEEVE_PRIMARY, **eligible_list[0]})
 
-            # 2) Shadow Sleeve: S3_PURE_1STRIKE (max 1 best-EV strike per movie, <= 3% cap)
-            best = scored["best_order"]
-            if best is not None and emb_info["embargo_status"] == "PRE_EMBARGO_WINDOW" and not dry_run:
-                ledger.place_paper_order(
-                    {
-                        "created_at": scanned_at,
-                        "scan_id": scan_id,
-                        "event_ticker": ev_ticker,
-                        "series_ticker": ev["series_ticker"],
-                        "movie_title": ev["movie_title"],
-                        "release_date": ev.get("release_date"),
-                        "close_ts": ev.get("close_ts"),
-                        "days_to_close": ev.get("days_to_close"),
-                        "ticker": best["ticker"],
-                        "strike": best["strike"],
-                        "side": best["best_side"],
-                        "model_prob": best["model_prob_side"],
-                        "market_mid_side": best["market_mid_side"],
-                        "taker_price": best["taker_cost"],
-                        "maker_price": best["maker_cost"],
-                        "spread": best["spread"],
-                        "embargo_status": best["embargo_status"],
-                        "sleeve_id": SLEEVE_SHADOW_1STRIKE,
-                    }
-                )
+                # 2) Shadow Sleeve: S3_PURE_1STRIKE (max 1 best-EV strike per movie, <= 3% cap)
+                best = scored["best_order"]
+                if best is not None:
+                    oid_1x = ledger.place_paper_order(
+                        {
+                            "created_at": scanned_at,
+                            "scan_id": scan_id,
+                            "event_ticker": ev_ticker,
+                            "series_ticker": ev["series_ticker"],
+                            "movie_title": ev["movie_title"],
+                            "release_date": ev.get("release_date"),
+                            "close_ts": ev.get("close_ts"),
+                            "days_to_close": ev.get("days_to_close"),
+                            "ticker": best["ticker"],
+                            "strike": best["strike"],
+                            "side": best["best_side"],
+                            "model_prob": best["model_prob_side"],
+                            "market_mid_side": best["market_mid_side"],
+                            "taker_price": best["taker_cost"],
+                            "maker_price": best["maker_cost"],
+                            "spread": best["spread"],
+                            "yes_bid_depth": best.get("yes_bid_depth"),
+                            "yes_ask_depth": best.get("yes_ask_depth"),
+                            "available_depth": best.get("available_depth"),
+                            "embargo_status": best["embargo_status"],
+                            "sleeve_id": SLEEVE_SHADOW_1STRIKE,
+                        }
+                    )
+                    if oid_1x:
+                        orders_logged.append({"order_id": oid_1x, "sleeve_id": SLEEVE_SHADOW_1STRIKE, **best})
+
+                # 3) Prospective Portfolio A: PORT_A_FILTERED_NO (Simple filtered BUY NO, 35-92c, spread<=6c, closest-to-50c, 3% flat cap)
+                port_a = scored.get("port_a_order")
+                if port_a is not None:
+                    oid_pa = ledger.place_paper_order(
+                        {
+                            "created_at": scanned_at,
+                            "scan_id": scan_id,
+                            "event_ticker": ev_ticker,
+                            "series_ticker": ev["series_ticker"],
+                            "movie_title": ev["movie_title"],
+                            "release_date": ev.get("release_date"),
+                            "close_ts": ev.get("close_ts"),
+                            "days_to_close": ev.get("days_to_close"),
+                            "ticker": port_a["ticker"],
+                            "strike": port_a["strike"],
+                            "side": "NO",
+                            "model_prob": port_a["model_prob_side"],
+                            "market_mid_side": port_a["market_mid_side"],
+                            "taker_price": port_a["taker_cost"],
+                            "maker_price": port_a["maker_cost"],
+                            "spread": port_a["spread"],
+                            "yes_bid_depth": port_a.get("yes_bid_depth"),
+                            "yes_ask_depth": port_a.get("yes_ask_depth"),
+                            "available_depth": port_a.get("available_depth"),
+                            "embargo_status": emb_info["embargo_status"],
+                            "sleeve_id": SLEEVE_PORT_A,
+                            "flat_stake_frac": S3_MAX_MOVIE_RISK_PCT,
+                        }
+                    )
+                    if oid_pa:
+                        orders_logged.append({"order_id": oid_pa, "sleeve_id": SLEEVE_PORT_A, **port_a})
+
+                # 4) Prospective Portfolio B: PORT_B_MARKET_CAL (Market-Only M2 logistic calibration, 35-92c, spread<=6c, min_edge>=3c, 0.15x Kelly / 3% cap)
+                port_b = scored.get("best_m2_order")
+                if port_b is not None:
+                    oid_pb = ledger.place_paper_order(
+                        {
+                            "created_at": scanned_at,
+                            "scan_id": scan_id,
+                            "event_ticker": ev_ticker,
+                            "series_ticker": ev["series_ticker"],
+                            "movie_title": ev["movie_title"],
+                            "release_date": ev.get("release_date"),
+                            "close_ts": ev.get("close_ts"),
+                            "days_to_close": ev.get("days_to_close"),
+                            "ticker": port_b["ticker"],
+                            "strike": port_b["strike"],
+                            "side": port_b["best_side"],
+                            "model_prob": port_b["model_prob_side"],
+                            "market_mid_side": port_b["market_mid_side"],
+                            "taker_price": port_b["taker_cost"],
+                            "maker_price": port_b["maker_cost"],
+                            "spread": port_b["spread"],
+                            "yes_bid_depth": port_b.get("yes_bid_depth"),
+                            "yes_ask_depth": port_b.get("yes_ask_depth"),
+                            "available_depth": port_b.get("available_depth"),
+                            "embargo_status": emb_info["embargo_status"],
+                            "sleeve_id": SLEEVE_PORT_B,
+                        }
+                    )
+                    if oid_pb:
+                        orders_logged.append({"order_id": oid_pb, "sleeve_id": SLEEVE_PORT_B, **port_b})
 
         n_signals = sum(1 for e in scored_events if e["best_order"] is not None)
         if not dry_run:
@@ -285,6 +373,14 @@ def run_live_scan(
                 "n_train_movies": bundle.n_train_movies,
                 "n_cal_contracts": bundle.n_cal_contracts,
                 "theta": [round(x, 4) for x in bundle.theta],
+                "theta_m2": [round(x, 4) for x in getattr(bundle, "theta_m2", (-0.15, 1.0))],
+                "cal_source": getattr(bundle, "cal_source", "oos_parquet"),
             },
             "portfolio": ledger.get_portfolio_summary(),
+            "sleeves": {
+                SLEEVE_PRIMARY: ledger.get_portfolio_summary(SLEEVE_PRIMARY),
+                SLEEVE_SHADOW_1STRIKE: ledger.get_portfolio_summary(SLEEVE_SHADOW_1STRIKE),
+                SLEEVE_PORT_A: ledger.get_portfolio_summary(SLEEVE_PORT_A),
+                SLEEVE_PORT_B: ledger.get_portfolio_summary(SLEEVE_PORT_B),
+            },
         }

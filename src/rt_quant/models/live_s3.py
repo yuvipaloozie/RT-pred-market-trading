@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
+import duckdb
 import numpy as np
 import pandas as pd
 
@@ -34,6 +35,7 @@ from rt_quant.execution.paper_ledger import (
     S3_MIN_EDGE,
     S3_MIN_PRICE,
     classify_embargo_status,
+    compute_depth_fill,
 )
 from rt_quant.features.eb_features import build_pit_features
 from rt_quant.ingestion.tmdb import (
@@ -80,6 +82,66 @@ class S3TrainedBundle:
     xgb_model: Optional[XGBoostDistributionalPrior] = None
     enet_model: Optional[ElasticNetLogitPrior] = None
     phase2b_dir: str = str(DEFAULT_PHASE2B_DIR)
+    theta_m2: tuple[float, float] = (-0.15, 1.0)  # Market-Only M2 (a_m2, b_m2)
+    cal_source: str = "oos_parquet"
+    cal_as_of_ts: Optional[int] = None
+
+
+def _load_oos_prior_means(store_dir: Path) -> dict[str, float]:
+    """Load strictly out-of-sample `ens_prior_mean` from `oos_movies.parquet` via DuckDB."""
+    oos_path = Path(store_dir) / "oos_movies.parquet"
+    if not oos_path.exists():
+        return {}
+    con = duckdb.connect()
+    try:
+        escaped = str(oos_path).replace("'", "''")
+        df = con.execute(
+            f"SELECT movie_id, ens_prior_mean FROM read_parquet('{escaped}') WHERE ens_prior_mean IS NOT NULL"
+        ).df()
+    except Exception:
+        return {}
+    finally:
+        con.close()
+    out: dict[str, float] = {}
+    for _, row in df.iterrows():
+        val = float(row["ens_prior_mean"])
+        if math.isfinite(val):
+            out[str(row["movie_id"])] = val
+    return out
+
+
+def _compute_chronological_oof_means(
+    valid_all: pd.DataFrame,
+    target_movie_ids: list[str],
+    fcols: Optional[list[str]] = None,
+    min_train: int = 30,
+) -> dict[str, float]:
+    """Compute strictly chronological expanding-window OOF fundamental means.
+
+    For every target movie, trains ONLY on historical movies with
+    `release_date < target_release_date` (never including the target movie or any
+    simultaneous/future movie), eliminating in-sample stacking leakage.
+    """
+    if valid_all.empty or not target_movie_ids:
+        return {}
+    ordered = valid_all.sort_values("release_date").reset_index(drop=True)
+    target_set = set(str(m) for m in target_movie_ids)
+    targets = ordered[ordered["movie_id"].astype(str).isin(target_set)]
+    if targets.empty:
+        return {}
+
+    oof_means: dict[str, float] = {}
+    for rel_date, grp in targets.groupby("release_date", sort=True):
+        train_df = ordered[ordered["release_date"] < rel_date]
+        if len(train_df) < min_train:
+            continue
+        ridge_kw: dict[str, Any] = {"ridge_alpha": 30.0, "scale_alpha": 50.0}
+        if fcols is not None:
+            ridge_kw["feature_cols"] = fcols
+        m_r = RegimeADistributionalPrior(**ridge_kw).fit(train_df)
+        for _, row in grp.iterrows():
+            oof_means[str(row["movie_id"])] = float(m_r.predict_dist(row).mean_score)
+    return oof_means
 
 
 class S3LiveScorer:
@@ -94,19 +156,29 @@ class S3LiveScorer:
         self.cache_path = Path(cache_path)
         self.bundle: Optional[S3TrainedBundle] = None
 
-    def load_or_train(self, force_retrain: bool = False) -> S3TrainedBundle:
+    def load_or_train(
+        self,
+        force_retrain: bool = False,
+        as_of_ts: Optional[int] = None,
+    ) -> S3TrainedBundle:
         movies_path = self.store_dir / "movies.parquet"
         movies_mtime = movies_path.stat().st_mtime if movies_path.exists() else 0.0
 
-        if not force_retrain and self.cache_path.exists():
+        if not force_retrain and as_of_ts is None and self.cache_path.exists():
             try:
                 with open(self.cache_path, "rb") as fh:
                     cached: S3TrainedBundle = pickle.load(fh)
-                if abs(cached.movies_mtime - movies_mtime) < 1e-6:
+                if (
+                    abs(cached.movies_mtime - movies_mtime) < 1e-6
+                    and getattr(cached, "cal_source", None) is not None
+                    and getattr(cached, "theta_m2", None) is not None
+                ):
                     self.bundle = cached
                     return cached
             except Exception:
                 pass
+
+        entry_ts = int(as_of_ts) if as_of_ts is not None else int(datetime.now(timezone.utc).timestamp())
 
         with PITStore(self.store_dir) as store:
             store.register_existing()
@@ -128,6 +200,107 @@ class S3LiveScorer:
         if len(valid_modern) < 100:
             valid_modern = valid_all
 
+        # 1) Fit M3-Pure & Market-Only M2 calibrators using STRICTLY OOF fundamental
+        # predictions and strictly settled historical contracts (`train_close_ts < entry_ts`).
+        # Never use in-sample predictions from the full-history models!
+        snaps_t7 = snaps_all[snaps_all["horizon_days"] == 7].copy()
+        snaps_t14 = snaps_all[snaps_all["horizon_days"] == 14].copy()
+        t14_map = dict(zip(snaps_t14["ticker"], snaps_t14["mid_price"].astype(float)))
+        snaps_t7["pre_drift_14_7"] = (snaps_t7["mid_price"] - snaps_t7["ticker"].map(t14_map)).fillna(0.0)
+
+        # Enforce strict chronological causality: train_close_ts < entry_ts
+        if "close_ts" in snaps_t7.columns:
+            close_num = pd.to_numeric(snaps_t7["close_ts"], errors="coerce")
+            snaps_t7 = snaps_t7[close_num.notna() & (close_num < float(entry_ts))].copy()
+
+        oos_means = _load_oos_prior_means(self.store_dir)
+        feat_by_mid = {str(r["movie_id"]): r for _, r in valid_all.iterrows()}
+
+        cal_mids = [
+            str(mid)
+            for mid in snaps_t7["movie_id"].dropna().astype(str).unique()
+            if str(mid) in feat_by_mid
+            and int(feat_by_mid[str(mid)].get("is_festival_premiere", 0) or 0) == 0
+        ]
+        missing_mids = [m for m in cal_mids if m not in oos_means]
+        oof_fallback = (
+            _compute_chronological_oof_means(valid_all, missing_mids, fcols=fcols)
+            if missing_mids
+            else {}
+        )
+        oof_prior_map: dict[str, float] = {**oof_fallback, **oos_means}
+
+        if oos_means and oof_fallback:
+            cal_source = "oos_parquet+chronological_oof"
+        elif oos_means:
+            cal_source = "oos_parquet"
+        else:
+            cal_source = "chronological_oof"
+
+        X_rows: list[list[float]] = []
+        X_m2_rows: list[list[float]] = []
+        y_rows: list[int] = []
+
+        for mid, grp in snaps_t7.groupby("movie_id"):
+            mid_str = str(mid)
+            frow = feat_by_mid.get(mid_str)
+            if frow is None:
+                continue
+            # Regime A Purity: exclude festival premieres from M3-Pure / M2 logistic calibration
+            if int(frow.get("is_festival_premiere", 0) or 0) == 1:
+                continue
+            oof_mean = oof_prior_map.get(mid_str)
+            if oof_mean is None:
+                continue
+            ladder = list(zip(grp["strike"].astype(float), grp["mid_price"].astype(float)))
+            mkt_d = market_ladder_to_beta(ladder)
+            ens_diff_z = (float(oof_mean) - mkt_d.mean_score) / 25.0
+            hype_div = float(np.clip(frow.get("hype_base_divergence", 0.0), -3.0, 3.0))
+            for _, cr in grp.iterrows():
+                if pd.isna(cr.get("outcome_yes")):
+                    continue
+                if "close_ts" in cr and not pd.isna(cr.get("close_ts")):
+                    if int(cr["close_ts"]) >= entry_ts:
+                        continue
+                p_m = float(np.clip(cr["mid_price"], 0.01, 0.99))
+                drift = float(cr.get("pre_drift_14_7", 0.0))
+                lm = logit(p_m)
+                X_rows.append([lm, ens_diff_z, hype_div, drift])
+                X_m2_rows.append([lm])
+                y_rows.append(int(cr["outcome_yes"]))
+
+        if len(y_rows) >= 25 and len(set(y_rows)) == 2:
+            y_arr = np.asarray(y_rows, dtype=float)
+            theta_arr = fit_market_anchored_logit(
+                np.asarray(X_rows, dtype=float),
+                y_arr,
+                lam_intercept=2.0,
+                lam_slope=4.0,
+                lam_feats=14.0,
+            )
+            theta = (
+                float(theta_arr[0]),
+                float(np.clip(theta_arr[1], 0.85, 1.90)),
+                float(theta_arr[2]),
+                float(theta_arr[3]),
+                float(theta_arr[4]),
+            )
+            theta_m2_arr = fit_market_anchored_logit(
+                np.asarray(X_m2_rows, dtype=float),
+                y_arr,
+                lam_intercept=2.0,
+                lam_slope=4.0,
+                lam_feats=14.0,
+            )
+            theta_m2 = (
+                float(theta_m2_arr[0]),
+                float(np.clip(theta_m2_arr[1], 0.85, 1.90)),
+            )
+        else:
+            theta = (-0.15, 1.0, 0.0, 0.0, 0.0)
+            theta_m2 = (-0.15, 1.0)
+
+        # 2) Fit full-history fundamental models ONLY for scoring brand-new future live movies
         if use_v2:
             m_ridge = RegimeADistributionalPrior(feature_cols=fcols, ridge_alpha=30.0, scale_alpha=50.0).fit(valid_all)
             m_cat = CatBoostDistributionalPrior(feature_cols=fcols, cat_cols=CAT_COLUMNS, iterations=220, depth=5, cohort_weighting=True).fit(valid_modern)
@@ -140,65 +313,6 @@ class S3LiveScorer:
             m_cat = CatBoostDistributionalPrior(iterations=220, depth=5, cohort_weighting=True).fit(valid_modern)
             m_et = m_xgb = m_enet = None
             model_ver = "v1_cat_ridge"
-
-        # Fit M3-Pure market-anchored logistic calibrator strictly on non-festival (`is_festival_premiere == 0`) historical contracts
-        snaps_t7 = snaps_all[snaps_all["horizon_days"] == 7].copy()
-        snaps_t14 = snaps_all[snaps_all["horizon_days"] == 14].copy()
-        t14_map = dict(zip(snaps_t14["ticker"], snaps_t14["mid_price"].astype(float)))
-        snaps_t7["pre_drift_14_7"] = (snaps_t7["mid_price"] - snaps_t7["ticker"].map(t14_map)).fillna(0.0)
-
-        X_rows: list[list[float]] = []
-        y_rows: list[int] = []
-
-        feat_by_mid = {str(r["movie_id"]): r for _, r in valid_all.iterrows()}
-        for mid, grp in snaps_t7.groupby("movie_id"):
-            frow = feat_by_mid.get(str(mid))
-            if frow is None:
-                continue
-            # Regime A Purity: exclude festival premieres from M3-Pure logistic calibration
-            if int(frow.get("is_festival_premiere", 0) or 0) == 1:
-                continue
-            d_c = m_cat.predict_dist(frow)
-            d_r = m_ridge.predict_dist(frow)
-            if use_v2 and m_et is not None and m_xgb is not None and m_enet is not None:
-                d_et = m_et.predict_dist(frow)
-                d_xgb = m_xgb.predict_dist(frow)
-                d_en = m_enet.predict_dist(frow)
-                d_e = combine_beta_mixture(
-                    [d_c, d_r, d_et, d_xgb, d_en],
-                    weights=(0.27, 0.18, 0.30, 0.15, 0.10),
-                )
-            else:
-                d_e = combine_beta_mixture([d_c, d_r], weights=(0.60, 0.40))
-            ladder = list(zip(grp["strike"].astype(float), grp["mid_price"].astype(float)))
-            mkt_d = market_ladder_to_beta(ladder)
-            ens_diff_z = (d_e.mean_score - mkt_d.mean_score) / 25.0
-            hype_div = float(np.clip(frow.get("hype_base_divergence", 0.0), -3.0, 3.0))
-            for _, cr in grp.iterrows():
-                if pd.isna(cr.get("outcome_yes")):
-                    continue
-                p_m = float(np.clip(cr["mid_price"], 0.01, 0.99))
-                drift = float(cr.get("pre_drift_14_7", 0.0))
-                X_rows.append([logit(p_m), ens_diff_z, hype_div, drift])
-                y_rows.append(int(cr["outcome_yes"]))
-
-        if len(y_rows) >= 25 and len(set(y_rows)) == 2:
-            theta_arr = fit_market_anchored_logit(
-                np.asarray(X_rows, dtype=float),
-                np.asarray(y_rows, dtype=float),
-                lam_intercept=2.0,
-                lam_slope=4.0,
-                lam_feats=14.0,
-            )
-            theta = (
-                float(theta_arr[0]),
-                float(np.clip(theta_arr[1], 0.85, 1.90)),
-                float(theta_arr[2]),
-                float(theta_arr[3]),
-                float(theta_arr[4]),
-            )
-        else:
-            theta = (-0.15, 1.0, 0.0, 0.0, 0.0)
 
         keep_cols = [
             c
@@ -227,13 +341,17 @@ class S3LiveScorer:
             xgb_model=m_xgb,
             enet_model=m_enet,
             phase2b_dir=str(phase2b_dir),
+            theta_m2=theta_m2,
+            cal_source=cal_source,
+            cal_as_of_ts=entry_ts,
         )
 
-        try:
-            with open(self.cache_path, "wb") as fh:
-                pickle.dump(bundle, fh)
-        except Exception:
-            pass
+        if as_of_ts is None:
+            try:
+                with open(self.cache_path, "wb") as fh:
+                    pickle.dump(bundle, fh)
+            except Exception:
+                pass
 
         self.bundle = bundle
         return bundle
@@ -416,10 +534,13 @@ class S3LiveScorer:
         hype_div = float(np.clip(frow.get("hype_base_divergence", 0.0), -3.0, 3.0))
 
         a_cal, b_cal, c_ens, c_hype, c_drift = self.bundle.theta
+        a_m2, b_m2 = getattr(self.bundle, "theta_m2", (-0.15, 1.0))
         emb_status = embargo_status or classify_embargo_status(days_to_close, 0.0)
 
         scored_strikes: list[dict[str, Any]] = []
         best_order_cand: Optional[dict[str, Any]] = None
+        best_m2_cand: Optional[dict[str, Any]] = None
+        port_a_cands: list[dict[str, Any]] = []
 
         for m in markets:
             strike = float(m["strike"])
@@ -427,6 +548,9 @@ class S3LiveScorer:
             yes_bid = float(np.clip(m["yes_bid"], 0.01, 0.99))
             yes_ask = float(np.clip(m["yes_ask"], 0.01, 0.99))
             pre_drift = float(drift_map.get(m["ticker"], 0.0))
+            yes_bid_depth = int(m.get("yes_bid_depth", 0))
+            yes_ask_depth = int(m.get("yes_ask_depth", 0))
+            has_depth_info = ("yes_bid_depth" in m) or ("yes_ask_depth" in m)
 
             p_reg_a = float(
                 np.clip(
@@ -441,6 +565,7 @@ class S3LiveScorer:
                     0.995,
                 )
             )
+            p_m2_yes = float(np.clip(sigmoid(a_m2 + b_m2 * logit(mid)), 0.005, 0.995))
             p_cat_k = float(d_cat.survival(strike))
             p_ridge_k = float(d_ridge.survival(strike))
 
@@ -483,10 +608,17 @@ class S3LiveScorer:
             stake_usd = round(bankroll * stake_frac, 2)
             ev_roi = taker_edge / max(eff_cost, 1e-6)
 
+            avail_depth_arg: Optional[int] = (
+                (yes_bid_depth if best_side == "NO" else yes_ask_depth) if has_depth_info else None
+            )
+            depth_info = compute_depth_fill(stake_usd, taker_cost, avail_depth_arg)
+
             # S3-Pure Sleeve eligibility checks
             spread = round(max(0.0, yes_ask - yes_bid), 4)
             reject_reason = ""
-            if emb_status == "POST_EMBARGO_RT_LIVE":
+            if emb_status == "RT_UNVERIFIED":
+                reject_reason = "rt_status_unverified"
+            elif emb_status == "POST_EMBARGO_RT_LIVE":
                 reject_reason = "rt_reviews_live"
             elif emb_status == "FESTIVAL_REGIME_B":
                 reject_reason = "festival_regime_b"
@@ -507,6 +639,80 @@ class S3LiveScorer:
 
             eligible = reject_reason == ""
 
+            # Portfolio A (Simple Filtered BUY NO: 35-92c, spread <= 6c, closest-to-50c)
+            if (
+                emb_status == "PRE_EMBARGO_WINDOW"
+                and spread <= S3_MAX_SPREAD + 1e-9
+                and S3_MIN_PRICE <= no_taker <= S3_MAX_PRICE
+            ):
+                port_a_cands.append(
+                    {
+                        "ticker": m["ticker"],
+                        "strike": strike,
+                        "best_side": "NO",
+                        "model_prob_side": round(1.0 - mid, 4),
+                        "market_mid_side": round(1.0 - mid, 4),
+                        "taker_cost": round(no_taker, 4),
+                        "maker_cost": round(no_maker, 4),
+                        "spread": spread,
+                        "embargo_status": emb_status,
+                        "yes_bid_depth": yes_bid_depth,
+                        "yes_ask_depth": yes_ask_depth,
+                        "available_depth": yes_bid_depth if has_depth_info else None,
+                        "_dist_50": abs(no_taker - 0.50),
+                    }
+                )
+
+            # Portfolio B (Market-Only M2 logistic calibration: 35-92c, spread <= 6c, min_edge >= 3c)
+            m2_yes_edge = p_m2_yes - (yes_taker + yes_fee)
+            m2_no_prob = 1.0 - p_m2_yes
+            m2_no_edge = m2_no_prob - (no_taker + no_fee)
+            if m2_no_edge >= m2_yes_edge:
+                m2_side = "NO"
+                m2_p = m2_no_prob
+                m2_mid_side = round(1.0 - mid, 4)
+                m2_taker = no_taker
+                m2_fee = no_fee
+                m2_edge = m2_no_edge
+                m2_maker = no_maker
+            else:
+                m2_side = "YES"
+                m2_p = p_m2_yes
+                m2_mid_side = mid
+                m2_taker = yes_taker
+                m2_fee = yes_fee
+                m2_edge = m2_yes_edge
+                m2_maker = yes_maker
+
+            m2_f_star = binary_kelly_fraction(m2_p, m2_taker, m2_fee)
+            m2_ev_roi = m2_edge / max(m2_taker + m2_fee, 1e-6)
+            if (
+                emb_status == "PRE_EMBARGO_WINDOW"
+                and spread <= S3_MAX_SPREAD + 1e-9
+                and S3_MIN_PRICE <= m2_taker <= S3_MAX_PRICE
+                and m2_edge >= S3_MIN_EDGE
+                and m2_f_star > 0.0
+            ):
+                m2_cand = {
+                    "ticker": m["ticker"],
+                    "strike": strike,
+                    "best_side": m2_side,
+                    "model_prob_side": round(m2_p, 4),
+                    "market_mid_side": m2_mid_side,
+                    "taker_cost": round(m2_taker, 4),
+                    "maker_cost": round(m2_maker, 4),
+                    "spread": spread,
+                    "ev_roi": round(m2_ev_roi, 4),
+                    "embargo_status": emb_status,
+                    "yes_bid_depth": yes_bid_depth,
+                    "yes_ask_depth": yes_ask_depth,
+                    "available_depth": (
+                        (yes_bid_depth if m2_side == "NO" else yes_ask_depth) if has_depth_info else None
+                    ),
+                }
+                if best_m2_cand is None or m2_cand["ev_roi"] > best_m2_cand["ev_roi"]:
+                    best_m2_cand = m2_cand
+
             strike_rec = {
                 "event_ticker": ev_ticker,
                 "series_ticker": series_ticker,
@@ -520,18 +726,19 @@ class S3LiveScorer:
                 "yes_bid": yes_bid,
                 "yes_ask": yes_ask,
                 "mid_price": mid,
-                "spread": round(max(0.0, yes_ask - yes_bid), 4),
-                "yes_bid_depth": int(m.get("yes_bid_depth", 0)),
-                "yes_ask_depth": int(m.get("yes_ask_depth", 0)),
+                "spread": spread,
+                "yes_bid_depth": yes_bid_depth,
+                "yes_ask_depth": yes_ask_depth,
                 "volume": float(m.get("volume", 0.0)),
                 "open_interest": float(m.get("open_interest", 0.0)),
                 "p_catboost": round(p_cat_k, 4),
                 "p_ridge": round(p_ridge_k, 4),
                 "model_version": getattr(self.bundle, "model_version", "v1_cat_ridge"),
-            "p_ens_mean": round(d_ens.mean_score, 2),
+                "p_ens_mean": round(d_ens.mean_score, 2),
                 "p_ens_std": round(d_ens.std_score, 2),
                 "mkt_implied_mean": round(mkt_dist.mean_score, 2),
                 "p_regime_a": round(p_reg_a, 4),
+                "p_market_cal": round(p_m2_yes, 4),
                 "pre_drift_14_7": round(pre_drift, 4),
                 "best_side": best_side,
                 "model_prob_side": round(p_side, 4),
@@ -546,11 +753,21 @@ class S3LiveScorer:
                 "ev_roi": round(ev_roi, 4),
                 "s3_eligible": eligible,
                 "reject_reason": reject_reason,
+                "available_depth": depth_info["available_depth"],
+                "requested_qty": depth_info["requested_qty"],
+                "executable_qty": depth_info["executable_qty"],
+                "fill_ratio": depth_info["fill_ratio"],
+                "low_depth": depth_info["low_depth"],
             }
             scored_strikes.append(strike_rec)
 
             if eligible and (best_order_cand is None or ev_roi > best_order_cand["ev_roi"]):
                 best_order_cand = strike_rec
+
+        port_a_order: Optional[dict[str, Any]] = None
+        if port_a_cands:
+            port_a_cands.sort(key=lambda c: (c["_dist_50"], c["strike"]))
+            port_a_order = {k: v for k, v in port_a_cands[0].items() if k != "_dist_50"}
 
         return {
             "event_ticker": ev_ticker,
@@ -566,4 +783,6 @@ class S3LiveScorer:
             "mkt_implied_mean": round(mkt_dist.mean_score, 2),
             "strikes": scored_strikes,
             "best_order": best_order_cand,
+            "best_m2_order": best_m2_cand,
+            "port_a_order": port_a_order,
         }

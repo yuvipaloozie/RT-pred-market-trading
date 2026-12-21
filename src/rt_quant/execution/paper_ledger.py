@@ -41,6 +41,8 @@ S3_MAX_DTE = 14.0
 
 SLEEVE_PRIMARY = "S3_PURE_2STRIKE"
 SLEEVE_SHADOW_1STRIKE = "S3_PURE_1STRIKE"
+SLEEVE_PORT_A = "PORT_A_FILTERED_NO"
+SLEEVE_PORT_B = "PORT_B_MARKET_CAL"
 SLEEVE_LEGACY_1STRIKE = "S3_1STRIKE"
 SLEEVE_LADDER_2X = "S3_PURE_2STRIKE"
 
@@ -49,21 +51,66 @@ def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
+def compute_depth_fill(
+    stake_usd: float,
+    taker_price: float,
+    available_depth: Optional[int],
+) -> dict[str, Any]:
+    """Compute depth-aware fill metrics against top-of-book contract depth.
+
+    - `requested_qty = stake_usd / taker_price`
+    - When `available_depth` is provided and `> 0`, caps `executable_qty` to `available_depth`
+      and flags `low_depth=True` with `fill_ratio < 1.0` if `available_depth < requested_qty`.
+    - When `available_depth` is `0` (explicit empty top-of-book), flags `low_depth=True`
+      with `fill_ratio=0.0` (while keeping simulated `executable_qty = requested_qty`).
+    - When `available_depth` is `None` (not supplied), defaults to uncapped / `low_depth=False`.
+    """
+    req_qty = round(max(0.0, float(stake_usd)) / max(float(taker_price), 0.01), 4) if stake_usd > 0 else 0.0
+    if available_depth is None:
+        return {
+            "available_depth": 0,
+            "requested_qty": req_qty,
+            "executable_qty": req_qty,
+            "fill_ratio": 1.0,
+            "low_depth": False,
+        }
+    avail = max(0, int(available_depth))
+    if avail > 0:
+        exec_qty = round(min(req_qty, float(avail)), 4)
+        fill_ratio = round(exec_qty / max(req_qty, 1e-9), 4) if req_qty > 0 else 1.0
+        low_depth = bool(float(avail) < req_qty - 1e-9)
+    else:
+        exec_qty = req_qty
+        fill_ratio = 0.0 if req_qty > 0 else 1.0
+        low_depth = bool(req_qty > 0)
+    return {
+        "available_depth": avail,
+        "requested_qty": req_qty,
+        "executable_qty": exec_qty,
+        "fill_ratio": fill_ratio,
+        "low_depth": low_depth,
+    }
+
+
 def classify_embargo_status(
     days_to_close: Optional[float],
     implied_shift_pts: float = 0.0,
     critic_review_count: int = 0,
     is_festival_premiere: int = 0,
+    rt_checked: bool = True,
 ) -> str:
     """Classify Regime A purity & embargo-lift timing.
 
     Hard gates (Phase 3 S3-Pure):
-      1. `critic_review_count > 0` -> POST_EMBARGO (Regime B; blocks Regime A BUY NO)
+      0. `rt_checked == False` -> RT_UNVERIFIED (fail-closed; never authorize Regime A)
+      1. `critic_review_count > 0` -> POST_EMBARGO_RT_LIVE (Regime B; blocks Regime A BUY NO)
       2. `is_festival_premiere == 1` -> FESTIVAL_REGIME_B (festival reviews poison Regime A)
       3. `days_to_close < 5.0` or `|implied_shift_pts| >= 8.0` -> POST_EMBARGO
       4. `5.0 <= days_to_close <= 14.0` -> PRE_EMBARGO_WINDOW (eligible for S3-Pure)
       5. `days_to_close > 14.0` -> TOO_EARLY (watchlist only; never auto-traded)
     """
+    if not rt_checked:
+        return "RT_UNVERIFIED"
     if critic_review_count and int(critic_review_count) > 0:
         return "POST_EMBARGO_RT_LIVE"
     if is_festival_premiere and int(is_festival_premiere) == 1:
@@ -153,7 +200,12 @@ class PaperLedger:
                 kelly_full DOUBLE,
                 kelly_stake_usd DOUBLE,
                 s3_eligible BOOLEAN,
-                reject_reason VARCHAR
+                reject_reason VARCHAR,
+                available_depth INTEGER DEFAULT 0,
+                requested_qty DOUBLE DEFAULT 0.0,
+                executable_qty DOUBLE DEFAULT 0.0,
+                fill_ratio DOUBLE DEFAULT 1.0,
+                low_depth BOOLEAN DEFAULT FALSE
             );
 
             CREATE TABLE IF NOT EXISTS youtube_pit_snapshots (
@@ -215,7 +267,12 @@ class PaperLedger:
                 pnl_maker_usd DOUBLE,
                 realized_roi_taker DOUBLE,
                 realized_roi_maker DOUBLE,
-                sleeve_id VARCHAR DEFAULT 'S3_1STRIKE'
+                sleeve_id VARCHAR DEFAULT 'S3_1STRIKE',
+                available_depth INTEGER DEFAULT 0,
+                requested_qty DOUBLE DEFAULT 0.0,
+                executable_qty DOUBLE DEFAULT 0.0,
+                fill_ratio DOUBLE DEFAULT 1.0,
+                low_depth BOOLEAN DEFAULT FALSE
             );
 
             CREATE TABLE IF NOT EXISTS embargo_events (
@@ -233,7 +290,7 @@ class PaperLedger:
             );
             """
         )
-        # Idempotent migration for existing paper_ledger.duckdb files created before sleeve_id
+        # Idempotent migration for existing paper_ledger.duckdb files created before sleeve_id / depth cols
         cols = {
             r[0]
             for r in self.con.execute("DESCRIBE paper_orders").fetchall()
@@ -241,6 +298,28 @@ class PaperLedger:
         if "sleeve_id" not in cols:
             self.con.execute("ALTER TABLE paper_orders ADD COLUMN sleeve_id VARCHAR DEFAULT 'S3_1STRIKE'")
             self.con.execute("UPDATE paper_orders SET sleeve_id = 'S3_1STRIKE' WHERE sleeve_id IS NULL")
+        if "available_depth" not in cols:
+            self.con.execute("ALTER TABLE paper_orders ADD COLUMN available_depth INTEGER DEFAULT 0")
+        if "requested_qty" not in cols:
+            self.con.execute("ALTER TABLE paper_orders ADD COLUMN requested_qty DOUBLE DEFAULT 0.0")
+        if "executable_qty" not in cols:
+            self.con.execute("ALTER TABLE paper_orders ADD COLUMN executable_qty DOUBLE DEFAULT 0.0")
+        if "fill_ratio" not in cols:
+            self.con.execute("ALTER TABLE paper_orders ADD COLUMN fill_ratio DOUBLE DEFAULT 1.0")
+        if "low_depth" not in cols:
+            self.con.execute("ALTER TABLE paper_orders ADD COLUMN low_depth BOOLEAN DEFAULT FALSE")
+
+        snap_cols = {r[0] for r in self.con.execute("DESCRIBE live_market_snapshots").fetchall()}
+        if "available_depth" not in snap_cols:
+            self.con.execute("ALTER TABLE live_market_snapshots ADD COLUMN available_depth INTEGER DEFAULT 0")
+        if "requested_qty" not in snap_cols:
+            self.con.execute("ALTER TABLE live_market_snapshots ADD COLUMN requested_qty DOUBLE DEFAULT 0.0")
+        if "executable_qty" not in snap_cols:
+            self.con.execute("ALTER TABLE live_market_snapshots ADD COLUMN executable_qty DOUBLE DEFAULT 0.0")
+        if "fill_ratio" not in snap_cols:
+            self.con.execute("ALTER TABLE live_market_snapshots ADD COLUMN fill_ratio DOUBLE DEFAULT 1.0")
+        if "low_depth" not in snap_cols:
+            self.con.execute("ALTER TABLE live_market_snapshots ADD COLUMN low_depth BOOLEAN DEFAULT FALSE")
 
         emb_cols = {r[0] for r in self.con.execute("DESCRIBE embargo_events").fetchall()}
         if "critic_review_count" not in emb_cols:
@@ -323,6 +402,7 @@ class PaperLedger:
             "pre_drift_14_7", "best_side", "taker_cost", "taker_fee", "taker_edge",
             "maker_cost", "maker_edge", "kelly_full", "kelly_stake_usd",
             "s3_eligible", "reject_reason",
+            "available_depth", "requested_qty", "executable_qty", "fill_ratio", "low_depth",
         ]
         df = pd.DataFrame([{c: r.get(c) for c in cols} for r in rows])
         cur = self.con.cursor()
@@ -384,6 +464,7 @@ class PaperLedger:
         rt_score_live: Optional[float] = None,
         is_festival_premiere: int = 0,
         rt_url: Optional[str] = None,
+        rt_checked: bool = True,
     ) -> dict[str, Any]:
         ts = scanned_at or _utc_now_iso()
         existing = self.con.execute(
@@ -399,6 +480,7 @@ class PaperLedger:
                 shift,
                 critic_review_count=critic_review_count,
                 is_festival_premiere=is_festival_premiere,
+                rt_checked=rt_checked,
             )
             lift_at = ts if status in ("POST_EMBARGO", "POST_EMBARGO_RT_LIVE") else None
             self.con.execute(
@@ -424,6 +506,7 @@ class PaperLedger:
                 shift,
                 critic_review_count=critic_review_count,
                 is_festival_premiere=is_festival_premiere,
+                rt_checked=rt_checked,
             )
             lift_at = existing[1] or (ts if status in ("POST_EMBARGO", "POST_EMBARGO_RT_LIVE") else None)
             self.con.execute(
@@ -449,6 +532,7 @@ class PaperLedger:
             "critic_review_count": int(critic_review_count),
             "rt_score_live": rt_score_live,
             "is_festival_premiere": int(is_festival_premiere),
+            "rt_checked": bool(rt_checked),
         }
 
     def place_paper_order(self, order: dict[str, Any]) -> Optional[str]:
@@ -473,15 +557,50 @@ class PaperLedger:
             return None
 
         bk = self.current_bankroll("taker", sleeve_id=sleeve_id)
-        sizing = self.compute_s3_size(model_prob, taker_price, bankroll=bk)
-        taker_edge = round(model_prob - sizing["eff_cost"], 5)
-        maker_edge = round(model_prob - maker_price, 5)
-        if taker_edge < S3_MIN_EDGE or sizing["stake_usd"] <= 0.0:
-            return None
+        flat_stake_frac = order.get("flat_stake_frac")
+        if flat_stake_frac is not None:
+            fee = round(kalshi_taker_fee(taker_price), 5)
+            eff_cost = round(taker_price + fee, 5)
+            f_star = round(binary_kelly_fraction(model_prob, taker_price, fee), 5)
+            stake_frac = round(min(self.max_movie_risk_pct, max(0.0, float(flat_stake_frac))), 5)
+            stake_usd = round(bk * stake_frac, 2)
+            sizing = {
+                "fee": fee,
+                "eff_cost": eff_cost,
+                "kelly_full": f_star,
+                "stake_frac": stake_frac,
+                "stake_usd": stake_usd,
+                "bankroll": round(bk, 2),
+            }
+            taker_edge = round(model_prob - sizing["eff_cost"], 5)
+            maker_edge = round(model_prob - maker_price, 5)
+            if sizing["stake_usd"] <= 0.0:
+                return None
+            eff_kelly_mult = 0.0
+        else:
+            sizing = self.compute_s3_size(model_prob, taker_price, bankroll=bk)
+            taker_edge = round(model_prob - sizing["eff_cost"], 5)
+            maker_edge = round(model_prob - maker_price, 5)
+            if taker_edge < S3_MIN_EDGE or sizing["stake_usd"] <= 0.0:
+                return None
+            eff_kelly_mult = self.kelly_mult
 
         order_id = order.get("order_id") or f"po_{uuid.uuid4().hex[:10]}"
         stake_usd = sizing["stake_usd"]
+        stake_frac = sizing["stake_frac"]
+        side_str = str(order["side"]).upper()
+        avail_depth_raw = order.get("available_depth")
+        if avail_depth_raw is None:
+            depth_key = "yes_bid_depth" if side_str == "NO" else "yes_ask_depth"
+            if depth_key in order:
+                avail_depth_raw = order.get(depth_key)
+        depth_info = compute_depth_fill(stake_usd, taker_price, avail_depth_raw)
+
         n_taker = round(stake_usd / sizing["eff_cost"], 4)
+        if depth_info["available_depth"] > 0 and n_taker > float(depth_info["available_depth"]):
+            n_taker = round(float(depth_info["available_depth"]), 4)
+            stake_usd = round(n_taker * sizing["eff_cost"], 2)
+            stake_frac = round(stake_usd / max(bk, 1e-9), 5)
         n_maker = round(stake_usd / max(maker_price, 0.01), 4)
 
         self.con.execute(
@@ -492,9 +611,11 @@ class PaperLedger:
                 model_prob, market_mid_side, taker_price, taker_fee, taker_eff_cost,
                 taker_edge, maker_price, maker_edge, kelly_full, kelly_mult,
                 stake_frac, stake_usd, n_contracts_taker, n_contracts_maker,
-                bankroll_at_entry, embargo_status, status, sleeve_id
+                bankroll_at_entry, embargo_status, status, sleeve_id,
+                available_depth, requested_qty, executable_qty, fill_ratio, low_depth
             ) VALUES (
-                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'OPEN', ?
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'OPEN', ?,
+                ?, ?, ?, ?, ?
             )
             """,
             [
@@ -519,14 +640,19 @@ class PaperLedger:
                 maker_price,
                 maker_edge,
                 sizing["kelly_full"],
-                self.kelly_mult,
-                sizing["stake_frac"],
+                eff_kelly_mult,
+                stake_frac,
                 stake_usd,
                 n_taker,
                 n_maker,
                 sizing["bankroll"],
                 order.get("embargo_status") or "PRE_EMBARGO_WINDOW",
                 sleeve_id,
+                depth_info["available_depth"],
+                depth_info["requested_qty"],
+                depth_info["executable_qty"],
+                depth_info["fill_ratio"],
+                depth_info["low_depth"],
             ],
         )
         return order_id
@@ -594,7 +720,19 @@ class PaperLedger:
             if stake_usd <= 0.0:
                 continue
             order_id = f"po_{uuid.uuid4().hex[:10]}"
+            side_str = str(s["best_side"]).upper()
+            avail_depth_raw = s.get("available_depth")
+            if avail_depth_raw is None:
+                depth_key = "yes_bid_depth" if side_str == "NO" else "yes_ask_depth"
+                if depth_key in s:
+                    avail_depth_raw = s.get(depth_key)
+            depth_info = compute_depth_fill(stake_usd, float(s["taker_cost"]), avail_depth_raw)
+
             n_taker = round(stake_usd / sz["eff_cost"], 4)
+            if depth_info["available_depth"] > 0 and n_taker > float(depth_info["available_depth"]):
+                n_taker = round(float(depth_info["available_depth"]), 4)
+                stake_usd = round(n_taker * sz["eff_cost"], 2)
+                adj_frac = round(stake_usd / max(bk, 1e-9), 5)
             n_maker = round(stake_usd / max(float(s["maker_cost"]), 0.01), 4)
             self.con.execute(
                 """
@@ -604,9 +742,11 @@ class PaperLedger:
                     model_prob, market_mid_side, taker_price, taker_fee, taker_eff_cost,
                     taker_edge, maker_price, maker_edge, kelly_full, kelly_mult,
                     stake_frac, stake_usd, n_contracts_taker, n_contracts_maker,
-                    bankroll_at_entry, embargo_status, status, sleeve_id
+                    bankroll_at_entry, embargo_status, status, sleeve_id,
+                    available_depth, requested_qty, executable_qty, fill_ratio, low_depth
                 ) VALUES (
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'OPEN', ?
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'OPEN', ?,
+                    ?, ?, ?, ?, ?
                 )
                 """,
                 [
@@ -639,6 +779,11 @@ class PaperLedger:
                     round(bk, 2),
                     s.get("embargo_status") or "PRE_EMBARGO_WINDOW",
                     sleeve_id,
+                    depth_info["available_depth"],
+                    depth_info["requested_qty"],
+                    depth_info["executable_qty"],
+                    depth_info["fill_ratio"],
+                    depth_info["low_depth"],
                 ],
             )
             created_ids.append(order_id)

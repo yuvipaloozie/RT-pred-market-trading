@@ -3,7 +3,7 @@
 For every movie m released on date t_m, all director, writer, studio, genre, MPAA,
 franchise, release-window, and budget priors are computed strictly from historical
 movies with `release_date < t_m` (zero lookahead). Pre-release Wikimedia pageviews
-are strictly filtered to `view_date <= t_m - 7d`.
+are strictly filtered to `view_date <= t_m - horizon_days` (default `7d`).
 """
 
 from __future__ import annotations
@@ -91,6 +91,7 @@ def build_pit_features(
     m_mpaa: float = 8.0,
     m_actor: float = 2.5,
     m_producer: float = 3.0,
+    horizon_days: int = 7,
 ) -> pd.DataFrame:
     """Compute strictly chronological expanding-window PIT features for every movie.
 
@@ -103,7 +104,7 @@ def build_pit_features(
     df["release_date"] = df["release_date"].astype(str).str.slice(0, 10)
     df = df.sort_values(["release_date", "movie_id"]).reset_index(drop=True)
 
-    # Pre-aggregate PIT pageviews per movie strictly <= release_date - 7d
+    # Pre-aggregate PIT pageviews per movie strictly <= release_date - horizon_days
     pv_stats: dict[str, tuple[float, float]] = {}
     if pageviews_df is not None and not pageviews_df.empty:
         rel_map = dict(zip(df["movie_id"], pd.to_datetime(df["release_date"])))
@@ -113,7 +114,7 @@ def build_pit_features(
             rel_dt = rel_map.get(mid)
             if rel_dt is None:
                 continue
-            cutoff = rel_dt - pd.Timedelta(days=7)
+            cutoff = rel_dt - pd.Timedelta(days=int(horizon_days))
             sub = grp[grp["view_dt"] <= cutoff].sort_values("view_dt")
             if sub.empty:
                 continue

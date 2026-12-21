@@ -10,10 +10,10 @@ and `oos_contracts.parquet`) and subjects the Regime A strategy to:
   3. Execution Friction Waterfall & Adverse-Slippage Breakeven Curve (+0c..+8c)
   4. Granular Regime Splitting (2024/2025/2026, Price Zone with 8-35c Excision Audit,
      YES/NO Side, Franchise vs Original) & Regime Purity Audit (S3 All vs. S3-Pure Pre-Embargo)
-  5. 2D Parameter Sensitivity Heatmaps (Compounded Equity-Curve Sharpe & Calmar Ratio)
+  5. 2D Parameter Sensitivity Heatmaps (Annualized Equity-Curve Sharpe & Annualized Calmar Ratio)
   6. Outlier Analysis (Leave-Top-K-Winners-Out K=0..8 + Top/Bottom 5 Trade Attribution)
   7. 1,000-Trial Permutation Null & 2,000-Resample Movie-Clustered Bootstrap
-     (with Raw & Holm-Bonferroni 4-Horizon Adjusted p-Values)
+     (with Raw & 4-Horizon Bonferroni Adjusted p-Values)
   8. 2-Stage Hierarchical Bayesian Monte Carlo (Parameter Uncertainty + Path Risk)
      vs. 1-Stage Naive MC, Tail MaxDD & -2% / -4% Alpha-Decay Stress Tests
   9. Go-Forward Live Pilot Specification & Risk Governance Gates
@@ -50,10 +50,10 @@ CELL_SPECS = [
   1. Walk-Forward Multi-Horizon Entry Window Proof (`T-14d → T-5d`, Clean `35–92¢` Sleeve)
   2. Head-to-Head 5-Sleeve Comparison (`S1` Blind Short-YES · `S2` M2 Cal-Only `35–92¢` · `S3` M3 Full Regime A `35–92¢` · `S4` M3 Unfiltered `8–92¢` · `S5` Haircut Passive Maker `35–92¢` with 50% Fill + 1.5¢ Adverse Selection) vs. `5%` T-Bill Cash Hurdle
   3. Execution Friction Waterfall & Adverse-Slippage Breakeven Curve (`+0¢ → +8¢`)
-  4. Granular Regime Splitting (`2024 / 2025 / 2026` · Price Zone with `8–35¢` Excision Audit · Direction · Franchise vs. Original) + **Regime Purity Audit (`S3 All` vs. `S3-Pure` Pre-Embargo Only)**
-  5. 2D Parameter Sensitivity Heatmaps (**Compounded Equity-Curve Sharpe** & **Calmar Ratio** across `min_edge × kelly_mult`)
+  4. Granular Regime Splitting (`2024 / 2025 / 2026` · Price Zone with `8–35¢` Excision Audit · Direction · Franchise vs. Original) + **Regime Purity Audit (`S3 All` vs. `S3-Pure` Pre-Embargo Only)** & **Matched-Universe Controlled Tournament ($\Delta\alpha_{\text{ML}}$)**
+  5. 2D Parameter Sensitivity Heatmaps (**Annualized Equity-Curve Sharpe** & **Annualized Calmar Ratio** across `min_edge × kelly_mult`)
   6. Outlier & Attribution Audit (`Leave-Top-K-Winners-Out K=0..8` + Top/Bottom 5 Movies)
-  7. 1,000-Trial Random-Side Permutation Null & 2,000-Resample Movie-Clustered Bootstrap (reporting **both Raw `p` and Holm-Bonferroni 4-Horizon Adjusted `p`**)
+  7. 1,000-Trial Random-Side Permutation Null & 2,000-Resample Movie-Clustered Bootstrap (reporting **both Raw `p` and 4-Horizon Bonferroni `p_bonf4`**)
   8. **2-Stage Hierarchical Monte Carlo** (Stage 1 Parameter Uncertainty + Stage 2 Forward Path Risk) vs. 1-Stage Naive MC, Tail MaxDD & `-2% / -4%` Alpha-Decay Stress
   9. Go-Forward Live Pilot Specification & Hard Risk-Governance Gates""",
     ),
@@ -80,6 +80,7 @@ from rt_quant.backtest import (
     run_fractional_kelly_backtest,
     sigmoid,
 )
+from rt_quant.features.eb_features import build_pit_features
 from rt_quant.models import fit_market_anchored_logit, market_ladder_to_beta
 from rt_quant.store import PITStore
 
@@ -103,84 +104,151 @@ def _p(name):
 with PITStore(store_dir) as store:
     store.register_existing()
     snaps_df = store.con.execute("SELECT * FROM market_snapshots").df()
+    movies_raw_df = store.con.execute("SELECT * FROM movies").df()
+    pageviews_raw_df = store.con.execute("SELECT * FROM pageviews").df()
     oos_movies = store.con.execute(f"SELECT * FROM read_parquet('{_p('oos_movies')}')").df()
     oos_contracts = store.con.execute(f"SELECT * FROM read_parquet('{_p('oos_contracts')}')").df()
 
 ens_map = dict(zip(oos_movies["movie_id"], oos_movies["ens_prior_mean"]))
-hype_map = dict(zip(oos_movies["movie_id"], oos_movies["hype_base_divergence"]))
 fran_map = dict(zip(oos_movies["movie_id"], oos_movies["is_franchise"]))
 fest_map = dict(zip(oos_movies["movie_id"], oos_movies["is_festival_premiere"]))
 
+# Strictly per-horizon PIT Wikimedia hype_base_divergence (view_date <= release_date - h_days)
+hype_map_by_h: dict[int, dict[str, float]] = {}
+for _h in (14, 10, 7, 5):
+    _f_h = build_pit_features(movies_raw_df, pageviews_raw_df, horizon_days=_h)
+    hype_map_by_h[_h] = dict(zip(_f_h["movie_id"], _f_h["hype_base_divergence"]))
+
 def build_walkforward_horizon(h_days: int, pure_only: bool = False) -> pd.DataFrame:
     \"\"\"Strictly expanding-window OOS predictions for both M2 (Cal-Only) and M3 (Full Regime A).
+    Enforces BOTH:
+      1. Strict settlement lag: training event j is included ONLY if close_ts_j < entry_ts_i (= close_ts_i - h_days * 86400).
+      2. Strict per-horizon PIT Wikimedia features: view_date <= release_date - h_days.
     When pure_only=True, BOTH calibration training and trading are restricted to is_festival_premiere == 0.
     \"\"\"
+    hype_map_h = hype_map_by_h[int(h_days)]
     sh = snaps_df[snaps_df["horizon_days"] == h_days].dropna(subset=["actual_score"]).copy()
     sh = sh[sh["movie_id"].isin(ens_map)].sort_values(["close_ts", "event_id", "strike"])
     if pure_only:
         sh = sh[sh["movie_id"].map(lambda m: int(fest_map.get(m, 0)) == 0)].copy()
-    pX_m3, pX_m2, py, pred_m3, pred_m2 = [], [], [], [], []
+    hist_events: list[tuple[int, list[list[float]], list[list[float]], list[int]]] = []
+    pred_m3, pred_m2 = [], []
     for ev, grp in sh.groupby("event_id", sort=False):
         mid_e = grp.iloc[0]["movie_id"]
+        close_ts_i = int(grp.iloc[0]["close_ts"])
+        entry_ts_i = close_ts_i - int(h_days) * 86400
         mkt_m = market_ladder_to_beta(list(zip(grp["strike"].astype(float), grp["mid_price"].astype(float)))).mean_score
         ediff = (ens_map[mid_e] - mkt_m) / 25.0
-        hdiv = float(np.clip(hype_map[mid_e], -3.0, 3.0))
+        hdiv = float(np.clip(hype_map_h.get(mid_e, 0.0), -3.0, 3.0))
+
+        # Gather strictly settled historical events (close_ts_j < entry_ts_i)
+        pX_m3, pX_m2, py = [], [], []
+        for jc_ts, jx3, jx2, jy in hist_events:
+            if jc_ts < entry_ts_i:
+                assert jc_ts < entry_ts_i, f"Settlement leakage detected: {jc_ts} >= {entry_ts_i}"
+                pX_m3.extend(jx3)
+                pX_m2.extend(jx2)
+                py.extend(jy)
+
         if len(py) >= 25 and len(set(py)) == 2:
             th3 = fit_market_anchored_logit(np.asarray(pX_m3), np.asarray(py), lam_intercept=2.0, lam_slope=4.0, lam_feats=14.0)
             th2 = fit_market_anchored_logit(np.asarray(pX_m2), np.asarray(py), lam_intercept=2.0, lam_slope=4.0, lam_feats=14.0)
         else:
             th3 = np.array([0.0, 1.0, 0.0, 0.0])
             th2 = np.array([0.0, 1.0])
+        ev_x3, ev_x2, ev_y = [], [], []
         for idx_r, rr in grp.iterrows():
             lp = logit(float(rr["mid_price"]))
             p3 = float(np.clip(sigmoid(th3[0] + np.clip(th3[1], 0.85, 1.90) * lp + th3[2] * ediff + th3[3] * hdiv), 0.005, 0.995))
             p2 = float(np.clip(sigmoid(th2[0] + np.clip(th2[1], 0.85, 1.90) * lp), 0.005, 0.995))
             pred_m3.append((idx_r, p3))
             pred_m2.append((idx_r, p2))
-        for _, rr in grp.iterrows():
-            lp = logit(float(rr["mid_price"]))
-            pX_m3.append([lp, ediff, hdiv])
-            pX_m2.append([lp])
-            py.append(int(rr["outcome_yes"]))
+            ev_x3.append([lp, ediff, hdiv])
+            ev_x2.append([lp])
+            ev_y.append(int(rr["outcome_yes"]))
+        hist_events.append((close_ts_i, ev_x3, ev_x2, ev_y))
     sh["p_m3"] = pd.Series(dict(pred_m3))
     sh["p_m2"] = pd.Series(dict(pred_m2))
     return sh
 
 def compute_compounded_metrics(trades_df: pd.DataFrame, initial_bankroll: float = 10_000.0, n_horizons: int = 4, seed: int = 42) -> dict:
-    \"\"\"Compute true compounded equity-curve Sharpe, Calmar, MaxDD, and raw + Holm-adjusted bootstrap p.\"\"\"
+    \"\"\"Compute honest Trade t-stat, Annualized Sharpe, CAGR, Annualized Calmar, MaxDD, and Raw + 4-Horizon Bonferroni p.\"\"\"
     if trades_df.empty:
         return dict(
             n_trades=0, win_rate=0.0, avg_roi_pct=0.0, total_return_pct=0.0,
-            compounded_sharpe=0.0, max_dd_pct=0.0, calmar=0.0, boot_p_raw=1.0, boot_p_holm4=1.0,
+            span_years=2.26, trade_tstat=0.0, ann_sharpe=0.0, cagr_pct=0.0,
+            max_dd_pct=0.0, ann_calmar=0.0, boot_p_raw=1.0, boot_p_bonf4=1.0,
             eq_curve=np.array([initial_bankroll]), dd_curve=np.array([0.0]),
         )
     eq = np.concatenate([[float(initial_bankroll)], trades_df["bankroll_after"].to_numpy(dtype=float)])
     r_t = eq[1:] / eq[:-1] - 1.0
+    if "close_ts" in trades_df.columns and len(trades_df) >= 2:
+        ts_vals = trades_df["close_ts"].to_numpy(dtype=float)
+        span_years = max(float(np.max(ts_vals) - np.min(ts_vals)) / (86400.0 * 365.25), 0.25)
+    else:
+        span_years = 2.26
     std_r = float(np.std(r_t, ddof=1)) if len(r_t) > 1 else 0.0
-    comp_sr = float(np.mean(r_t) / std_r * math.sqrt(len(r_t))) if std_r > 1e-12 else 0.0
+    trade_tstat = float(np.mean(r_t) / std_r * math.sqrt(len(r_t))) if std_r > 1e-12 else 0.0
+    ann_sharpe = float(trade_tstat / math.sqrt(span_years))
     tot_ret = float((eq[-1] / initial_bankroll - 1.0) * 100.0)
+    cagr_pct = float(((eq[-1] / initial_bankroll) ** (1.0 / span_years) - 1.0) * 100.0) if eq[-1] > 0 else -100.0
     pk = np.maximum.accumulate(eq)
     dd_curve = (pk - eq) / np.maximum(pk, 1e-9) * 100.0
     max_dd = float(np.max(dd_curve))
-    calmar = float(tot_ret / max(max_dd, 1.0))
+    ann_calmar = float(cagr_pct / max(max_dd, 1.0))
 
     rois = trades_df["realized_roi"].to_numpy(dtype=float)
     rng_b = np.random.default_rng(seed)
     bmeans = np.array([float(np.mean(rng_b.choice(rois, size=len(rois), replace=True))) for _ in range(2000)])
     p_raw = float(min(1.0, 2.0 * min(np.mean(bmeans <= 0.0), np.mean(bmeans >= 0.0))))
-    p_holm = float(min(1.0, n_horizons * p_raw))
+    p_bonf4 = float(min(1.0, n_horizons * p_raw))
     return dict(
         n_trades=int(len(trades_df)),
         win_rate=float(trades_df["win"].mean() * 100.0),
         avg_roi_pct=float(np.mean(rois) * 100.0),
         total_return_pct=tot_ret,
-        compounded_sharpe=comp_sr,
+        span_years=span_years,
+        trade_tstat=trade_tstat,
+        ann_sharpe=ann_sharpe,
+        cagr_pct=cagr_pct,
         max_dd_pct=max_dd,
-        calmar=calmar,
+        ann_calmar=ann_calmar,
         boot_p_raw=p_raw,
-        boot_p_holm4=p_holm,
+        boot_p_bonf4=p_bonf4,
         eq_curve=eq,
         dd_curve=dd_curve[1:],
+    )
+
+def compute_calendar_collateral(trades_df: pd.DataFrame, h_days: int, default_frac: float = 0.03) -> dict:
+    \"\"\"Compute peak concurrent open movies & peak % of bankroll locked across [close_ts - h_days*86400, close_ts].\"\"\"
+    if trades_df.empty:
+        return dict(peak_movies=0, peak_pct_locked=0.0, avg_active_movies=0.0)
+    events = []
+    for _, r in trades_df.iterrows():
+        c_ts = int(r["close_ts"])
+        e_ts = c_ts - int(h_days) * 86400
+        frac = float(r["stake_frac"]) if "stake_frac" in r and pd.notna(r["stake_frac"]) else default_frac
+        events.append((e_ts, +1, +frac))
+        events.append((c_ts, -1, -frac))
+    # Sort chronologically; on exact timestamp ties, process closes (-1) before opens (+1)
+    events.sort(key=lambda x: (x[0], x[1]))
+    cur_n, cur_f, peak_n, peak_f = 0, 0.0, 0, 0.0
+    active_time, weighted_n = 0.0, 0.0
+    prev_ts = events[0][0]
+    for ts, dn, df_v in events:
+        dt = ts - prev_ts
+        if dt > 0 and cur_n > 0:
+            active_time += dt
+            weighted_n += cur_n * dt
+        cur_n += dn
+        cur_f += df_v
+        peak_n = max(peak_n, cur_n)
+        peak_f = max(peak_f, cur_f)
+        prev_ts = ts
+    return dict(
+        peak_movies=int(peak_n),
+        peak_pct_locked=float(peak_f * 100.0),
+        avg_active_movies=float(weighted_n / max(active_time, 1.0)),
     )
 
 def run_blind_short_yes(sh_df: pd.DataFrame, risk_frac: float = 0.03, initial_bankroll: float = 10_000.0) -> pd.DataFrame:
@@ -204,7 +272,7 @@ def run_blind_short_yes(sh_df: pd.DataFrame, risk_frac: float = 0.03, initial_ba
         rows.append(dict(
             close_ts=int(cts), event_id=str(ev), title=str(r.get("title", ev)),
             strike=float(r["strike"]), side="NO", exec_cost=cost, eff_cost=eff,
-            payoff=payoff, realized_roi=roi, pnl_usd=pnl, bankroll_after=b,
+            stake_frac=risk_frac, payoff=payoff, realized_roi=roi, pnl_usd=pnl, bankroll_after=b,
             drawdown=(pk - b) / max(pk, 1e-9), win=int(payoff > 0.5),
         ))
     return pd.DataFrame(rows)
@@ -229,7 +297,7 @@ def run_haircut_passive_maker(sh_df: pd.DataFrame, prob_col: str = "p_m3", min_p
         rows.append(dict(
             close_ts=int(r["close_ts"]), event_id=str(r["event_id"]), title=str(r["title"]),
             strike=float(r["strike"]), side=str(r["side"]), exec_cost=adv_cost, eff_cost=adv_cost,
-            payoff=float(r["payoff"]), realized_roi=roi, pnl_usd=pnl, bankroll_after=b,
+            stake_frac=eff_stake_frac, payoff=float(r["payoff"]), realized_roi=roi, pnl_usd=pnl, bankroll_after=b,
             drawdown=(pk - b) / max(pk, 1e-9), win=int(r["win"]),
         ))
     return pd.DataFrame(rows)
@@ -254,10 +322,13 @@ s5_7_df = run_haircut_passive_maker(sh7, "p_m3", min_price=0.35, max_price=0.92,
 
 m14_s3 = compute_compounded_metrics(bt14_s3.trades)
 m14_s5 = compute_compounded_metrics(s5_14_df)
+col14_s3 = compute_calendar_collateral(bt14_s3.trades, 14)
+col7_s3 = compute_calendar_collateral(bt7_s3.trades, 7)
 
-print(f"Loaded strictly OOS panels: T-14d ({sh14['event_id'].nunique()} movies, {len(sh14)} strikes) | T-7d ({sh7['event_id'].nunique()} movies, {len(sh7)} strikes)")
-print(f"Primary Clean Sleeve S3 (M3 Full, 35-92c, T-14d Net Taker) : Ret={m14_s3['total_return_pct']:+.2f}%, CompSR={m14_s3['compounded_sharpe']:.2f}, Win={m14_s3['win_rate']:.1f}%, MaxDD={m14_s3['max_dd_pct']:.2f}%, Calmar={m14_s3['calmar']:.2f}")
-print(f"Realistic Maker S5 (35-92c, 50% Fill + 1.5c AdvSel, T-14d) : Ret={m14_s5['total_return_pct']:+.2f}%, CompSR={m14_s5['compounded_sharpe']:.2f}, Win={m14_s5['win_rate']:.1f}%, MaxDD={m14_s5['max_dd_pct']:.2f}%, Calmar={m14_s5['calmar']:.2f}")""",
+print(f"Loaded strict-PIT OOS panels (close_ts_j < entry_ts_i & view_date <= rel - h): T-14d ({sh14['event_id'].nunique()} movies, {len(sh14)} strikes) | T-7d ({sh7['event_id'].nunique()} movies, {len(sh7)} strikes)")
+print(f"Primary Clean Sleeve S3 (M3 Full, 35-92c, T-14d Net Taker) : Ret={m14_s3['total_return_pct']:+.2f}%, CAGR={m14_s3['cagr_pct']:+.2f}%, AnnSR={m14_s3['ann_sharpe']:.2f}, t-stat={m14_s3['trade_tstat']:.2f}, Win={m14_s3['win_rate']:.1f}%, MaxDD={m14_s3['max_dd_pct']:.2f}%, AnnCalmar={m14_s3['ann_calmar']:.2f}")
+print(f"Realistic Maker S5 (35-92c, 50% Fill + 1.5c AdvSel, T-14d) : Ret={m14_s5['total_return_pct']:+.2f}%, CAGR={m14_s5['cagr_pct']:+.2f}%, AnnSR={m14_s5['ann_sharpe']:.2f}, t-stat={m14_s5['trade_tstat']:.2f}, Win={m14_s5['win_rate']:.1f}%, MaxDD={m14_s5['max_dd_pct']:.2f}%, AnnCalmar={m14_s5['ann_calmar']:.2f}")
+print(f"Calendar-Time Collateral (S3 All): T-14d Peak={col14_s3['peak_movies']} concurrent movies ({col14_s3['peak_pct_locked']:.1f}% bankroll locked, avg active={col14_s3['avg_active_movies']:.2f}) | T-7d Peak={col7_s3['peak_movies']} movies ({col7_s3['peak_pct_locked']:.1f}% locked, avg active={col7_s3['avg_active_movies']:.2f})")""",
     ),
     (
         "md",
@@ -277,7 +348,7 @@ for hk, sh_h in h_panels:
     mt_t = compute_compounded_metrics(bt_t.trades)
     mt_m = compute_compounded_metrics(run_haircut_passive_maker(sh_h, "p_m3", min_price=0.35, max_price=0.92, fill_rate=0.50, adverse_sel_cents=1.5))
     tkr_h.append(mt_t["total_return_pct"])
-    sr_h.append(mt_t["compounded_sharpe"])
+    sr_h.append(mt_t["ann_sharpe"])
     mkr_h.append(mt_m["total_return_pct"])
 
 fig, axes = plt.subplots(1, 2, figsize=(12.2, 3.7))
@@ -297,7 +368,7 @@ axes[1].bar(x - w/2, tkr_h, width=w, color=GREEN, alpha=0.88, label="S3 Net Take
 axes[1].bar(x + w/2, mkr_h, width=w, color=BLUE, alpha=0.85, label="S5 Haircut Maker (50% Fill + 1.5c AS)")
 axes[1].axhline(0.0, color=INK, linewidth=1.0)
 for i, (tv, mv, sr) in enumerate(zip(tkr_h, mkr_h, sr_h)):
-    axes[1].text(x[i] - w/2, tv + (2.5 if tv >= 0 else -9.5), f"{tv:+.1f}%\\ncSR {sr:.2f}", ha="center", fontsize=7.5, color=INK, fontweight="semibold")
+    axes[1].text(x[i] - w/2, tv + (2.5 if tv >= 0 else -9.5), f"{tv:+.1f}%\\nAnnSR {sr:.2f}", ha="center", fontsize=7.3, color=INK, fontweight="semibold")
     axes[1].text(x[i] + w/2, mv + (2.5 if mv >= 0 else -6.5), f"{mv:+.1f}%", ha="center", fontsize=7.6, color=BLUE, fontweight="semibold")
 axes[1].set_xticks(x); axes[1].set_xticklabels(h_keys)
 axes[1].set_ylim(min(min(tkr_h), min(mkr_h), 0) - 18, max(max(tkr_h), max(mkr_h)) + 22)
@@ -313,7 +384,7 @@ plt.tight_layout(); plt.show()""",
 Because Rotten Tomatoes event contracts carry **zero equity beta**, SPY is the wrong benchmark. Here we run a strictly apples-to-apples expanding-window OOS horse race (`$10,000` start, `0.25x` Kelly, `4%` cap, `min_edge = 3¢` for model sleeves) across **5 distinct sleeves** plus the **5% T-Bill Cash Hurdle**:
 * **S1 — Blind Short-YES (`30–70¢`, Taker):** Phase 0 behavioral beta baseline (buy NO on closest-to-50¢ strike at flat `3%` risk, zero ML).
 * **S2 — M2 Cal-Only (`35–92¢`, Taker):** Expanding-window slope-anchored logit market calibration ONLY (no film/wiki features), longshot lottery bucket excised.
-* **S3 — M3 Full Regime A (`35–92¢`, Taker, PRIMARY SLEEVE):** Expanding-window Market Cal + CatBoost/Ridge Base-Rate + Wikimedia Hype, longshot lottery bucket excised (`min_price=0.35, max_price=0.92`). Wins on OOS Compounded Sharpe (`2.13` at `T-14d`, `1.55` at `T-7d`), Win Rate (`77.5%`), and MaxDD (`8.54%`).
+* **S3 — M3 Full Regime A (`35–92¢`, Taker, PRIMARY SLEEVE):** Expanding-window Market Cal + CatBoost/Ridge Base-Rate + strict-PIT Wikimedia Hype (`close_ts_j < entry_ts_i` & `view_date <= release_date - h`), longshot lottery bucket excised (`min_price=0.35, max_price=0.92`). Wins on OOS Annualized Sharpe (`1.63`, `t = 2.33` at `T-14d`; `1.21`, `t = 1.85` at `T-7d`), Win Rate (`79.5%`), and MaxDD (`8.54%`).
 * **S4 — M3 Unfiltered (`8–92¢`, Old Baseline):** Shows the exact before-vs-after impact of excising the `8–35¢` lottery bucket.
 * **S5 — Haircut Passive Maker (`35–92¢`):** Realistic resting-quote execution applying a **50% fill rate + 1.5¢ adverse-selection cost** (replacing the unrealistic 100%-fill, zero-adverse-selection maker).""",
     ),
@@ -333,32 +404,37 @@ Because Rotten Tomatoes event contracts carry **zero equity beta**, SPY is the w
         metrics_map[name] = m
         rows.append({
             "Sleeve": name,
-            "n_trades": m["n_trades"],
-            "win_rate": f"{m['win_rate']:.1f}%",
-            "avg_roi_pct": f"{m['avg_roi_pct']:+.2f}%",
-            "total_return_pct": f"{m['total_return_pct']:+.2f}%",
-            "compounded_sharpe": f"{m['compounded_sharpe']:.2f}",
-            "max_dd_pct": f"{m['max_dd_pct']:.2f}%",
-            "calmar": f"{m['calmar']:.2f}",
-            "boot_p_raw": f"{m['boot_p_raw']:.3f}",
-            "boot_p_holm4": f"{m['boot_p_holm4']:.3f}",
+            "n": m["n_trades"],
+            "Win%": f"{m['win_rate']:.1f}%",
+            "Avg ROI": f"{m['avg_roi_pct']:+.2f}%",
+            "Tot Ret": f"{m['total_return_pct']:+.2f}%",
+            "CAGR": f"{m['cagr_pct']:+.1f}%",
+            "Ann SR": f"{m['ann_sharpe']:.2f}",
+            "t-stat": f"{m['trade_tstat']:.2f}",
+            "MaxDD": f"{m['max_dd_pct']:.2f}%",
+            "Ann Calmar": f"{m['ann_calmar']:.2f}",
+            "p_raw": f"{m['boot_p_raw']:.3f}",
+            "p_bonf4": f"{m['boot_p_bonf4']:.3f}",
         })
     return pd.DataFrame(rows), metrics_map
 
 tbl14, m14_map = build_sleeve_table("T-14d", s1_14_df, bt14_s2, bt14_s3, bt14_s4, s5_14_df)
 tbl7, m7_map = build_sleeve_table("T-7d", s1_7_df, bt7_s2, bt7_s3, bt7_s4, s5_7_df)
 
-print("=== HEAD-TO-HEAD 5-SLEEVE COMPARISON: T-14d (PRIMARY HORIZON, $10K START) ===")
+print("=== HEAD-TO-HEAD 5-SLEEVE COMPARISON: T-14d (PRIMARY HORIZON, $10K START, STRICT PIT) ===")
 print(tbl14.to_string(index=False))
-print("\\n=== HEAD-TO-HEAD 5-SLEEVE COMPARISON: T-7d (SECONDARY HORIZON, $10K START) ===")
+print("\\n=== HEAD-TO-HEAD 5-SLEEVE COMPARISON: T-7d (SECONDARY HORIZON, $10K START, STRICT PIT) ===")
 print(tbl7.to_string(index=False))
-print("\\n* Selected Primary Sleeve for Sections 03-08: S3 (M3 Full Regime A, 35-92c Net Taker) — highest OOS Compounded Sharpe (2.13 @ T-14d, 1.55 @ T-7d) & lowest MaxDD among Taker sleeves.")
+_s3_14 = m14_map["S3 M3 Full Regime A (35-92c, Taker)*"]
+_s3_7 = m7_map["S3 M3 Full Regime A (35-92c, Taker)*"]
+print(f"\\n* Selected Primary Sleeve for Sections 03-08: S3 (M3 Full Regime A, 35-92c Net Taker) — Ann. Sharpe {_s3_14['ann_sharpe']:.2f} (t={_s3_14['trade_tstat']:.2f}) @ T-14d, {_s3_7['ann_sharpe']:.2f} (t={_s3_7['trade_tstat']:.2f}) @ T-7d (span={_s3_14['span_years']:.2f} yrs).")
+print(f"  Calendar-Time Peak Concurrent Collateral (S3): T-14d = {col14_s3['peak_movies']} movies ({col14_s3['peak_pct_locked']:.1f}% locked) | T-7d = {col7_s3['peak_movies']} movies ({col7_s3['peak_pct_locked']:.1f}% locked).")
 
 fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.0))
 
 # Left: Chronological Equity Curves (T-14d 5 Sleeves + 5% T-Bill Hurdle)
 n_t = m14_map["S3 M3 Full Regime A (35-92c, Taker)*"]["n_trades"]
-tbill_eq = 10_000.0 * (1.0 + 0.05) ** (np.linspace(0.0, 2.65, n_t + 1))
+tbill_eq = 10_000.0 * (1.0 + 0.05) ** (np.linspace(0.0, _s3_14["span_years"], n_t + 1))
 
 curve_specs = [
     ("S3 M3 Full Regime A (35-92c, Taker)*", "S3 M3 Full 35-92c*", GREEN, "-", 2.5),
@@ -372,7 +448,7 @@ for key, short_lbl, col, ls, lw in curve_specs:
     eq = m["eq_curve"]
     axes[0].plot(
         np.linspace(0, 100, len(eq)), eq, color=col, linestyle=ls, linewidth=lw,
-        label=f"{short_lbl} ({m['total_return_pct']:+.1f}%, cSR {m['compounded_sharpe']:.2f})",
+        label=f"{short_lbl} ({m['total_return_pct']:+.1f}%, AnnSR {m['ann_sharpe']:.2f})",
     )
 axes[0].plot(np.linspace(0, 100, len(tbill_eq)), tbill_eq, color=MUTED, linestyle=":", linewidth=1.6,
              label=f"5% T-Bill Cash Hurdle ({(tbill_eq[-1]/10000-1)*100:+.1f}%)")
@@ -514,14 +590,15 @@ plt.tight_layout(); plt.show()""",
     ),
     (
         "md",
-        """## 04b · Regime Purity Audit (`S3 All Listed` vs. `S3-Pure Pre-Embargo Only`)
+        r"""## 04b · Regime Purity Audit (`S3 All Listed` vs. `S3-Pure Pre-Embargo Only`) & Matched-Universe Tournament ($\Delta\alpha_{\text{ML}}$)
 
 Live Phase 4 production auditing of *Artificial* (NYFF festival premiere, already `92–95%` on Rotten Tomatoes despite Kalshi closing Jan 11, 2027) exposed a structural regime-routing leak: **festival premieres (`is_festival_premiere == 1`) already have public critic reviews at `T-14d` / `T-7d` and belong in Regime B (`POST_EMBARGO`), NOT Regime A (`PRE_EMBARGO`)**.
 
-When we restrict **both walk-forward calibration training AND trading** strictly to Pure Pre-Embargo releases (`is_festival_premiere == 0`, **`S3-Pure`**), the improvement is immediate and cross-horizon:
-* **`T-14d`:** `S3-Pure` (`n = 31`) lifts Win Rate from `77.5% → 83.9%`, Avg Net Taker ROI from `+26.7% → +34.0%`, Compounded Sharpe from `2.13 → 2.63`, and Calmar from `5.79 → 6.40` — upgrading Holm-Bonferroni 4-horizon `p` from `0.148` to **`0.032` (`p < 0.05` after multiple-testing correction)**.
-* **`T-7d`:** `S3-Pure` (`n = 36`) lifts Win Rate from `75.0% → 80.6%`, Avg Net Taker ROI from `+19.3% → +36.5%`, Total Return from `+34.1% → +55.2%`, Compounded Sharpe from `1.55 → 2.54`, and Calmar from `2.96 → 7.04` — **also clearing Holm-4 `p = 0.032 < 0.05`**.
-* **Senior-Quant Multiple-Testing Disclosure:** Although `is_festival_premiere == 0` is structurally motivated by real-world live review availability (discovered from live Phase 4 ingestion rather than historical data mining), any post-audit filter must be disclosed transparently. We therefore report **BOTH `S3 All Listed (n = 40)` and `S3-Pure (n = 31)` side-by-side** throughout this notebook and retain the unfiltered `n = 40` baseline in Sections 05–08 so no unfiltered risk or uncertainty is hidden.""",
+When we restrict **both strict-PIT walk-forward calibration training (`close_ts_j < entry_ts_i`) AND trading** strictly to Pure Pre-Embargo releases (`is_festival_premiere == 0`, **`S3-Pure`**), the improvement is immediate and cross-horizon:
+* **`T-14d`:** `S3-Pure` (`n = 30`) lifts Win Rate from `79.5% → 83.3%`, Avg Net Taker ROI from `+28.2% → +32.3%`, Annualized Sharpe from `1.63 → 1.80` (`t = 2.51`), and Annualized Calmar from `2.65 → 2.76` (`p_raw = 0.019`, 4-Horizon Bonferroni `p_bonf4 = 0.076`; `2-Strike Split` cuts MaxDD to `5.39%` with `Ann Calmar = 3.33`, `p_bonf4 = 0.068`).
+* **`T-7d`:** `S3-Pure` (`n = 36`) lifts Win Rate from `76.1% → 80.6%`, Avg Net Taker ROI from `+21.9% → +36.5%`, Total Return from `+42.7% → +52.7%` (`CAGR +22.9%`), Annualized Sharpe from `1.21 → 1.73` (`t = 2.47`), and Annualized Calmar from `1.42 → 2.92` — **clearing 4-Horizon Bonferroni `p_bonf4 = 0.032 < 0.05`** (and `2-Strike Split` reaches `Ann SR = 2.00`, `MaxDD = 5.81%`, `Ann Calmar = 3.88`, `p_bonf4 = 0.012`).
+* **Matched-Universe Controlled Tournament ($\Delta\alpha_{\text{ML}}$):** Under **identical live rules** (`35–92¢`, `spread <= 6¢`, `0.15x` Kelly / `3%` cap on `S3-Pure`), `M3 Full S3-Pure` (`+36.26%` Avg ROI, `Ann SR = 2.22`) outperforms `M2 Market-Only Cal` (`+31.77%`, `Ann SR = 1.95`) by **$\Delta\alpha_{\text{ML}} = +4.48\%$** (paired movie-bootstrap 95% CI `[+0.00%, +13.44%]`) at `T-14d`, while `M3` and `M2` tie (`+0.00%`) at `T-7d` once the market ladder absorbs more pre-release information.
+* **Senior-Quant Multiple-Testing Disclosure:** `p_bonf4` only adjusts for the 4 tested entry horizons; full discovery-process multiple-testing control requires the **frozen Phase 4 prospective holdout**. We therefore report **BOTH `S3 All Listed (n = 39)` and `S3-Pure (n = 30)` side-by-side** and retain the unfiltered `n = 39` baseline in Sections 05–08 so no unfiltered risk or uncertainty is hidden.""",
     ),
     (
         "code",
@@ -550,6 +627,7 @@ def _run_pure_2strike_split(sh_df: pd.DataFrame, cap_per_movie: float = 0.04, ke
     eq = [bk]
     m_rets = []
     m_rois = []
+    m_ts = []
     n_contracts = 0
     for (cts, ev), grp in sh_df.groupby(["close_ts", "event_id"], sort=True):
         cands = []
@@ -578,31 +656,37 @@ def _run_pure_2strike_split(sh_df: pd.DataFrame, cap_per_movie: float = 0.04, ke
         pnl_m = sum(bk * float(f) * ((c["payoff"] - c["eff_c"]) / c["eff_c"]) for c, f in zip(picked, fracs))
         m_rets.append(pnl_m / bk)
         m_rois.append(pnl_m / max(stake_m, 1e-9))
+        m_ts.append(int(cts))
         bk += pnl_m
         eq.append(bk)
     eq_arr = np.array(eq, dtype=float)
     r_arr = np.array(m_rets, dtype=float)
     roi_arr = np.array(m_rois, dtype=float)
+    span_years = max(float(max(m_ts) - min(m_ts)) / (86400.0 * 365.25), 0.25) if len(m_ts) >= 2 else 2.26
     tot_ret = float((eq_arr[-1] / initial_bankroll - 1.0) * 100.0)
+    cagr_pct = float(((eq_arr[-1] / initial_bankroll) ** (1.0 / span_years) - 1.0) * 100.0) if eq_arr[-1] > 0 else -100.0
     std_r = float(np.std(r_arr, ddof=1)) if len(r_arr) > 1 else 0.0
-    sr = float(np.mean(r_arr) / std_r * math.sqrt(len(r_arr))) if std_r > 1e-12 else 0.0
+    t_stat = float(np.mean(r_arr) / std_r * math.sqrt(len(r_arr))) if std_r > 1e-12 else 0.0
+    ann_sr = float(t_stat / math.sqrt(span_years))
     pk = np.maximum.accumulate(eq_arr)
     mdd = float(np.max((pk - eq_arr) / np.maximum(pk, 1e-9) * 100.0))
     rng_b = np.random.default_rng(42)
     bmeans = np.array([float(np.mean(rng_b.choice(roi_arr, size=len(roi_arr), replace=True))) for _ in range(2000)])
     p_raw = float(min(1.0, 2.0 * min(np.mean(bmeans <= 0.0), np.mean(bmeans >= 0.0))))
     return dict(
-        n_trades=int(len(r_arr)), contracts=int(n_contracts),
+        n_trades=int(len(r_arr)), contracts=int(n_contracts), span_years=span_years,
         win_rate=float(np.mean(r_arr > 0) * 100.0), avg_roi_pct=float(np.mean(roi_arr) * 100.0),
-        total_return_pct=tot_ret, compounded_sharpe=sr, max_dd_pct=mdd,
-        calmar=float(tot_ret / max(mdd, 1.0)), boot_p_raw=p_raw, boot_p_holm4=float(min(1.0, 4.0 * p_raw)),
+        total_return_pct=tot_ret, cagr_pct=cagr_pct, trade_tstat=t_stat, ann_sharpe=ann_sr, max_dd_pct=mdd,
+        ann_calmar=float(cagr_pct / max(mdd, 1.0)), boot_p_raw=p_raw, boot_p_bonf4=float(min(1.0, 4.0 * p_raw)),
         eq_curve=eq_arr,
     )
 
 m14_pure_2s = _run_pure_2strike_split(sh14_pure, cap_per_movie=0.04)
 m7_pure_2s = _run_pure_2strike_split(sh7_pure, cap_per_movie=0.04)
+col14_pure = compute_calendar_collateral(bt14_pure.trades, 14)
+col7_pure = compute_calendar_collateral(bt7_pure.trades, 7)
 
-# Festival vs. Pure split on S3 All (T-14d, n=40)
+# Festival vs. Pure split on S3 All (T-14d)
 tr14_fest_audit = bt14_s3.trades.copy()
 tr14_fest_audit["is_fest"] = tr14_fest_audit["event_id"].apply(lambda e: int(fest_map.get(f"kalshi:{e}", 0)))
 pure_sub = tr14_fest_audit[tr14_fest_audit["is_fest"] == 0]
@@ -615,26 +699,26 @@ fig, axes = plt.subplots(1, 3, figsize=(13.4, 4.1))
 
 # (a) Compounded Equity Curves ($10K Start)
 ax0 = axes[0]
-tbill_p = 10_000.0 * (1.0 + 0.05) ** (np.linspace(0.0, 2.65, 41))
+tbill_p = 10_000.0 * (1.0 + 0.05) ** (np.linspace(0.0, m14_all["span_years"], 41))
 eq_specs = [
-    ("S3-Pure T-7d (n=36)", m7_pure["eq_curve"], m7_pure["total_return_pct"], m7_pure["compounded_sharpe"], BLUE, "-", 2.1),
-    ("S3-Pure T-14d (n=31)", m14_pure["eq_curve"], m14_pure["total_return_pct"], m14_pure["compounded_sharpe"], GREEN, "-", 2.4),
-    ("S3 All T-14d (n=40)", m14_all["eq_curve"], m14_all["total_return_pct"], m14_all["compounded_sharpe"], INK, "--", 1.6),
-    ("S3-Pure 2-Strike Split", m14_pure_2s["eq_curve"], m14_pure_2s["total_return_pct"], m14_pure_2s["compounded_sharpe"], PURPLE, "-.", 1.8),
+    (f"S3-Pure T-7d (n={m7_pure['n_trades']})", m7_pure["eq_curve"], m7_pure["total_return_pct"], m7_pure["ann_sharpe"], BLUE, "-", 2.1),
+    (f"S3-Pure T-14d (n={m14_pure['n_trades']})", m14_pure["eq_curve"], m14_pure["total_return_pct"], m14_pure["ann_sharpe"], GREEN, "-", 2.4),
+    (f"S3 All T-14d (n={m14_all['n_trades']})", m14_all["eq_curve"], m14_all["total_return_pct"], m14_all["ann_sharpe"], INK, "--", 1.6),
+    ("S3-Pure 2-Strike Split", m14_pure_2s["eq_curve"], m14_pure_2s["total_return_pct"], m14_pure_2s["ann_sharpe"], PURPLE, "-.", 1.8),
 ]
 for lbl, eq_c, ret_v, sr_v, col, ls, lw in eq_specs:
     ax0.plot(np.linspace(0, 100, len(eq_c)), eq_c, color=col, linestyle=ls, linewidth=lw,
-             label=f"{lbl} ({ret_v:+.1f}%, SR {sr_v:.2f})")
+             label=f"{lbl} ({ret_v:+.1f}%, AnnSR {sr_v:.2f})")
 ax0.plot(np.linspace(0, 100, len(tbill_p)), tbill_p, color=MUTED, linestyle=":", linewidth=1.5,
          label=f"5% T-Bill ({(tbill_p[-1]/10000-1)*100:+.1f}%)")
 ax0.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"${x:,.0f}"))
-ax0.set_ylim(9_100, max(float(m7_pure["eq_curve"].max()), float(m14_pure["eq_curve"].max())) * 1.19)
+ax0.set_ylim(9_100, max(float(m7_pure["eq_curve"].max()), float(m14_pure["eq_curve"].max()), float(m14_all["eq_curve"].max())) * 1.19)
 ax0.set_title("(a) Equity Curves: S3 All vs. S3-Pure ($10K Start)")
 ax0.set_xlabel("Chronological OOS Sample Progress (%)"); ax0.set_ylabel("Bankroll ($)")
-ax0.legend(frameon=True, facecolor="#FFFFFF", framealpha=0.94, edgecolor="none", fontsize=7.0, loc="upper left")
+ax0.legend(frameon=True, facecolor="#FFFFFF", framealpha=0.94, edgecolor="none", fontsize=6.9, loc="upper left")
 ax0.grid(True)
 
-# (b) Festival vs. Pure Pre-Embargo Performance Split (S3 All T-14d, n=40)
+# (b) Festival vs. Pure Pre-Embargo Performance Split (S3 All T-14d)
 ax1 = axes[1]
 xb = np.arange(2); wb = 0.34
 win_vals = [float(pure_sub["win"].mean() * 100.0), float(fest_sub["win"].mean() * 100.0)]
@@ -659,29 +743,34 @@ ax1.set_ylabel("Percentage (%)")
 ax1.legend(frameon=True, facecolor="#FFFFFF", framealpha=0.94, edgecolor="none", fontsize=7.4, loc="upper left")
 ax1.grid(axis="y")
 
-# (c) Statistical Significance Upgrade: p_raw vs Holm-4 p
+# (c) Statistical Significance Upgrade: p_raw vs 4-Horizon Bonferroni p_bonf4
 ax2 = axes[2]
 xc = np.arange(4); wc = 0.35
 p_raw_vals = [m14_all["boot_p_raw"], m14_pure["boot_p_raw"], m7_all["boot_p_raw"], m7_pure["boot_p_raw"]]
-p_h4_vals = [m14_all["boot_p_holm4"], m14_pure["boot_p_holm4"], m7_all["boot_p_holm4"], m7_pure["boot_p_holm4"]]
+p_b4_vals = [m14_all["boot_p_bonf4"], m14_pure["boot_p_bonf4"], m7_all["boot_p_bonf4"], m7_pure["boot_p_bonf4"]]
 ax2.bar(xc - wc/2, p_raw_vals, width=wc, color=BLUE, alpha=0.82, label="Raw Bootstrap p")
-h4_cols = [GREEN if pv < 0.05 else RED for pv in p_h4_vals]
-ax2.bar(xc + wc/2, p_h4_vals, width=wc, color=h4_cols, alpha=0.86, label="Holm-4 p (Green < 0.05)")
+b4_cols = [GREEN if pv < 0.05 else RED for pv in p_b4_vals]
+ax2.bar(xc + wc/2, p_b4_vals, width=wc, color=b4_cols, alpha=0.86, label="4-Horizon Bonf (p_bonf4)")
 ax2.axhline(0.05, color=INK, linestyle="--", linewidth=1.3, label="p = 0.05 Threshold")
-for i_c, (pr, ph) in enumerate(zip(p_raw_vals, p_h4_vals)):
+for i_c, (pr, pb) in enumerate(zip(p_raw_vals, p_b4_vals)):
     _bb = dict(boxstyle="square,pad=0.08", fc="#FFFFFF", ec="none", alpha=0.90)
     ax2.text(xc[i_c] - wc/2, pr + (0.018 if 0.025 <= pr <= 0.05 else 0.010), f"{pr:.3f}", ha="center",
              fontsize=7.0, color=BLUE, fontweight="semibold", bbox=_bb if pr <= 0.05 else None)
-    tag = "*" if ph < 0.05 else ""
-    ax2.text(xc[i_c] + wc/2, ph + (0.024 if 0.025 <= ph <= 0.05 else 0.010), f"{ph:.3f}{tag}", ha="center",
-             fontsize=7.0, color="#008A04" if ph < 0.05 else "#D93800", fontweight="semibold",
-             bbox=_bb if ph <= 0.05 else None)
+    tag = "*" if pb < 0.05 else ""
+    ax2.text(xc[i_c] + wc/2, pb + (0.024 if 0.025 <= pb <= 0.05 else 0.010), f"{pb:.3f}{tag}", ha="center",
+             fontsize=7.0, color="#008A04" if pb < 0.05 else "#D93800", fontweight="semibold",
+             bbox=_bb if pb <= 0.05 else None)
 ax2.set_xticks(xc)
-ax2.set_xticklabels(["T-14d\\nS3 All\\n(n=40)", "T-14d\\nS3-Pure\\n(n=31)", "T-7d\\nS3 All\\n(n=48)", "T-7d\\nS3-Pure\\n(n=36)"], fontsize=7.4)
-ax2.set_ylim(0, 0.48)
-ax2.set_title("(c) Significance Upgrade: Raw vs. Holm-4 p")
+ax2.set_xticklabels([
+    f"T-14d\\nS3 All\\n(n={m14_all['n_trades']})",
+    f"T-14d\\nS3-Pure\\n(n={m14_pure['n_trades']})",
+    f"T-7d\\nS3 All\\n(n={m7_all['n_trades']})",
+    f"T-7d\\nS3-Pure\\n(n={m7_pure['n_trades']})",
+], fontsize=7.4)
+ax2.set_ylim(0, max(0.48, max(p_b4_vals) + 0.14))
+ax2.set_title("(c) Significance Upgrade: Raw vs. Bonf-4 p")
 ax2.set_ylabel("Two-Sided Bootstrap p-Value")
-ax2.legend(frameon=True, facecolor="#FFFFFF", framealpha=0.94, edgecolor="none", fontsize=7.1, loc="upper left")
+ax2.legend(frameon=True, facecolor="#FFFFFF", framealpha=0.94, edgecolor="none", fontsize=7.0, loc="upper left")
 ax2.grid(axis="y")
 
 plt.tight_layout(); plt.show()
@@ -694,30 +783,117 @@ purity_rows = [
     ("T-7d  | S3-Pure (is_fest=0, 1-Strike)*",         m7_pure),
     ("T-7d  | S3-Pure 2-Strike Split (4% Cap)",        m7_pure_2s),
 ]
-print("=== REGIME PURITY AUDIT: S3 ALL LISTED vs. S3-PURE (TRAIN-PURE / TRADE-PURE, $10K START) ===")
+print("=== REGIME PURITY AUDIT: S3 ALL LISTED vs. S3-PURE (STRICT PIT, $10K START) ===")
 print(pd.DataFrame([
     {
         "Variant": lbl,
         "Movies": r["n_trades"],
         "Win%": f"{r['win_rate']:.1f}%",
         "Avg ROI": f"{r['avg_roi_pct']:+.1f}%",
-        "Total Ret": f"{r['total_return_pct']:+.1f}%",
-        "Comp SR": f"{r['compounded_sharpe']:.2f}",
+        "Tot Ret": f"{r['total_return_pct']:+.1f}%",
+        "CAGR": f"{r['cagr_pct']:+.1f}%",
+        "Ann SR": f"{r['ann_sharpe']:.2f}",
+        "t-stat": f"{r['trade_tstat']:.2f}",
         "MaxDD": f"{r['max_dd_pct']:.2f}%",
-        "Calmar": f"{r['calmar']:.2f}",
+        "Ann Calmar": f"{r['ann_calmar']:.2f}",
         "p_raw": f"{r['boot_p_raw']:.3f}",
-        "Holm4 p": f"{r['boot_p_holm4']:.3f}",
+        "p_bonf4": f"{r['boot_p_bonf4']:.3f}",
     }
     for lbl, r in purity_rows
 ]).to_string(index=False))
-print(f"\\nFestival Split (S3 All T-14d): Pure Pre-Embargo (n={len(pure_sub)}) = +${pure_pnl_sum:,.0f} ({pure_pnl_share:.1f}% of total P&L) | Festival (n={len(fest_sub)}) = +${fest_pnl_sum:,.0f} ({100.0-pure_pnl_share:.1f}%)")""",
+print(f"\\nFestival Split (S3 All T-14d): Pure Pre-Embargo (n={len(pure_sub)}) = +${pure_pnl_sum:,.0f} ({pure_pnl_share:.1f}% of total P&L) | Festival (n={len(fest_sub)}) = +${fest_pnl_sum:,.0f} ({100.0-pure_pnl_share:.1f}%)")
+print(f"Calendar-Time Collateral (S3-Pure): T-14d Peak={col14_pure['peak_movies']} movies ({col14_pure['peak_pct_locked']:.1f}% locked) | T-7d Peak={col7_pure['peak_movies']} movies ({col7_pure['peak_pct_locked']:.1f}% locked)")
+
+# === MATCHED-UNIVERSE CONTROLLED TOURNAMENT (IDENTICAL LIVE RULES: 35-92c, spread<=6c, 0.15x Kelly / 3% Cap) ===
+def _run_matched_tournament(sh_pure_df: pd.DataFrame, horizon_lbl: str, seed: int = 42) -> tuple[pd.DataFrame, dict]:
+    sp_ok = sh_pure_df[(sh_pure_df["yes_ask"] - sh_pure_df["yes_bid"]) <= 0.0601].copy()
+    # M1 Filtered NO: closest-to-50c strike in 35-92c (NO cost), spread <= 6c, 3% cap
+    b = 10_000.0; pk = b; m1_rows = []
+    for (cts, ev), grp in sp_ok.groupby(["close_ts", "event_id"], sort=True):
+        cands = grp.copy()
+        cands["no_cost"] = np.clip(1.0 - cands["yes_bid"], 0.01, 0.99)
+        cands = cands[(cands["no_cost"] >= 0.35) & (cands["no_cost"] <= 0.92)].copy()
+        if cands.empty:
+            continue
+        cands["dist50"] = (cands["mid_price"] - 0.50).abs()
+        r = cands.sort_values("dist50").iloc[0]
+        cost = float(r["no_cost"])
+        eff = cost + kalshi_taker_fee(cost)
+        payoff = float(1 - int(r["outcome_yes"]))
+        roi = (payoff - eff) / eff
+        pnl = b * 0.03 * roi
+        b += pnl; pk = max(pk, b)
+        m1_rows.append(dict(
+            close_ts=int(cts), event_id=str(ev), title=str(r.get("title", ev)),
+            strike=float(r["strike"]), side="NO", exec_cost=cost, eff_cost=eff,
+            stake_frac=0.03, payoff=payoff, realized_roi=roi, pnl_usd=pnl,
+            bankroll_after=b, drawdown=(pk - b) / max(pk, 1e-9), win=int(payoff > 0.5),
+        ))
+    m1_df = pd.DataFrame(m1_rows)
+    bt_m2 = run_fractional_kelly_backtest(
+        sp_ok, "p_m2", execution="taker", kelly_mult=0.15, max_movie_risk_pct=0.03,
+        min_edge=0.03, min_price=0.35, max_price=0.92,
+    )
+    bt_m3 = run_fractional_kelly_backtest(
+        sp_ok, "p_m3", execution="taker", kelly_mult=0.15, max_movie_risk_pct=0.03,
+        min_edge=0.03, min_price=0.35, max_price=0.92,
+    )
+    mm1 = compute_compounded_metrics(m1_df)
+    mm2 = compute_compounded_metrics(bt_m2.trades)
+    mm3 = compute_compounded_metrics(bt_m3.trades)
+
+    # Paired movie-clustered bootstrap of Delta_alpha_ML = Avg ROI(M3) - Avg ROI(M2)
+    r2_map = dict(zip(bt_m2.trades["event_id"], bt_m2.trades["realized_roi"])) if not bt_m2.trades.empty else {}
+    r3_map = dict(zip(bt_m3.trades["event_id"], bt_m3.trades["realized_roi"])) if not bt_m3.trades.empty else {}
+    univ_evs = sorted(set(r2_map) | set(r3_map))
+    delta_pt = float(mm3["avg_roi_pct"] - mm2["avg_roi_pct"])
+    rng_t = np.random.default_rng(seed)
+    boot_deltas = []
+    if univ_evs:
+        ev_arr = np.array(univ_evs)
+        for _ in range(2000):
+            draw = rng_t.choice(ev_arr, size=len(ev_arr), replace=True)
+            v2 = [r2_map[e] for e in draw if e in r2_map]
+            v3 = [r3_map[e] for e in draw if e in r3_map]
+            if v2 and v3:
+                boot_deltas.append((float(np.mean(v3)) - float(np.mean(v2))) * 100.0)
+    ci_lo, ci_hi = (float(np.percentile(boot_deltas, 2.5)), float(np.percentile(boot_deltas, 97.5))) if boot_deltas else (0.0, 0.0)
+    t_df = pd.DataFrame([
+        {
+            "Sleeve (35-92c, <=6c sp, 0.15x/3%)": lbl,
+            "n": m["n_trades"],
+            "Win%": f"{m['win_rate']:.1f}%",
+            "Avg ROI": f"{m['avg_roi_pct']:+.2f}%",
+            "Tot Ret": f"{m['total_return_pct']:+.2f}%",
+            "CAGR": f"{m['cagr_pct']:+.1f}%",
+            "Ann SR": f"{m['ann_sharpe']:.2f}",
+            "t-stat": f"{m['trade_tstat']:.2f}",
+            "MaxDD": f"{m['max_dd_pct']:.2f}%",
+            "Ann Calmar": f"{m['ann_calmar']:.2f}",
+        }
+        for lbl, m in [
+            ("M1 Filtered NO (3% Cap, No ML)", mm1),
+            ("M2 Market-Only Cal (0.15x/3%)", mm2),
+            ("M3 Full S3-Pure (0.15x/3%)*", mm3),
+        ]
+    ])
+    return t_df, dict(delta_ml=delta_pt, ci_lo=ci_lo, ci_hi=ci_hi, n_common=len(set(r2_map) & set(r3_map)), n_union=len(univ_evs))
+
+tourn14_df, dml14 = _run_matched_tournament(sh14_pure, "T-14d", seed=42)
+tourn7_df, dml7 = _run_matched_tournament(sh7_pure, "T-7d", seed=43)
+print("\\n=== MATCHED-UNIVERSE CONTROLLED TOURNAMENT (T-14d PURE, IDENTICAL 35-92c / <=6c SPREAD / 0.15x KELLY / 3% CAP) ===")
+print(tourn14_df.to_string(index=False))
+print(f"Paired Delta_alpha_ML = Avg ROI(M3) - Avg ROI(M2) = {dml14['delta_ml']:+.2f}% | Paired Movie-Bootstrap 95% CI = [{dml14['ci_lo']:+.2f}%, {dml14['ci_hi']:+.2f}%] (overlap={dml14['n_common']}/{dml14['n_union']} movies)")
+print("\\n=== MATCHED-UNIVERSE CONTROLLED TOURNAMENT (T-7d PURE, IDENTICAL 35-92c / <=6c SPREAD / 0.15x KELLY / 3% CAP) ===")
+print(tourn7_df.to_string(index=False))
+print(f"Paired Delta_alpha_ML = Avg ROI(M3) - Avg ROI(M2) = {dml7['delta_ml']:+.2f}% | Paired Movie-Bootstrap 95% CI = [{dml7['ci_lo']:+.2f}%, {dml7['ci_hi']:+.2f}%] (overlap={dml7['n_common']}/{dml7['n_union']} movies)")""",
     ),
     (
         "md",
-        """## 05 · 2D Parameter Sensitivity Heatmaps (Compounded Equity-Curve Sharpe & Calmar Ratio)
+        """## 05 · 2D Parameter Sensitivity Heatmaps (Annualized Equity-Curve Sharpe & Annualized Calmar Ratio)
 
 Testing whether **S3 (`35–92¢` Net Taker)** sits on a **broad, flat risk-adjusted plateau** across `min_edge = [1¢, 2¢, 3¢, 5¢, 7¢]` × `kelly_mult = [0.10x, 0.20x, 0.25x, 0.35x, 0.50x]`.
-* Unlike unweighted per-trade ROI Sharpe (which is row-invariant to Kelly sizing), we compute the **true compounded equity-curve Sharpe** `r_t = (bankroll_t / bankroll_{t-1}) - 1 -> mean(r_t) / std(r_t) * sqrt(N)` and **Calmar Ratio** `Total Return (%) / max(MaxDD %, 1.0)` so Kelly convexity & per-movie cap effects genuinely vary across rows.""",
+* Unlike unweighted per-trade ROI t-stat (which is row-invariant to Kelly sizing), we compute the **true Annualized Equity-Curve Sharpe** `AnnSR = (mean(r_t) / std(r_t) * sqrt(N)) / sqrt(span_years)` and **Annualized Calmar Ratio** `CAGR (%) / max(MaxDD %, 1.0)` so Kelly convexity & per-movie cap effects genuinely vary across rows.""",
     ),
     (
         "code",
@@ -736,14 +912,14 @@ for i, km in enumerate(kmults):
         )
         m = compute_compounded_metrics(bt.trades)
         mat_ret[i, j] = m["total_return_pct"]
-        mat_csr[i, j] = m["compounded_sharpe"]
+        mat_csr[i, j] = m["ann_sharpe"]
         mat_dd[i, j] = m["max_dd_pct"]
-        mat_cal[i, j] = m["calmar"]
+        mat_cal[i, j] = m["ann_calmar"]
 
 fig, axes = plt.subplots(1, 2, figsize=(12.2, 3.9))
 for ax, mat, title, fmt, cmap in [
-    (axes[0], mat_csr, "S3 (35-92c) Compounded Equity-Curve Sharpe", "{:.2f}", "Greens"),
-    (axes[1], mat_cal, "S3 (35-92c) Calmar Ratio (Total Return / MaxDD)", "{:.2f}", "YlGn"),
+    (axes[0], mat_csr, "S3 (35-92c) Annualized Equity-Curve Sharpe", "{:.2f}", "Greens"),
+    (axes[1], mat_cal, "S3 (35-92c) Annualized Calmar Ratio (CAGR / MaxDD)", "{:.2f}", "YlGn"),
 ]:
     im = ax.imshow(mat, cmap=cmap, aspect="auto")
     vmax = float(np.max(mat))
@@ -761,9 +937,9 @@ plt.tight_layout(); plt.show()
 
 idx_lbl = [f"{km:.2f}x Kelly" for km in kmults]
 col_lbl = [f">={int(e*100)}c" for e in edges]
-print("=== S3 (35-92c) COMPOUNDED SHARPE GRID ===")
+print("=== S3 (35-92c) ANNUALIZED SHARPE GRID ===")
 print(pd.DataFrame(np.round(mat_csr, 2), index=idx_lbl, columns=col_lbl).to_string())
-print("\\n=== S3 (35-92c) CALMAR RATIO GRID (Total Return % / MaxDD %) ===")
+print("\\n=== S3 (35-92c) ANNUALIZED CALMAR RATIO GRID (CAGR % / MaxDD %) ===")
 print(pd.DataFrame(np.round(mat_cal, 2), index=idx_lbl, columns=col_lbl).to_string())
 print("\\n=== S3 (35-92c) TOTAL RETURN (%) GRID ===")
 print(pd.DataFrame(np.round(mat_ret, 1), index=idx_lbl, columns=col_lbl).to_string())""",
@@ -772,7 +948,7 @@ print(pd.DataFrame(np.round(mat_ret, 1), index=idx_lbl, columns=col_lbl).to_stri
         "md",
         """## 05b · Correlated Multi-Strike Ladder & Exposure Stress Test (`1-Strike` vs. `2/3-Strike Split` vs. `Leveraged`)
 
-Because all threshold contracts on the same movie (`>50%`, `>60%`, `>70%`) are **comonotonic (100% rank-correlated)**, choosing how many strikes to trade per movie is a first-class portfolio construction parameter alongside Kelly sizing and `min_edge`. Here we stress-test **5 ladder variants** on the exact same `40` `T-14d` OOS movies (`S3`, `35–92¢`, `>=3¢` edge):
+Because all threshold contracts on the same movie (`>50%`, `>60%`, `>70%`) are **comonotonic (100% rank-correlated)**, choosing how many strikes to trade per movie is a first-class portfolio construction parameter alongside Kelly sizing and `min_edge`. Here we stress-test **5 ladder variants** on the exact same `39` `T-14d` strict-PIT OOS movies (`S3`, `35–92¢`, `>=3¢` edge):
 * **Budget-Neutral Laddering (`2-Strike` / `3-Strike Split`, same `4%` total cap):** Splits the movie's capped risk budget across the top `K` qualifying strikes — turning an all-or-nothing binary bet into a **tranche/ladder** that cushions partial misses when the final RT score lands *between* two strikes (and doubles real-world orderbook capacity).
 * **Leveraged Laddering (`2-Strike` up to `8%` / `3-Strike` up to `12%` per movie):** Gives each qualifying strike its own independent `4%` cap, testing whether correlated leverage improves risk-adjusted growth or simply inflates single-movie wipeout risk and 2-Stage Monte Carlo `P(MaxDD >= 20%)`.""",
     ),
@@ -794,6 +970,7 @@ def run_multi_strike_ladder(
     bk = float(initial_bankroll)
     eq = [bk]
     m_rets = []
+    m_ts = []
     worst_m = 0.0
     n_contracts = 0
     n_multi = 0
@@ -839,16 +1016,20 @@ def run_multi_strike_ladder(
         bk += pnl_m
         eq.append(bk)
         m_rets.append(ret_m)
+        m_ts.append(int(cts))
 
     eq_arr = np.array(eq, dtype=float)
     r_arr = np.array(m_rets, dtype=float)
+    span_years = max(float(max(m_ts) - min(m_ts)) / (86400.0 * 365.25), 0.25) if len(m_ts) >= 2 else 2.26
     tot_ret = float((eq_arr[-1] / initial_bankroll - 1.0) * 100.0)
+    cagr_pct = float(((eq_arr[-1] / initial_bankroll) ** (1.0 / span_years) - 1.0) * 100.0) if eq_arr[-1] > 0 else -100.0
     std_r = float(np.std(r_arr, ddof=1)) if len(r_arr) > 1 else 0.0
-    comp_sr = float(np.mean(r_arr) / std_r * math.sqrt(len(r_arr))) if std_r > 1e-12 else 0.0
+    trade_tstat = float(np.mean(r_arr) / std_r * math.sqrt(len(r_arr))) if std_r > 1e-12 else 0.0
+    ann_sr = float(trade_tstat / math.sqrt(span_years))
     pk = np.maximum.accumulate(eq_arr)
     dd_curve = (pk - eq_arr) / np.maximum(pk, 1e-9) * 100.0
     max_dd = float(np.max(dd_curve))
-    calmar = float(tot_ret / max(max_dd, 1.0))
+    ann_calmar = float(cagr_pct / max(max_dd, 1.0))
 
     # 2-Stage Hierarchical Monte Carlo (1,500 paths x 100 forward movies) for tail drawdown risk
     rng_ms = np.random.default_rng(101 + max_k * 17 + (0 if mode == "budget_split" else 50))
@@ -869,7 +1050,7 @@ def run_multi_strike_ladder(
     return dict(
         movies=int(len(r_arr)), multi_m=int(n_multi), contracts=int(n_contracts),
         win_m=float(np.mean(r_arr > 0) * 100.0), total_return_pct=tot_ret,
-        compounded_sharpe=comp_sr, max_dd_pct=max_dd, calmar=calmar,
+        cagr_pct=cagr_pct, trade_tstat=trade_tstat, ann_sharpe=ann_sr, max_dd_pct=max_dd, ann_calmar=ann_calmar,
         worst_m_pct=float(worst_m), end_bk=float(eq_arr[-1]),
         eq_curve=eq_arr, dd_curve=dd_curve,
         mc_p_profit=float(np.mean(end_mc > initial_bankroll) * 100.0),
@@ -897,7 +1078,7 @@ mat_ms_dd = np.zeros((len(ks_grid), len(caps_grid)))
 for i_k, kv in enumerate(ks_grid):
     for j_c, cv in enumerate(caps_grid):
         r_gc = run_multi_strike_ladder(sh14, max_k=kv, mode="budget_split", kelly_mult=0.25, cap_per_movie=cv)
-        mat_ms_sr[i_k, j_c] = r_gc["compounded_sharpe"]
+        mat_ms_sr[i_k, j_c] = r_gc["ann_sharpe"]
         mat_ms_dd[i_k, j_c] = r_gc["max_dd_pct"]
 
 fig, axes = plt.subplots(2, 2, figsize=(13.2, 7.6))
@@ -934,47 +1115,49 @@ for i_k in range(len(ks_grid)):
         sr_v = mat_ms_sr[i_k, j_c]
         dd_v = mat_ms_dd[i_k, j_c]
         tcol = "#FFFFFF" if (vmax_c > vmin_c and (sr_v - vmin_c) / (vmax_c - vmin_c) > 0.62) else INK
-        ax_c.text(j_c, i_k, f"SR {sr_v:.2f}\\nDD {dd_v:.1f}%", ha="center", va="center", color=tcol, fontsize=8.0, fontweight="semibold")
+        ax_c.text(j_c, i_k, f"AnnSR {sr_v:.2f}\\nDD {dd_v:.1f}%", ha="center", va="center", color=tcol, fontsize=7.8, fontweight="semibold")
 ax_c.set_xticks(np.arange(len(caps_grid))); ax_c.set_xticklabels([f"{int(c*100)}% Cap" for c in caps_grid])
 ax_c.set_yticks(np.arange(len(ks_grid))); ax_c.set_yticklabels([f"Top-{k} Strike{'s' if k>1 else ''}" for k in ks_grid])
-ax_c.set_xlabel("Total Per-Movie Risk Cap (Budget-Neutral Split)"); ax_c.set_title("(c) 2D Frontier: Strikes (K) × Per-Movie Cap (Sharpe & MaxDD)")
+ax_c.set_xlabel("Total Per-Movie Risk Cap (Budget-Neutral Split)"); ax_c.set_title("(c) 2D Frontier: Strikes (K) × Per-Movie Cap (Ann. Sharpe & MaxDD)")
 
-# (d) Risk-Adjusted Sharpe vs. 2-Stage MC Tail Risk P(DD>=20%)
+# (d) Risk-Adjusted Ann. Sharpe vs. 2-Stage MC Tail Risk P(DD>=20%)
 ax_d = axes[1, 1]
 short_lbls = ["1-Strike\\n(4% Cap)", "2-Strike\\nSplit*", "3-Strike\\nSplit", "2-Strike\\nLev (8%)", "3-Strike\\nLev (12%)"]
 xd = np.arange(len(ms_results)); wd = 0.36
-sr_vals = [r["compounded_sharpe"] for _, _, _, _, r in ms_results]
+sr_vals = [r["ann_sharpe"] for _, _, _, _, r in ms_results]
 dd20_vals = [r["mc_p_dd20"] for _, _, _, _, r in ms_results]
 ax_d2 = ax_d.twinx()
-b1 = ax_d.bar(xd - wd/2, sr_vals, width=wd, color=GREEN, alpha=0.86, label="Compounded Sharpe (Left)")
+b1 = ax_d.bar(xd - wd/2, sr_vals, width=wd, color=GREEN, alpha=0.86, label="Annualized Sharpe (Left)")
 b2 = ax_d2.bar(xd + wd/2, dd20_vals, width=wd, color=RED, alpha=0.80, label="2-Stage MC P(DD>=20%) (Right)")
 for i_v, (sv, dv) in enumerate(zip(sr_vals, dd20_vals)):
-    ax_d.text(xd[i_v] - wd/2, sv + 0.08, f"{sv:.2f}", ha="center", fontsize=7.6, color="#008A04", fontweight="semibold")
+    ax_d.text(xd[i_v] - wd/2, sv + 0.06, f"{sv:.2f}", ha="center", fontsize=7.6, color="#008A04", fontweight="semibold")
     ax_d2.text(xd[i_v] + wd/2, dv + 1.2, f"{dv:.0f}%", ha="center", fontsize=7.6, color="#D93800", fontweight="semibold")
 ax_d.set_xticks(xd); ax_d.set_xticklabels(short_lbls, fontsize=7.6)
 ax_d.set_ylim(0, max(sr_vals) * 1.32)
 ax_d2.set_ylim(0, max(dd20_vals) * 1.38)
-ax_d.set_ylabel("Compounded Sharpe", color="#008A04")
+ax_d.set_ylabel("Annualized Sharpe", color="#008A04")
 ax_d2.set_ylabel("2-Stage MC P(MaxDD >= 20%) (%)", color="#D93800")
 ax_d2.spines["top"].set_visible(False)
-ax_d.set_title("(d) Sharpe Gain vs. 2-Stage MC 20%-Drawdown Risk (100 Fwd Movies)")
+ax_d.set_title("(d) Ann. Sharpe Gain vs. 2-Stage MC 20%-Drawdown Risk (100 Fwd Movies)")
 h1, l1 = ax_d.get_legend_handles_labels(); h2, l2 = ax_d2.get_legend_handles_labels()
 ax_d.legend(h1 + h2, l1 + l2, frameon=True, facecolor="#FFFFFF", framealpha=0.94, edgecolor="none", fontsize=7.3, loc="upper left")
 ax_d.grid(axis="y")
 
 plt.tight_layout(); plt.show()
 
-print("=== CORRELATED MULTI-STRIKE LADDER COMPARISON (T-14d OOS, 40 MOVIES, $10K START) ===")
+print(f"=== CORRELATED MULTI-STRIKE LADDER COMPARISON (T-14d OOS, {ms_results[0][4]['movies']} MOVIES, $10K START) ===")
 print(pd.DataFrame([
     {
         "Variant": lbl,
         "Contracts": r["contracts"],
         "Multi-M": r["multi_m"],
         "Win%": f"{r['win_m']:.1f}%",
-        "Total Ret": f"{r['total_return_pct']:+.1f}%",
-        "Comp SR": f"{r['compounded_sharpe']:.2f}",
+        "Tot Ret": f"{r['total_return_pct']:+.1f}%",
+        "CAGR": f"{r['cagr_pct']:+.1f}%",
+        "Ann SR": f"{r['ann_sharpe']:.2f}",
+        "t-stat": f"{r['trade_tstat']:.2f}",
         "MaxDD": f"{r['max_dd_pct']:.2f}%",
-        "Calmar": f"{r['calmar']:.2f}",
+        "Ann Calmar": f"{r['ann_calmar']:.2f}",
         "Worst 1M": f"{r['worst_m_pct']:.1f}%",
         "MC P(DD>=20%)": f"{r['mc_p_dd20']:.1f}%",
     }
@@ -1028,12 +1211,12 @@ print(bot5.to_string(index=False))""",
     ),
     (
         "md",
-        """## 07 · 1,000-Trial Permutation Null & 2,000-Resample Bootstrap (with Holm-Bonferroni Disclosure)
+        """## 07 · 1,000-Trial Permutation Null & 2,000-Resample Bootstrap (with 4-Horizon Bonferroni Disclosure)
 
-Formal non-parametric hypothesis tests on **S3 (`35–92¢` Net Taker, `n = 40` movies)**:
+Formal non-parametric hypothesis tests on **S3 (`35–92¢` Net Taker)**:
 * **Left:** Randomly flipping `YES/NO` across the exact same traded strikes 1,000 times quantifies the true microstructure friction null (what an uninformed taker loses to spread + fee).
 * **Right:** 2,000-resample **movie-clustered block bootstrap** of Net Taker Avg ROI gives the exact 95% confidence interval.
-* **Honest Multiple-Testing Disclosure:** Because we evaluated **4 entry horizons (`T-14d, T-10d, T-7d, T-5d`)**, we explicitly report **both unadjusted `p`** AND **Holm-Bonferroni adjusted `p_holm4 = min(1.0, 4 * p)`**. While raw `p < 0.05` at `T-14d`, Holm-adjusted `p` on `n = 40` movies remains above `0.05` — proving why a disciplined live pilot targeting `n >= 100` movies is required before scaling capital.""",
+* **Honest Multiple-Testing Disclosure:** Because we evaluated **4 entry horizons (`T-14d, T-10d, T-7d, T-5d`)**, we explicitly report **both unadjusted `p`** AND **4-Horizon Bonferroni adjusted `p_bonf4 = min(1.0, 4 * p)`**. Note that `p_bonf4` only adjusts for the 4 tested entry horizons — full discovery-process multiple-testing control (across price bounds, Kelly multipliers, and regime filters) requires the **frozen Phase 4 prospective holdout** targeting `n >= 100` resolved movies before scaling capital.""",
     ),
     (
         "code",
@@ -1050,7 +1233,7 @@ for _, r in tr14.iterrows():
 yes_r = np.array(yes_r); no_r = np.array(no_r)
 null_r = np.array([float(np.where(rng_p.random(len(tr14)) < 0.5, yes_r, no_r).mean() * 100.0) for _ in range(1000)])
 perm_p_raw = float(np.mean(null_r >= obs_roi))
-perm_p_holm4 = float(min(1.0, 4.0 * perm_p_raw))
+perm_p_bonf4 = float(min(1.0, 4.0 * perm_p_raw))
 
 # 2,000-Resample Movie-Clustered Bootstrap of Observed Net Taker Avg ROI
 roi_arr = tr14["realized_roi"].to_numpy() * 100.0
@@ -1058,15 +1241,15 @@ rng_b = np.random.default_rng(42)
 boot_means = np.array([float(np.mean(rng_b.choice(roi_arr, size=len(roi_arr), replace=True))) for _ in range(2000)])
 ci_lo, ci_hi = np.percentile(boot_means, [2.5, 97.5])
 boot_p_raw = float(min(1.0, 2.0 * min(np.mean(boot_means <= 0.0), np.mean(boot_means >= 0.0))))
-boot_p_holm4 = float(min(1.0, 4.0 * boot_p_raw))
+boot_p_bonf4 = float(min(1.0, 4.0 * boot_p_raw))
 
 fig, axes = plt.subplots(1, 2, figsize=(12.4, 3.7))
 
 cnt0, _, _ = axes[0].hist(null_r, bins=24, color=MUTED, alpha=0.65, edgecolor="#FFFFFF")
-axes[0].axvline(obs_roi, color=GREEN, lw=2.2, label=f"Observed {obs_roi:+.1f}% (raw p={perm_p_raw:.3f}, Holm4={perm_p_holm4:.3f})")
+axes[0].axvline(obs_roi, color=GREEN, lw=2.2, label=f"Observed {obs_roi:+.1f}% (raw p={perm_p_raw:.3f}, Bonf4={perm_p_bonf4:.3f})")
 axes[0].axvline(null_r.mean(), color=RED, linestyle="--", lw=1.4, label=f"Random Taker Null ({null_r.mean():+.1f}%)")
 axes[0].set_ylim(0, float(np.max(cnt0)) * 1.28)
-axes[0].set_title(f"1,000-Trial Permutation Null (raw p={perm_p_raw:.3f} | Holm4 p={perm_p_holm4:.3f})")
+axes[0].set_title(f"1,000-Trial Permutation Null (raw p={perm_p_raw:.3f} | Bonf-4 p={perm_p_bonf4:.3f})")
 axes[0].set_xlabel("Mean Net Taker ROI (%)"); axes[0].set_ylabel("Trials")
 axes[0].legend(frameon=True, facecolor="#FFFFFF", framealpha=0.92, edgecolor="none", fontsize=7.6, loc="upper left")
 axes[0].grid(axis="y")
@@ -1076,7 +1259,7 @@ axes[1].axvline(0.0, color=RED, linestyle="--", lw=1.4, label="Zero-EV Threshold
 axes[1].axvline(ci_lo, color=INK, linestyle=":", lw=1.5, label=f"95% CI [{ci_lo:+.1f}%, {ci_hi:+.1f}%]")
 axes[1].axvline(ci_hi, color=INK, linestyle=":", lw=1.5)
 axes[1].set_ylim(0, float(np.max(cnt1)) * 1.28)
-axes[1].set_title(f"2,000-Resample Bootstrap (raw p={boot_p_raw:.3f} | Holm4 p={boot_p_holm4:.3f})")
+axes[1].set_title(f"2,000-Resample Bootstrap (raw p={boot_p_raw:.3f} | Bonf-4 p={boot_p_bonf4:.3f})")
 axes[1].set_xlabel("Bootstrapped Mean Net Taker ROI (%)"); axes[1].set_ylabel("Resamples")
 axes[1].legend(frameon=True, facecolor="#FFFFFF", framealpha=0.92, edgecolor="none", fontsize=7.6, loc="upper left")
 axes[1].grid(axis="y")
@@ -1084,15 +1267,15 @@ axes[1].grid(axis="y")
 plt.tight_layout(); plt.show()
 
 print(f"S3 (35-92c, n={len(tr14)} movies) Hypothesis Tests:")
-print(f"  Random-Side Permutation Null : obs={obs_roi:+.2f}%, null_mean={null_r.mean():+.2f}%, raw_p={perm_p_raw:.4f}, Holm-Bonferroni(4 horizons)={perm_p_holm4:.4f}")
-print(f"  Movie-Clustered Bootstrap    : mean={obs_roi:+.2f}%, 95% CI=[{ci_lo:+.2f}%, {ci_hi:+.2f}%], raw_p={boot_p_raw:.4f}, Holm-Bonferroni(4 horizons)={boot_p_holm4:.4f}")""",
+print(f"  Random-Side Permutation Null : obs={obs_roi:+.2f}%, null_mean={null_r.mean():+.2f}%, raw_p={perm_p_raw:.4f}, 4-Horizon Bonferroni (p_bonf4)={perm_p_bonf4:.4f}")
+print(f"  Movie-Clustered Bootstrap    : mean={obs_roi:+.2f}%, 95% CI=[{ci_lo:+.2f}%, {ci_hi:+.2f}%], raw_p={boot_p_raw:.4f}, 4-Horizon Bonferroni (p_bonf4)={boot_p_bonf4:.4f}")""",
     ),
     (
         "md",
         """## 08 · 2-Stage Hierarchical Monte Carlo (Eliminating False Precision) vs. 1-Stage Naive MC
 
-A standard 1-stage bootstrap treats the `n = 40` historical sample mean as the **known true edge**, artificially inflating `P(Profit)` to `~99%`. To eliminate false precision, we upgrade to a **2-Stage Hierarchical Bayesian Bootstrap** across **2,000 forward 100-movie paths** (`$10,000` start, ~2 years of live RT markets):
-1. **Stage 1 (Parameter Uncertainty):** For each path `p = 1..2000`, draw a bootstrap resample of size `n_emp = 40` from the observed OOS trades — capturing the uncertain true edge distribution implied by Fig 07's wide 95% CI.
+A standard 1-stage bootstrap treats the `n = 39` historical sample mean as the **known true edge**, artificially inflating `P(Profit)` to `~100%`. To eliminate false precision, we upgrade to a **2-Stage Hierarchical Bayesian Bootstrap** across **2,000 forward 100-movie paths** (`$10,000` start, ~2 years of live RT markets):
+1. **Stage 1 (Parameter Uncertainty):** For each path `p = 1..2000`, draw a bootstrap resample of size `n_emp = 39` from the observed OOS trades — capturing the uncertain true edge distribution implied by Fig 07's wide 95% CI.
 2. **Stage 2 (Forward Path Risk):** Simulate `100` forward movies by drawing with replacement from that Stage-1 resampled distribution (plus optional `-2%` and `-4%` win-rate alpha-decay shocks).""",
     ),
     (
@@ -1222,9 +1405,9 @@ print(pd.DataFrame([
     ),
     (
         "md",
-        """## 09 · Historical Trade Ledger — Winning `S3` Sleeve (`T-14d` Net Taker, All 40 OOS Trades)
+        """## 09 · Historical Trade Ledger — Winning `S3` Sleeve (`T-14d` Net Taker, All 39 Strict-PIT OOS Trades)
 
-Complete chronological audit trail of **every single trade** taken by our winning **`S3` (`M3 Full Regime A`, `35–92¢`, `min_edge >= 3¢`, `0.25x` Kelly / `4%` cap, max 1 contract per movie)** out-of-sample backtest (`$10,000` starting bankroll). Each row shows the exact movie, its **Regime Purity tag (`PURE` vs. `FEST → B`)**, strictly Point-in-Time `T-14d` Kalshi implied score vs. our zero-market `CatBoost + Ridge` base-rate, the selected `BUY NO` strike, exact PIT Taker entry cost (including Kalshi fee), model probability & net edge, dollar stake, realized RT score, outcome, and running bankroll — making it immediately visible which historical blowups (*Cliff Booth -$589*, *I Play Rocky -$588*, *Beetlejuice Beetlejuice -$400*) were festival premieres eliminated by the Regime Purity Gate.""",
+Complete chronological audit trail of **every single trade** taken by our winning **`S3` (`M3 Full Regime A`, `35–92¢`, `min_edge >= 3¢`, `0.25x` Kelly / `4%` cap, max 1 contract per movie)** strict-PIT out-of-sample backtest (`$10,000` starting bankroll). Each row shows the exact movie, its **Regime Purity tag (`PURE` vs. `FEST → B`)**, strictly Point-in-Time `T-14d` Kalshi implied score vs. our zero-market `CatBoost + Ridge` base-rate, the selected `BUY NO` strike, exact PIT Taker entry cost (including Kalshi fee), exact `Model p` (`Model p - PIT Cost == Net Edge`), dollar stake, realized RT score, outcome, and running bankroll — making it immediately visible which historical blowups (*Cliff Booth -$599*, *I Play Rocky -$598*) were festival premieres eliminated by the Regime Purity Gate.""",
     ),
     (
         "code",
@@ -1259,8 +1442,10 @@ for _idx, (_, _tr) in enumerate(tr14.iterrows(), start=1):
     _is_fest = int(_mm.get("is_festival_premiere", 0))
     _imp = _t14_imp.get(_ev, np.nan)
     _cost = float(_tr["eff_cost"])
-    _p_side = float(_tr["p_side"]) if "p_side" in _tr else float(_tr.get("p_model_side", np.nan))
+    _p_side = float(_tr["model_prob"]) if "model_prob" in _tr else float(_tr.get("p_side", np.nan))
     _edge = float(_tr["edge"])
+    assert math.isfinite(_p_side), f"Non-finite model_prob for {_ev}"
+    assert abs((_p_side - _cost) - _edge) < 1e-6, f"Edge reconciliation mismatch for {_ev}: {_p_side - _cost:.6f} vs {_edge:.6f}"
     _stake = float(_tr["stake_usd"]) if "stake_usd" in _tr else float(_tr["risk_frac"]) * (float(_tr["bankroll_after"]) - float(_tr["pnl_usd"]))
     _roi = float(_tr["realized_roi"]) * 100.0
     _pnl = float(_tr["pnl_usd"])
@@ -1388,7 +1573,7 @@ ax_eq.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"${x:,.0f}"))
 ax_eq.set_xlim(-0.5, len(ledger_rows) + 5.8)
 ax_eq.set_ylim(float(np.min(_eq_pts)) - 950.0, float(np.max(_eq_pts)) + 1650.0)
 ax_eq.set_ylabel("Portfolio Equity ($)")
-ax_eq.set_title("Winning S3 Sleeve (T-14d Net Taker) — Trade-by-Trade Walk-Forward Equity Curve (#1 to #40)")
+ax_eq.set_title(f"Winning S3 Sleeve (T-14d Net Taker) — Trade-by-Trade Walk-Forward Equity Curve (#1 to #{len(ledger_rows)})")
 ax_eq.legend(frameon=False, loc="upper left", ncol=3, fontsize=8.0)
 ax_eq.grid(axis="y")
 
@@ -1406,23 +1591,28 @@ print(f"Rendered complete S3 chronological OOS ledger: {len(ledger_rows)} trades
     ),
     (
         "md",
-        """## 10 · Go-Forward Live Pilot Specification & Risk-Governance Gates
+        r"""## 10 · Go-Forward Live Pilot Specification & Risk-Governance Gates
 
-Based on the remediated, strictly out-of-sample evidence across Notebooks 1–3, the strategy is **approved for a disciplined small-capital / paper-plus-live pilot**, NOT immediate full-size scaling. While restricting Regime A strictly to Pure Pre-Embargo releases (**`S3-Pure`**) clears Holm-Bonferroni 4-horizon significance at **both `T-14d` (`n = 31`, `Holm4 p = 0.032`) and `T-7d` (`n = 36`, `Holm4 p = 0.032`)**, the unfiltered baseline (`S3 All`, `n = 40`, `Holm4 p = 0.148`) and limited historical movie count still require prospective out-of-sample confirmation before scaling capital.
+Based on the remediated, strictly Point-in-Time (`close_ts_j < entry_ts_i` & `view_date <= release_date - h`) out-of-sample evidence across Notebooks 1–3, the strategy is **approved for a disciplined small-capital / paper-plus-live pilot**, NOT immediate full-size scaling. While restricting Regime A strictly to Pure Pre-Embargo releases (**`S3-Pure`**) achieves `Ann. Sharpe = 1.80` (`p_raw = 0.019`, `p_bonf4 = 0.076`) at `T-14d` and clears 4-Horizon Bonferroni significance at `T-7d` (`n = 36`, `Ann. Sharpe = 1.73`, `p_bonf4 = 0.032`; `2-Strike Split` `Ann. Sharpe = 2.00`, `p_bonf4 = 0.012`), full discovery-process multiple-testing control requires the **frozen Phase 4 prospective holdout** before scaling capital.
 
 ### Two-Stage Regime A Purity Gate (Mandatory Pre-Trade Filter)
 1. **Gate 1 — Live Truth (`Rotten Tomatoes`):** Require **`critic_review_count == 0`** on Rotten Tomatoes at signal generation. If `critic_review_count > 0` (as observed live on *Artificial* after its NYFF premiere), immediately route the movie to **`POST_EMBARGO` (Regime B)** and block Regime A entry.
 2. **Gate 2 — Calendar Hygiene:** Require **`is_festival_premiere == 0`** AND **`earliest_public_screening_date >= T+5d`** so public festival/press reactions cannot leak into the `T-14d → T-7d` entry window.
 
-### Exact Production Rules (Primary Sleeve: `S3-Pure — M3 Full Regime A`)
+### Three Frozen Prospective Phase 4 Pilot Portfolios (`0.15x` Kelly / `3.0%` Cap)
+To cleanly separate behavioral beta, market-only calibration, and ML prior alpha ($\Delta\alpha_{\text{ML}}$) prospectively with zero hindsight bias, the Phase 4 live pilot tracks **three frozen, matched-universe portfolios** under identical liquidity (`35¢ – 92¢`, `spread <= 6¢`) and risk rules:
+* **Portfolio A — `Filtered NO` (Behavioral Beta Benchmark):** Closest-to-50¢ `NO` contract in `35–92¢` (`spread <= 6¢`), `3.0%` per-movie cap, zero ML.
+* **Portfolio B — `Market-Only Cal` (`M2`):** Expanding-window slope-anchored logit calibration ONLY (strictly `close_ts_j < entry_ts_i`, `is_festival_premiere == 0`), `35–92¢`, `spread <= 6¢`, `min_edge >= 3¢`, **`0.15x` Kelly / `3.0%` per-movie cap**.
+* **Portfolio C — `Full S3-Pure 2-Strike Split` (`M3` Primary Live Sleeve):** Expanding-window Market Cal + PIT `CatBoost/Ridge` Base-Rate prior divergence + strict-PIT Wikimedia hype divergence (`view_date <= release_date - h`), `35–92¢`, `spread <= 6¢`, `min_edge >= 3¢`, **`0.15x` Fractional Kelly** with a hard **`3.0%` total per-movie bankroll cap** budget-neutrally split across up to 2 qualifying strikes.
+
+### Exact Production Rules (`0.15x` Kelly / `3.0%` Cap Live Spec)
 * **Entry Window:** **`T-14d → T-7d` pre-embargo** (strictly halt new entries at **`T-5d`** before early press leaks erase Optimism Tax alpha).
-* **Contract Universe & Price Filter:** Trade Kalshi RT threshold ladders strictly within **`35¢ – 92¢`** (`min_price = 0.35`, `max_price = 0.92`, **`min_edge >= 3¢`** net of fees). Permanently **excise the `8–35¢` longshot lottery bucket** (which adds tail variance without improving Sharpe).
-* **Signal Generation & Parallel Pilot Sleeves:** Expanding-window slope-anchored logit calibration (`M2`, trained strictly on `is_festival_premiere == 0` movies) augmented with PIT CatBoost/Ridge Base-Rate prior divergence + Wikimedia pre-release hype divergence (`M3`). During the live pilot, track **`S3-Pure 1-Strike (3.0% cap)`** alongside **`S3-Pure 2-Strike Budget-Neutral Split (3.0% total cap)`** to validate live tranche fill quality and drawdown smoothing across comonotonic strikes.
+* **Contract Universe & Price Filter:** Trade Kalshi RT threshold ladders strictly within **`35¢ – 92¢`** (`min_price = 0.35`, `max_price = 0.92`, **`min_edge >= 3¢`** net of fees). Permanently **excise the `8–35¢` longshot lottery bucket**.
 * **Execution Protocol:** **Net Taker** crossing the spread (`100%` fill certainty on highest-conviction mispricings; beats realistic 50%-fill / 1.5¢-adverse-selection Haircut Maker). Optional passive maker resting bids only when quoted spread `>= 4¢` and top-of-book imbalance is non-toxic.
-* **Position Sizing:** Conservative **`0.15x` Fractional Kelly** with a hard **`3.0%` per-movie bankroll cap** — keeping 2-Stage Hierarchical `P(MaxDD >= 20%)` tightly contained while preserving attractive compounded growth.
+* **Position Sizing & Collateral:** Conservative **`0.15x` Fractional Kelly** with a hard **`3.0%` per-movie bankroll cap** — keeping 2-Stage Hierarchical `P(MaxDD >= 20%)` at `4.5%` and peak calendar-time concurrent locked collateral strictly bounded (`<= 4` concurrent movies / `<= 12%` of bankroll at `3%` cap).
 
 ### Statistical Graduation Target & Hard Stop-Loss Gates
-1. **Graduation Target:** Accumulate **`n >= 100` resolved prospective movies** (~18–24 months across Kalshi + Polymarket RT ladders) to confirm prospective `S3-Pure` edge stability before upgrading from `0.15x` (`3%` cap) to `0.25x` Kelly (`4%` cap).
+1. **Graduation Target:** Accumulate **`n >= 100` resolved prospective movies** (~18–24 months across Kalshi + Polymarket RT ladders) across Portfolios A, B, and C to confirm prospective `S3-Pure` edge stability and $\Delta\alpha_{\text{ML}}$ before upgrading from `0.15x` (`3%` cap) to `0.25x` Kelly (`4%` cap).
 2. **Pre-Trade Liquidity Gate:** Skip contracts with quoted bid-ask spread **`> 6¢`** or insufficient top-of-book depth (preserving the Section 03 adverse-slippage breakeven cushion).
 3. **Rolling Edge Decay Gate:** Pause and re-audit calibration parameters if rolling **20-movie realized BSS `< 0%`** OR rolling **20-movie Net Taker Avg ROI `< -10%`**.
 4. **Hard Drawdown Circuit Breaker:** Automatically halt live deployment at **`15.0%` peak-to-trough portfolio drawdown** and require full post-mortem verification of Kalshi's retail optimism bias before resuming.""",

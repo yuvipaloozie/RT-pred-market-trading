@@ -5,15 +5,26 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+
+import pandas as pd
 
 from rt_quant.execution.paper_ledger import (
     PaperLedger,
     S3_INITIAL_BANKROLL,
     S3_KELLY_MULT,
     S3_MAX_MOVIE_RISK_PCT,
+    SLEEVE_PORT_A,
+    SLEEVE_PORT_B,
+    SLEEVE_PRIMARY,
+    SLEEVE_SHADOW_1STRIKE,
     classify_embargo_status,
+    compute_depth_fill,
 )
+from rt_quant.execution.scanner import run_live_scan
 from rt_quant.ingestion.kalshi_live import is_rt_movie_series, parse_strike_from_market
+from rt_quant.models.live_s3 import S3LiveScorer, S3TrainedBundle
+from rt_quant.models.prior import beta_from_mean_std
 
 
 class TestKalshiLiveParsing(unittest.TestCase):
@@ -37,9 +48,10 @@ class TestEmbargoClassification(unittest.TestCase):
         self.assertEqual(classify_embargo_status(25.0, 0.0), "TOO_EARLY")
         self.assertEqual(classify_embargo_status(4.5, 0.0), "POST_EMBARGO")
         self.assertEqual(classify_embargo_status(10.0, -9.5), "POST_EMBARGO")
-        # Critical S3-Pure gates: RT review count > 0 and festival premiere
+        # Critical S3-Pure gates: RT review count > 0, festival premiere, and fail-closed RT_UNVERIFIED
         self.assertEqual(classify_embargo_status(22.0, 0.0, critic_review_count=12), "POST_EMBARGO_RT_LIVE")
         self.assertEqual(classify_embargo_status(10.0, 0.0, is_festival_premiere=1), "FESTIVAL_REGIME_B")
+        self.assertEqual(classify_embargo_status(10.0, 0.0, critic_review_count=0, rt_checked=False), "RT_UNVERIFIED")
 
 
 class TestPaperLedger(unittest.TestCase):
@@ -249,6 +261,251 @@ class TestPaperLedger(unittest.TestCase):
         self.assertGreater(summary["open_risk_usd"], 29.5)
         # Shadow 1-strike sleeve remains completely independent
         self.assertEqual(self.ledger.get_portfolio_summary("S3_PURE_1STRIKE")["open_orders"], 0)
+
+    def test_depth_aware_fill_accounting_caps_low_depth_order(self) -> None:
+        # Requesting $30 at 0.60 taker price -> 50.0 contracts requested, only 12 contracts available
+        dfill = compute_depth_fill(stake_usd=30.0, taker_price=0.60, available_depth=12)
+        self.assertEqual(dfill["available_depth"], 12)
+        self.assertAlmostEqual(dfill["requested_qty"], 50.0, places=3)
+        self.assertAlmostEqual(dfill["executable_qty"], 12.0, places=3)
+        self.assertAlmostEqual(dfill["fill_ratio"], 0.24, places=3)
+        self.assertTrue(dfill["low_depth"])
+
+        oid = self.ledger.place_paper_order(
+            {
+                "scan_id": "s_depth",
+                "event_ticker": "KXRT-THINBOOK",
+                "series_ticker": "KXRT",
+                "movie_title": "Thin Book Film",
+                "ticker": "KXRT-THINBOOK-65",
+                "strike": 65.0,
+                "side": "NO",
+                "model_prob": 0.85,
+                "market_mid_side": 0.58,
+                "taker_price": 0.60,
+                "maker_price": 0.56,
+                "spread": 0.04,
+                "yes_bid_depth": 12,
+                "yes_ask_depth": 200,
+                "embargo_status": "PRE_EMBARGO_WINDOW",
+                "sleeve_id": SLEEVE_SHADOW_1STRIKE,
+            }
+        )
+        self.assertIsNotNone(oid)
+        row = self.ledger.con.execute(
+            "SELECT n_contracts_taker, available_depth, requested_qty, executable_qty, fill_ratio, low_depth FROM paper_orders WHERE order_id = ?",
+            [oid],
+        ).fetchone()
+        self.assertIsNotNone(row)
+        self.assertAlmostEqual(float(row[0]), 12.0, places=3)
+        self.assertEqual(int(row[1]), 12)
+        self.assertAlmostEqual(float(row[2]), 50.0, places=2)
+        self.assertAlmostEqual(float(row[3]), 12.0, places=3)
+        self.assertLess(float(row[4]), 1.0)
+        self.assertTrue(bool(row[5]))
+
+
+class _StubPrior:
+    def __init__(self, mean_score: float = 55.0, std_score: float = 15.0) -> None:
+        self._dist = beta_from_mean_std(mean_score, std_score)
+
+    def predict_dist(self, row: object) -> object:
+        return self._dist
+
+
+def _make_stub_bundle() -> S3TrainedBundle:
+    return S3TrainedBundle(
+        trained_at="2026-12-21T00:00:00Z",
+        movies_mtime=0.0,
+        n_train_movies=100,
+        n_cal_contracts=80,
+        cat_model=_StubPrior(50.0, 15.0),  # type: ignore[arg-type]
+        ridge_model=_StubPrior(52.0, 15.0),  # type: ignore[arg-type]
+        theta=(-0.45, 1.15, 0.35, 0.0, 0.0),
+        hist_movies_tail=pd.DataFrame(),
+        model_version="v1_cat_ridge",
+        theta_m2=(-0.45, 1.15),
+        cal_source="oos_parquet",
+        cal_as_of_ts=1790000000,
+    )
+
+
+def _sample_live_event() -> dict:
+    return {
+        "event_ticker": "KXRT-SAMPLE",
+        "series_ticker": "KXRT",
+        "movie_title": "Sample Pre-Embargo Film",
+        "release_date": "2027-02-15",
+        "close_ts": 1802649600,
+        "days_to_close": 10.0,
+        "markets": [
+            {
+                "ticker": "KXRT-SAMPLE-60",
+                "strike": 60.0,
+                "yes_bid": 0.48,
+                "yes_ask": 0.52,
+                "mid_price": 0.50,
+                "yes_bid_depth": 15,  # Low depth for BUY NO (requests ~57 contracts)
+                "yes_ask_depth": 200,
+                "volume": 500.0,
+                "open_interest": 100.0,
+            },
+            {
+                "ticker": "KXRT-SAMPLE-70",
+                "strike": 70.0,
+                "yes_bid": 0.36,
+                "yes_ask": 0.40,
+                "mid_price": 0.38,
+                "yes_bid_depth": 300,  # Deep book for BUY NO
+                "yes_ask_depth": 300,
+                "volume": 400.0,
+                "open_interest": 80.0,
+            },
+        ],
+    }
+
+
+class TestPhase4LiveSafetyAndPortfolios(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.db_path = Path(self.tmpdir.name) / "paper_ledger.duckdb"
+
+    def tearDown(self) -> None:
+        self.tmpdir.cleanup()
+
+    def test_rt_unverified_fails_closed_no_orders(self) -> None:
+        stub_bundle = _make_stub_bundle()
+        event = _sample_live_event()
+        frow = pd.Series({"hype_base_divergence": 0.0, "is_festival_premiere": 0})
+
+        with (
+            patch("rt_quant.execution.scanner.fetch_open_rt_events", return_value=[event]),
+            patch("rt_quant.execution.scanner.fetch_market_candles", return_value=[]),
+            patch(
+                "rt_quant.execution.scanner.fetch_rt_review_status",
+                return_value={"critic_review_count": 0, "rt_score_live": None, "rt_url": None, "checked": False},
+            ),
+            patch.object(S3LiveScorer, "load_or_train", return_value=stub_bundle),
+            patch.object(S3LiveScorer, "build_live_features_batch", return_value={"KXRT-SAMPLE": frow}),
+        ):
+            # Attach bundle so score_event uses it directly
+            orig_score = S3LiveScorer.score_event
+
+            def _score_with_bundle(self_scorer, *args, **kwargs):
+                self_scorer.bundle = stub_bundle
+                return orig_score(self_scorer, *args, **kwargs)
+
+            with patch.object(S3LiveScorer, "score_event", _score_with_bundle):
+                res = run_live_scan(
+                    ledger_path=self.db_path,
+                    skip_youtube=True,
+                    enrich_meta=False,
+                    with_orderbooks=True,
+                )
+
+        self.assertEqual(res["n_orders_logged"], 0)
+        with PaperLedger(self.db_path) as ledger:
+            n_orders = ledger.con.execute("SELECT COUNT(*) FROM paper_orders").fetchone()[0]
+            self.assertEqual(n_orders, 0)
+            snaps = ledger.con.execute(
+                "SELECT embargo_status, s3_eligible, reject_reason FROM live_market_snapshots"
+            ).fetchall()
+            self.assertEqual(len(snaps), 2)
+            for emb, elig, reason in snaps:
+                self.assertEqual(emb, "RT_UNVERIFIED")
+                self.assertFalse(bool(elig))
+                self.assertEqual(reason, "rt_status_unverified")
+
+    def test_three_frozen_portfolios_and_depth_logged(self) -> None:
+        stub_bundle = _make_stub_bundle()
+        event = _sample_live_event()
+        frow = pd.Series({"hype_base_divergence": 0.0, "is_festival_premiere": 0})
+
+        with (
+            patch("rt_quant.execution.scanner.fetch_open_rt_events", return_value=[event]),
+            patch("rt_quant.execution.scanner.fetch_market_candles", return_value=[]),
+            patch(
+                "rt_quant.execution.scanner.fetch_rt_review_status",
+                return_value={
+                    "critic_review_count": 0,
+                    "rt_score_live": None,
+                    "rt_url": "https://www.rottentomatoes.com/m/sample",
+                    "checked": True,
+                },
+            ),
+            patch.object(S3LiveScorer, "load_or_train", return_value=stub_bundle),
+            patch.object(S3LiveScorer, "build_live_features_batch", return_value={"KXRT-SAMPLE": frow}),
+        ):
+            orig_score = S3LiveScorer.score_event
+
+            def _score_with_bundle(self_scorer, *args, **kwargs):
+                self_scorer.bundle = stub_bundle
+                return orig_score(self_scorer, *args, **kwargs)
+
+            with patch.object(S3LiveScorer, "score_event", _score_with_bundle):
+                res = run_live_scan(
+                    ledger_path=self.db_path,
+                    skip_youtube=True,
+                    enrich_meta=False,
+                    with_orderbooks=True,
+                )
+
+        self.assertGreaterEqual(res["n_orders_logged"], 4)
+        with PaperLedger(self.db_path) as ledger:
+            orders_df = ledger.con.execute(
+                "SELECT sleeve_id, ticker, side, stake_usd, n_contracts_taker, available_depth, executable_qty, low_depth FROM paper_orders"
+            ).df()
+            sleeves_seen = set(orders_df["sleeve_id"].tolist())
+            self.assertIn(SLEEVE_PORT_A, sleeves_seen)
+            self.assertIn(SLEEVE_PORT_B, sleeves_seen)
+            self.assertIn(SLEEVE_PRIMARY, sleeves_seen)
+            self.assertIn(SLEEVE_SHADOW_1STRIKE, sleeves_seen)
+
+            # PORT_A_FILTERED_NO picks strike 60 (no_taker=0.52, closest to 50c), capped to 15 available contracts
+            pa = orders_df[orders_df["sleeve_id"] == SLEEVE_PORT_A].iloc[0]
+            self.assertEqual(pa["ticker"], "KXRT-SAMPLE-60")
+            self.assertEqual(pa["side"], "NO")
+            self.assertEqual(int(pa["available_depth"]), 15)
+            self.assertAlmostEqual(float(pa["executable_qty"]), 15.0, places=3)
+            self.assertAlmostEqual(float(pa["n_contracts_taker"]), 15.0, places=3)
+            self.assertTrue(bool(pa["low_depth"]))
+
+            # S3_PURE_2STRIKE logs 2 strikes, total open risk <= 3% ($30.00)
+            s3_2x = orders_df[orders_df["sleeve_id"] == SLEEVE_PRIMARY]
+            self.assertEqual(len(s3_2x), 2)
+            self.assertLessEqual(float(s3_2x["stake_usd"].sum()), 30.01)
+
+    def test_live_s3_calibrator_uses_oof_not_insample_and_enforces_causality(self) -> None:
+        store_dir = Path("data/pit_store")
+        if not (store_dir / "movies.parquet").exists() or not (store_dir / "oos_movies.parquet").exists():
+            self.skipTest("data/pit_store parquet files not present")
+
+        cache_path = Path(self.tmpdir.name) / "test_model.pkl"
+        scorer = S3LiveScorer(store_dir=store_dir, cache_path=cache_path)
+
+        # Verify that full-history fundamental models' predict_dist is NEVER called during load_or_train
+        with (
+            patch(
+                "rt_quant.models.live_s3.CatBoostDistributionalPrior.predict_dist",
+                side_effect=AssertionError("In-sample CatBoost prediction used during calibration!"),
+            ),
+            patch(
+                "rt_quant.models.live_s3.ExtraTreesDistributionalPrior.predict_dist",
+                side_effect=AssertionError("In-sample ExtraTrees prediction used during calibration!"),
+            ),
+        ):
+            bundle_full = scorer.load_or_train(force_retrain=True)
+
+        self.assertIn("oos_parquet", bundle_full.cal_source)
+        self.assertGreater(bundle_full.n_cal_contracts, 25)
+        self.assertEqual(len(bundle_full.theta), 5)
+        self.assertEqual(len(bundle_full.theta_m2), 2)
+
+        # Enforce train_close_ts < entry_ts: an early cutoff must exclude later settled contracts
+        early_ts = 1720000000  # ~2024-07-03
+        bundle_early = scorer.load_or_train(force_retrain=True, as_of_ts=early_ts)
+        self.assertLess(bundle_early.n_cal_contracts, bundle_full.n_cal_contracts)
+        self.assertEqual(bundle_early.cal_as_of_ts, early_ts)
 
 
 if __name__ == "__main__":
