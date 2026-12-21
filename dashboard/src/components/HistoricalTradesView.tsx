@@ -303,7 +303,7 @@ export function HistoricalTradesView({
                 </div>
               </div>
               <div>
-                <div className="text-[11px] opacity-75">Slip Break</div>
+                <div className="text-[11px] opacity-75">Slippage BE</div>
                 <div className="text-[20px] font-semibold">
                   {s3?.slippage_breakeven_cents.toFixed(0) ?? "16"}¢
                 </div>
@@ -881,11 +881,9 @@ export function HistoricalTradesView({
                         fontSize: "12px",
                         color: "var(--ink)",
                       }}
-                      formatter={(v: unknown, name: unknown) => [
-                        name === "bss_pct"
-                          ? `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(2)}%`
-                          : `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(1)}%`,
-                        name === "bss_pct" ? "Brier Skill Score" : "Taker Return",
+                      formatter={(v: unknown) => [
+                        `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(2)}%`,
+                        "Brier Skill Score",
                       ]}
                     />
                     <Bar dataKey="bss_pct" radius={[6, 6, 0, 0]} barSize={32}>
@@ -1032,14 +1030,14 @@ export function HistoricalTradesView({
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-[15px] font-semibold text-[var(--ink)]">
-                  Single-strike vs. multi-strike ladder sleeves (T-14d OOS)
+                  S3-Pure multi-strike sleeves vs. unfiltered baseline
                 </h3>
                 <span className="text-[12px] text-[var(--ink-muted)]">
-                  Same 40 movies · 35–92¢ · Edge &ge; 3¢
+                  35–92¢ · Edge &ge; 3¢ · Non-festival purity
                 </span>
               </div>
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-[720px] text-left text-[12px]">
+                <table className="w-full min-w-[760px] text-left text-[12px]">
                   <thead>
                     <tr className="border-b border-[var(--border)] text-[11px] font-medium text-[var(--ink-muted)]">
                       <th className="py-2 pr-3">Sleeve</th>
@@ -1048,27 +1046,33 @@ export function HistoricalTradesView({
                       <th className="py-2 px-2">Total Return</th>
                       <th className="py-2 px-2">Sharpe</th>
                       <th className="py-2 px-2">Max DD</th>
-                      <th className="py-2 px-2">MC P(DD&ge;20%)</th>
-                      <th className="py-2 pl-2 text-right">Boot p</th>
+                      <th className="py-2 px-2">Calmar</th>
+                      <th className="py-2 pl-2 text-right">Holm-4 p</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border)] tabular-nums">
                     {research.phase3.multi_strike_sleeves.map((sl) => {
-                      const isLive = sl.id === "S3_1STRIKE" || sl.id === "S3_LADDER_2X";
+                      const isLivePrimary = sl.id === "S3_PURE_2STRIKE";
+                      const isLiveShadow = sl.id === "S3_PURE_1STRIKE";
                       return (
                         <tr
                           key={sl.id}
                           style={
-                            sl.id === "S3_LADDER_2X"
+                            isLivePrimary
                               ? { backgroundColor: "var(--positive-bg)" }
                               : undefined
                           }
                         >
                           <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
                             {sl.name}
-                            {isLive && (
+                            {isLivePrimary && (
                               <span className="ml-2 rounded bg-[#0d0f12] px-1.5 py-0.5 text-[10px] font-semibold text-[#96ed6b] dark:bg-white dark:text-[#0d0f12]">
-                                Paper live
+                                Live Primary
+                              </span>
+                            )}
+                            {isLiveShadow && (
+                              <span className="ml-2 rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--ink-secondary)]">
+                                Shadow
                               </span>
                             )}
                           </td>
@@ -1088,10 +1092,10 @@ export function HistoricalTradesView({
                             {sl.max_dd_pct.toFixed(2)}%
                           </td>
                           <td className="py-2.5 px-2 text-[var(--ink-secondary)]">
-                            {sl.mc_dd20_pct.toFixed(1)}%
+                            {sl.calmar !== undefined ? sl.calmar.toFixed(2) : "--"}
                           </td>
                           <td className="py-2.5 pl-2 text-right font-medium text-[var(--ink)]">
-                            {sl.p_val.toFixed(3)}
+                            {(sl.p_holm4 ?? sl.p_val).toFixed(3)}
                           </td>
                         </tr>
                       );
@@ -1157,7 +1161,10 @@ export function HistoricalTradesView({
                         fontSize: "12px",
                         color: "var(--ink)",
                       }}
-                      formatter={(v: unknown) => [`+${Number(v).toFixed(2)}%`, "Mean ROI"]}
+                      formatter={(v: unknown) => [
+                        `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(2)}%`,
+                        "Mean ROI",
+                      ]}
                       labelFormatter={(s) => `+${s}¢ extra adverse slippage`}
                     />
                     <Area
@@ -1189,15 +1196,15 @@ export function HistoricalTradesView({
                     <BarChart
                       data={research.phase3.multi_strike_sleeves.map((sl) => ({
                         shortName:
-                          sl.id === "S3_1STRIKE"
-                            ? "S3 1-Strike"
-                            : sl.id === "S3_LADDER_2X"
-                              ? "2-Strike Split"
-                              : sl.id === "S3_LADDER_3X"
-                                ? "3-Strike Split"
-                                : sl.id === "S3_LADDER_LEV2"
-                                  ? "2-Strike Lev"
-                                  : "S5 Maker",
+                          sl.id === "S3_PURE_2STRIKE"
+                            ? "Pure 2-Strk T14"
+                            : sl.id === "S3_PURE_1STRIKE"
+                              ? "Pure 1-Strk T14"
+                              : sl.id === "S3_PURE_2STRIKE_T7"
+                                ? "Pure 2-Strk T7"
+                                : sl.id === "S3_PURE_1STRIKE_T7"
+                                  ? "Pure 1-Strk T7"
+                                  : "All Listed T14",
                         sharpe: sl.sharpe,
                         maxDd: sl.max_dd_pct,
                         id: sl.id,
@@ -1239,9 +1246,9 @@ export function HistoricalTradesView({
                           <Cell
                             key={sl.id}
                             fill={
-                              sl.id === "S3_LADDER_2X"
+                              sl.id === "S3_PURE_2STRIKE"
                                 ? "var(--lime)"
-                                : sl.id === "S3_1STRIKE"
+                                : sl.id === "S3_PURE_1STRIKE"
                                   ? "var(--mint)"
                                   : "var(--border-strong)"
                             }
@@ -1296,7 +1303,7 @@ export function HistoricalTradesView({
             {research.phase3.implied_75_split && (
               <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-6">
                 <h3 className="text-[15px] font-semibold text-[var(--ink)]">
-                  Nonlinear implied-score split (Notebook 0 · T-7d)
+                  Implied-score asymmetry (T-7d · &lt;75% vs. &ge;75%)
                 </h3>
                 <div className="mt-4 grid grid-cols-2 gap-3 tabular-nums">
                   <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5">

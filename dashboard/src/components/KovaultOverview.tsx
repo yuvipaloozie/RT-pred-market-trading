@@ -163,7 +163,7 @@ export function KovaultOverview({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h1 className="text-[14px] font-medium text-[var(--ink-secondary)]">
-                Live paper equity ($1,000 account)
+                Live paper equity ({fmtUsd(baseline, 0)} account)
               </h1>
               <div className="mt-2 flex flex-wrap items-center gap-2.5 text-[var(--ink)]">
                 <SplitUsd value={activePt.value} size="lg" />
@@ -302,7 +302,7 @@ export function KovaultOverview({
                 {Math.round(riskRatio * 100)}%
               </span>
               <span className="text-[12px] text-[var(--ink-muted)]">
-                of {fmtUsd(portfolio.current_bankroll_taker, 0)}
+                of {fmtUsd(activePortfolio.current_bankroll_taker, 0)}
               </span>
             </div>
             <div className="mt-4 grid grid-cols-10 gap-1">
@@ -328,13 +328,13 @@ export function KovaultOverview({
             </div>
             <div className="mt-4 space-y-1 text-[12px] text-[var(--ink-secondary)] tabular-nums">
               <div className="flex justify-between">
-                <span>T-14 to T-7</span>
+                <span>T-14 to T-5</span>
                 <span className="font-semibold text-[var(--ink)]">{preEmbargoCount} films</span>
               </div>
               <div className="flex justify-between">
                 <span>Sizing</span>
                 <span className="font-semibold text-[var(--ink)]">
-                  {portfolio.kelly_mult}x · {fmtPct(portfolio.max_movie_risk_pct, 0)} cap
+                  {activePortfolio.kelly_mult}x · {fmtPct(activePortfolio.max_movie_risk_pct, 0)} cap
                 </span>
               </div>
             </div>
@@ -500,7 +500,7 @@ export function KovaultOverview({
           <section className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:col-span-7">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[14px] font-semibold text-[var(--ink)]">
-                Open paper orders
+                Paper orders
               </h2>
               <button
                 type="button"

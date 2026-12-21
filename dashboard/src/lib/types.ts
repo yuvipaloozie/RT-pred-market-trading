@@ -296,8 +296,10 @@ export interface ResearchSummary {
       total_return_pct: number;
       sharpe: number;
       max_dd_pct: number;
+      calmar?: number;
       mc_dd20_pct: number;
       p_val: number;
+      p_holm4?: number;
     }[];
     friction_waterfall_cents?: {
       gross_mid_ev: number;

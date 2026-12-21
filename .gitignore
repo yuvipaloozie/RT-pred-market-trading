@@ -18,8 +18,12 @@ data/kalshi_rt_series.json
 data/kalshi_all_series.json
 data/*.jsonl
 data/*.duckdb
+data/*.duckdb.wal
+data/**/*.duckdb.wal
+data/**/*.duckdb.tmp
 data/*.parquet
 data/**/*.pkl
+data/phase2b/PROMOTION_HANDOFF_V2.md
 
 # Next.js dashboard build & deps
 dashboard/node_modules/

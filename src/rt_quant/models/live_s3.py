@@ -1,15 +1,14 @@
-"""Live S3 Regime A scoring pipeline (CatBoost + Ridge base-rate + Market-Anchored calibrator).
+"""Live S3-Pure Regime A scoring pipeline (Base-Rate v2 `v2_super_stack` + M3-Pure calibrator).
 
 Trains strictly on historical films in `data/pit_store/` (zero lookahead):
-  1. `CatBoostDistributionalPrior(iterations=220, depth=5, cohort_weighting=True)` on >= 2016-01-01
-  2. `RegimeADistributionalPrior(ridge_alpha=30.0, scale_alpha=50.0)` on all historical films
-  3. 60/40 Beta mixture (`combine_beta_mixture([d_cat, d_ridge], weights=(0.60, 0.40))`)
-  4. Market-Anchored Regime A logistic calibrator (`fit_market_anchored_logit`) fitted on
-     historical T-7d Kalshi contracts (`logit(mid)`, `ens_diff_z`, `hype_div`, `pre_drift_14_7`).
+  1. `BaseRateV2SuperStack` (0.27 CatBoost + 0.18 Logit-Ridge + 0.30 ExtraTrees +
+     0.15 XGBoost + 0.10 ElasticNet over 75 PIT numeric + 7 categorical features)
+  2. Market-Anchored M3-Pure logistic calibrator (`fit_market_anchored_logit`) fitted
+     strictly on non-festival (`is_festival_premiere == 0`) historical Kalshi T-7d contracts.
 
-For upcoming live Kalshi films, computes EB career/studio/genre/window priors against the
-historical corpus sufficient statistics and outputs calibrated strike probabilities, Taker/Maker
-edges, and S3 sleeve eligibility (35-92c, min_edge >= 3c, max 1 contract/movie, 0.15x Kelly / 3% cap).
+For upcoming live Kalshi films, enforces Regime A purity (`5 <= DTE <= 14`, 0 live RT
+reviews, non-festival, `35-92c`, `min_edge >= 3c`, `spread <= 6c`) for dual-sleeve paper
+trading (`S3_PURE_2STRIKE` primary + `S3_PURE_1STRIKE` shadow, 0.15x Kelly / 3% movie cap).
 """
 
 from __future__ import annotations
@@ -43,12 +42,27 @@ from rt_quant.ingestion.tmdb import (
     detect_sequel_or_franchise,
 )
 from rt_quant.models.prior import RegimeADistributionalPrior, market_ladder_to_beta
-from rt_quant.models.distributional_gbdt import combine_beta_mixture, fit_market_anchored_logit
-from rt_quant.models.gradient_boosted_priors import CatBoostDistributionalPrior
+from rt_quant.models.distributional_gbdt import (
+    ExtraTreesDistributionalPrior,
+    combine_beta_mixture,
+    fit_market_anchored_logit,
+)
+from rt_quant.models.gradient_boosted_priors import (
+    CAT_COLUMNS,
+    CatBoostDistributionalPrior,
+    XGBoostDistributionalPrior,
+)
+from rt_quant.models.baserate_v2 import (
+    V2_FEATURE_COLUMNS,
+    ElasticNetLogitPrior,
+    fetch_live_v2_enrichment,
+    load_phase2b_enriched_features,
+)
 from rt_quant.store.pit_store import PITStore
 
 DEFAULT_STORE_DIR = Path("data/pit_store")
-DEFAULT_MODEL_CACHE = DEFAULT_STORE_DIR / "s3_pure_live_model.pkl"
+DEFAULT_PHASE2B_DIR = Path("data/phase2b")
+DEFAULT_MODEL_CACHE = DEFAULT_STORE_DIR / "s3_pure_live_model_v2.pkl"
 
 
 @dataclass
@@ -61,6 +75,11 @@ class S3TrainedBundle:
     ridge_model: RegimeADistributionalPrior
     theta: tuple[float, float, float, float, float]  # (a_cal, b_cal, c_ens, c_hype, c_drift)
     hist_movies_tail: pd.DataFrame  # minimal columns needed to append a live film for EB lookup
+    model_version: str = "v2_super_stack"
+    et_model: Optional[ExtraTreesDistributionalPrior] = None
+    xgb_model: Optional[XGBoostDistributionalPrior] = None
+    enet_model: Optional[ElasticNetLogitPrior] = None
+    phase2b_dir: str = str(DEFAULT_PHASE2B_DIR)
 
 
 class S3LiveScorer:
@@ -96,13 +115,31 @@ class S3LiveScorer:
             snaps_all = store.query_market_snapshots(venue="kalshi")
 
         feat_df = build_pit_features(movies_df, pageviews_df)
+        phase2b_dir = self.store_dir.parent / "phase2b"
+        use_v2 = (phase2b_dir / "sprint3_features.parquet").exists()
+        if use_v2:
+            feat_df, _ = load_phase2b_enriched_features(feat_df, phase2b_dir, self.store_dir)
+            fcols = V2_FEATURE_COLUMNS
+        else:
+            fcols = None
+
         valid_all = feat_df.dropna(subset=["final_rt_score"]).copy()
         valid_modern = valid_all[valid_all["release_date"] >= "2016-01-01"].copy()
         if len(valid_modern) < 100:
             valid_modern = valid_all
 
-        m_ridge = RegimeADistributionalPrior(ridge_alpha=30.0, scale_alpha=50.0).fit(valid_all)
-        m_cat = CatBoostDistributionalPrior(iterations=220, depth=5, cohort_weighting=True).fit(valid_modern)
+        if use_v2:
+            m_ridge = RegimeADistributionalPrior(feature_cols=fcols, ridge_alpha=30.0, scale_alpha=50.0).fit(valid_all)
+            m_cat = CatBoostDistributionalPrior(feature_cols=fcols, cat_cols=CAT_COLUMNS, iterations=220, depth=5, cohort_weighting=True).fit(valid_modern)
+            m_et = ExtraTreesDistributionalPrior(feature_cols=fcols, n_estimators=140, max_depth=9, min_samples_leaf=8, cohort_weighting=True).fit(valid_modern)
+            m_xgb = XGBoostDistributionalPrior(feature_cols=fcols, n_estimators=110, max_depth=3, cohort_weighting=True).fit(valid_modern)
+            m_enet = ElasticNetLogitPrior(feature_cols=fcols, alpha=0.05, l1_ratio=0.30).fit(valid_all)
+            model_ver = "v2_super_stack"
+        else:
+            m_ridge = RegimeADistributionalPrior(ridge_alpha=30.0, scale_alpha=50.0).fit(valid_all)
+            m_cat = CatBoostDistributionalPrior(iterations=220, depth=5, cohort_weighting=True).fit(valid_modern)
+            m_et = m_xgb = m_enet = None
+            model_ver = "v1_cat_ridge"
 
         # Fit M3-Pure market-anchored logistic calibrator strictly on non-festival (`is_festival_premiere == 0`) historical contracts
         snaps_t7 = snaps_all[snaps_all["horizon_days"] == 7].copy()
@@ -123,7 +160,16 @@ class S3LiveScorer:
                 continue
             d_c = m_cat.predict_dist(frow)
             d_r = m_ridge.predict_dist(frow)
-            d_e = combine_beta_mixture([d_c, d_r], weights=(0.60, 0.40))
+            if use_v2 and m_et is not None and m_xgb is not None and m_enet is not None:
+                d_et = m_et.predict_dist(frow)
+                d_xgb = m_xgb.predict_dist(frow)
+                d_en = m_enet.predict_dist(frow)
+                d_e = combine_beta_mixture(
+                    [d_c, d_r, d_et, d_xgb, d_en],
+                    weights=(0.27, 0.18, 0.30, 0.15, 0.10),
+                )
+            else:
+                d_e = combine_beta_mixture([d_c, d_r], weights=(0.60, 0.40))
             ladder = list(zip(grp["strike"].astype(float), grp["mid_price"].astype(float)))
             mkt_d = market_ladder_to_beta(ladder)
             ens_diff_z = (d_e.mean_score - mkt_d.mean_score) / 25.0
@@ -176,6 +222,11 @@ class S3LiveScorer:
             ridge_model=m_ridge,
             theta=theta,
             hist_movies_tail=movies_df[keep_cols].copy(),
+            model_version=model_ver,
+            et_model=m_et,
+            xgb_model=m_xgb,
+            enet_model=m_enet,
+            phase2b_dir=str(phase2b_dir),
         )
 
         try:
@@ -229,11 +280,18 @@ class S3LiveScorer:
             "source": "kalshi_live",
         }
 
+        if enrich_meta and getattr(self.bundle, "model_version", "v1") == "v2_super_stack":
+            live_row.update(fetch_live_v2_enrichment(movie_title, rel_str))
+
         combined = pd.concat(
             [self.bundle.hist_movies_tail, pd.DataFrame([live_row])],
             ignore_index=True,
         )
         feat_all = build_pit_features(combined, pageviews_df=None)
+        if getattr(self.bundle, "model_version", "v1") == "v2_super_stack":
+            feat_all, _ = load_phase2b_enriched_features(
+                feat_all, Path(self.bundle.phase2b_dir), self.store_dir
+            )
         return feat_all[feat_all["movie_id"] == live_id].iloc[0]
 
     def build_live_features_batch(
@@ -283,11 +341,24 @@ class S3LiveScorer:
         if not live_rows:
             return {}
 
+        if getattr(self.bundle, "model_version", "v1") == "v2_super_stack":
+            from concurrent.futures import ThreadPoolExecutor
+            def _enrich_one(r: dict[str, Any]) -> dict[str, Any]:
+                ev_t = id_map[r["movie_id"]]
+                ev_rel = next((e.get("release_date") for e in events if str(e["event_ticker"]) == ev_t), None)
+                return {**r, **fetch_live_v2_enrichment(r["title"], ev_rel)}
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                live_rows = list(pool.map(_enrich_one, live_rows))
+
         combined = pd.concat(
             [self.bundle.hist_movies_tail, pd.DataFrame(live_rows)],
             ignore_index=True,
         )
         feat_all = build_pit_features(combined, pageviews_df=None)
+        if getattr(self.bundle, "model_version", "v1") == "v2_super_stack":
+            feat_all, _ = load_phase2b_enriched_features(
+                feat_all, Path(self.bundle.phase2b_dir), self.store_dir
+            )
         live_feats = feat_all[feat_all["movie_id"].isin(id_map.keys())]
         return {id_map[str(r["movie_id"])]: r for _, r in live_feats.iterrows()}
 
@@ -323,7 +394,21 @@ class S3LiveScorer:
         )
         d_cat = self.bundle.cat_model.predict_dist(frow)
         d_ridge = self.bundle.ridge_model.predict_dist(frow)
-        d_ens = combine_beta_mixture([d_cat, d_ridge], weights=(0.60, 0.40))
+        if (
+            getattr(self.bundle, "model_version", "v1") == "v2_super_stack"
+            and self.bundle.et_model is not None
+            and self.bundle.xgb_model is not None
+            and self.bundle.enet_model is not None
+        ):
+            d_et = self.bundle.et_model.predict_dist(frow)
+            d_xgb = self.bundle.xgb_model.predict_dist(frow)
+            d_en = self.bundle.enet_model.predict_dist(frow)
+            d_ens = combine_beta_mixture(
+                [d_cat, d_ridge, d_et, d_xgb, d_en],
+                weights=(0.27, 0.18, 0.30, 0.15, 0.10),
+            )
+        else:
+            d_ens = combine_beta_mixture([d_cat, d_ridge], weights=(0.60, 0.40))
 
         ladder = [(float(m["strike"]), float(m["mid_price"])) for m in markets]
         mkt_dist = market_ladder_to_beta(ladder)
@@ -442,7 +527,8 @@ class S3LiveScorer:
                 "open_interest": float(m.get("open_interest", 0.0)),
                 "p_catboost": round(p_cat_k, 4),
                 "p_ridge": round(p_ridge_k, 4),
-                "p_ens_mean": round(d_ens.mean_score, 2),
+                "model_version": getattr(self.bundle, "model_version", "v1_cat_ridge"),
+            "p_ens_mean": round(d_ens.mean_score, 2),
                 "p_ens_std": round(d_ens.std_score, 2),
                 "mkt_implied_mean": round(mkt_dist.mean_score, 2),
                 "p_regime_a": round(p_reg_a, 4),
@@ -474,6 +560,7 @@ class S3LiveScorer:
             "close_ts": close_ts,
             "days_to_close": days_to_close,
             "embargo_status": emb_status,
+            "model_version": getattr(self.bundle, "model_version", "v1_cat_ridge"),
             "p_ens_mean": round(d_ens.mean_score, 2),
             "p_ens_std": round(d_ens.std_score, 2),
             "mkt_implied_mean": round(mkt_dist.mean_score, 2),

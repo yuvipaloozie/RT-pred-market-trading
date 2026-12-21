@@ -51,9 +51,15 @@ Prediction markets are well calibrated in aggregate, yet retail-heavy entertainm
 
 ![Adversarial stress tests: leave-top-K-out, 14.87c slippage breakeven, 1,500-sim comonotonic null, and sizing frontier](assets/phase0_stress_tests.png)
 
-### Phase 1 and 2: historical corpus (2,323 films) and distributional models
+### Phase 1, 2, and 2b: historical corpus (2,323 films) and Base-Rate v2 (`v2_super_stack`)
 
-On 83 out-of-sample Kalshi films without market inputs, CatBoost (`CRPS = 12.57`, `r = 0.410`), Ridge Beta (`r = 0.421`, `ROC-AUC = 0.770`), and the Super-Ensemble (`CRPS = 12.44`) improve over the earlier 250-film baseline (`CRPS = 14.2`). Standalone metadata still trails Kalshi's `T-7d` implied CDF (`CRPS = 7.05`), so Regime A anchors on the market price and models the residual.
+On 83 out-of-sample Kalshi films without market inputs, the Phase 2b **Base-Rate v2 (`v2_super_stack`)** — a 5-family stack (`0.27 CatBoost + 0.18 Logit-Ridge + 0.30 ExtraTrees + 0.15 XGBoost + 0.10 ElasticNet`) over 75 PIT numeric + 7 categorical features — achieves **`CRPS = 11.05`**, **`r = +0.532`**, **`MAE = 16.37 pts`** (`-1.74 pts` vs. v1, `p = 0.007`), and **Fresh `ROC-AUC = 0.816`** with zero lookahead violations. Standalone metadata still trails Kalshi's `T-7d` implied CDF (`CRPS = 7.05`), so Regime A anchors on the market price and models the residual.
+
+### Phase 3 and 4: S3-Pure dual-sleeve paper trading & Next.js dashboard
+
+Restricting Regime A calibration and trading strictly to non-festival, zero-review pre-embargo films (`S3-Pure`, `5 <= DTE <= 14`, `35–92c`, `edge >= 3c`, `spread <= 6c`) eliminates festival-review contamination (`Holm-4 p = 0.032` at both `T-14d` and `T-7d`). Budget-neutral 2-strike laddering (`S3_PURE_2STRIKE`, `0.15x` Kelly / `3%` per-movie cap split across top 2 EV-ranked strikes) lifts `T-14d` Sharpe to **`2.55`** (`MaxDD 5.39%`, `Calmar 7.40`, `Holm-4 p = 0.036`) and `T-7d` Sharpe to **`2.93`** (`MaxDD 5.81%`, `Calmar 9.34`, `Holm-4 p = 0.012`).
+
+Phase 4 runs `S3_PURE_2STRIKE` (primary) and `S3_PURE_1STRIKE` (shadow) concurrently in `data/paper_ledger.duckdb` with live Rotten Tomatoes critic review-count gating (`rt_live.py`), PIT YouTube trailer logging (`youtube_trailers.py`), automatic Kalshi settlement tracking, a local JSON API (`scripts/run_api_server.py`, port `8010`), and a Next.js 16 dashboard (`dashboard/`, port `3000`).
 
 Under `0.25x` Kelly sizing, the market-anchored Regime A model posts positive Brier Skill Scores in the pre-embargo window at `T-14d` (`BSS +10.0%`, taker `+55.2%`, Sharpe `1.89`) and `T-7d` (`BSS +7.5%`, taker `+38.8%`, Sharpe `1.41`), then turns negative once embargoes lift at `T-5d` (`BSS -4.6%`, taker `-21.8%`).
 
@@ -68,28 +74,37 @@ RT-pred-market-trading/
 ├── assets/                         # Exported high-DPI charts rendered in this README
 ├── data/                           # Summary JSONs & PIT store manifest (raw dumps gitignored)
 ├── literature/                     # 5-paper annotated literature review, BibTeX & open-access PDF
+├── dashboard/                      # Next.js 16 + Tailwind v4 + Recharts live paper-trading UI
 ├── notebooks/
 │   ├── phase0_rt_market_audit.ipynb               # 13-plot institutional market & stress-test audit
 │   ├── phase1_2_distributional_model.ipynb        # 2,323-film PIT warehouse, 10-model benchmark & Regime A/B
-│   └── phase3_trading_validation_stress_tests.ipynb # Execution & trading validation suite
-├── scripts/                        # Kalshi/Polymarket API collectors, PIT builders & notebook runners
+│   ├── phase2b_baserate_v2_research.ipynb         # Base-Rate v2 (v2_super_stack, 75 PIT features, r=+0.532)
+│   └── phase3_trading_validation_stress_tests.ipynb # S3-Pure & multi-strike ladder validation suite
+├── scripts/                        # Kalshi/Polymarket API collectors, PIT builders, scanner & API runner
 ├── src/rt_quant/
-│   ├── ingestion/                  # tmdb.py, wikimedia.py, rt_reviews.py, polymarket_jb.py, historical_corpus.py
+│   ├── app/                        # api_server.py (local JSON API for paper ledger & OOS research)
+│   ├── ingestion/                  # tmdb.py, wikimedia.py, rt_reviews.py, rt_live.py, kalshi_live.py, youtube_trailers.py
 │   ├── store/                      # pit_store.py (DuckDB + Parquet anti-lookahead warehouse)
 │   ├── features/                   # eb_features.py (Empirical-Bayes career, franchise & hype features)
-│   ├── models/                     # cdf.py, prior.py, distributional_gbdt.py, gradient_boosted_priors.py, updater.py
+│   ├── models/                     # cdf.py, prior.py, distributional_gbdt.py, gradient_boosted_priors.py, baserate_v2.py, live_s3.py, updater.py
 │   ├── backtest/                   # friction.py, bootstrap.py, metrics.py, kelly.py
-│   └── execution/                  # broker.py (BrokerInterface + PaperBroker with per-movie risk caps)
+│   └── execution/                  # broker.py, paper_ledger.py (DuckDB dual-sleeve ledger), scanner.py
 └── tests/
     ├── test_rt_quant.py            # Core friction, CDF monotonicity, bootstrap & risk-cap tests
-    └── test_phase1_2.py            # PIT anti-lookahead, feature engineering & model unit tests
+    ├── test_phase1_2.py            # PIT anti-lookahead, feature engineering & model unit tests
+    └── test_phase4.py              # Live Kalshi parser, RT gate, S3-Pure & 2-strike ladder tests
 ```
 
-## Running tests
+## Running tests & live dashboard
 
 ```bash
-# Run the full unit test suite (20 tests: friction, CDF monotonicity, PIT anti-lookahead, risk caps)
+# Run the full unit test suite (28 tests)
 PYTHONPATH=src python -m unittest discover -s tests -v
+
+# Run a live Kalshi scan + start API (port 8010) and Next.js dashboard (port 3000)
+python scripts/run_paper_scanner.py
+python scripts/run_api_server.py --port 8010
+cd dashboard && npm run dev
 ```
 
 Full citations, BibTeX entries, official DOIs, and the open-access MPRA working paper PDF for *Bürgi, Deng & Whelan (2025)* are in [literature/README.md](literature/README.md).

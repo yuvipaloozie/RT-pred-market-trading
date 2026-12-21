@@ -157,7 +157,7 @@ export function LiveScannerView({ events }: LiveScannerViewProps) {
                               : "bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
                           }`}
                         >
-                          {ev.critic_review_count || 0} RT rev
+                          {ev.critic_review_count || 0} reviews
                           {ev.rt_score_live !== null && ev.rt_score_live !== undefined
                             ? ` · ${ev.rt_score_live}%`
                             : ""}
@@ -306,7 +306,7 @@ export function LiveScannerView({ events }: LiveScannerViewProps) {
                         onClick={() => setShowSubModels((v) => !v)}
                         className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)]"
                       >
-                        {showSubModels ? "Hide CatBoost / Ridge" : "Show CatBoost / Ridge"}
+                        {showSubModels ? "Hide sub-models" : "Show sub-models"}
                       </button>
                     </div>
 

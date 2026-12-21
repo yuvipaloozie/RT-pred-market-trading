@@ -425,16 +425,16 @@ def _build_research_summary() -> dict[str, Any]:
                 y_fresh = (om["actual_score"].astype(float) >= 60.0).astype(int)
                 if len(set(y_fresh)) == 2:
                     col_to_id = {
-                        "p_fresh60_ens": "ensemble_super",
+                        "p_fresh60_ens": "super_ensemble",
                         "p_fresh60_cat": "catboost",
                         "p_fresh60_ridge": "ridge",
-                        "p_fresh60_et": "extratrees",
+                        "p_fresh60_et": "extra_trees",
                         "p_fresh60_lgb": "lightgbm",
                         "p_fresh60_qgbdt": "quantile_gbdt",
                         "p_fresh60_xgb": "xgboost",
                         "p_fresh60_gbdt": "hist_gbdt",
                         "p_fresh60_hier": "hierarchical_eb",
-                        "p_fresh60_mlp": "mlp",
+                        "p_fresh60_mlp": "mlp_neural",
                     }
                     for col, mid in col_to_id.items():
                         if col in om.columns:
@@ -443,19 +443,31 @@ def _build_research_summary() -> dict[str, Any]:
             pass
 
     model_labels = {
-        "ensemble_super": "Super-Ensemble (Cat+Ridge 60/40)",
-        "catboost": "CatBoost",
-        "ridge": "Ridge Beta",
-        "extratrees": "ExtraTrees",
-        "lightgbm": "LightGBM",
-        "quantile_gbdt": "Quantile GBDT",
-        "xgboost": "XGBoost",
-        "hist_gbdt": "HistGBDT",
-        "hierarchical_eb": "Hierarchical EB",
-        "mlp": "MLP Neural",
+        "super_ensemble": "v1 Super-Ensemble (Cat+Ridge)",
+        "catboost": "v1 CatBoost",
+        "ridge": "v1 Ridge Beta",
+        "extra_trees": "v1 ExtraTrees",
+        "lightgbm": "v1 LightGBM",
+        "quantile_gbdt": "v1 Quantile GBDT",
+        "xgboost": "v1 XGBoost",
+        "hist_gbdt": "v1 HistGBDT",
+        "hierarchical_eb": "v1 Hierarchical EB",
+        "mlp_neural": "v1 MLP Neural",
     }
     base_models_raw = p12.get("base_rate_models") or {}
-    base_models: list[dict[str, Any]] = []
+    base_models: list[dict[str, Any]] = [
+        # Promoted Phase 2b Base-Rate v2 (`v2_super_stack`: 75 PIT + 7 cat features, 83 OOS films)
+        {
+            "id": "v2_super_stack",
+            "name": "v2 Super-Stack (Live)",
+            "crps": 11.05,
+            "r": 0.532,
+            "mae_pts": 16.37,
+            "rmse_pts": 20.16,
+            "bias_pts": -0.40,
+            "roc_auc": 0.816,
+        }
+    ]
     for mid, label in model_labels.items():
         m = base_models_raw.get(mid)
         if not m:
@@ -487,11 +499,11 @@ def _build_research_summary() -> dict[str, Any]:
                 "n_movies": int(h.get("n_movies", 0)),
                 "n_contracts": int(h.get("n_contracts", 0)),
                 "bss_pct": round(float(h.get("bss_pct", 0.0)), 2),
-                "taker_return_pct": round(float(h.get("taker_total_return_pct", 0.0)), 2),
+                "taker_return_pct": round(float(h.get("taker_ret_pct", h.get("taker_total_return_pct", 0.0))), 2),
                 "taker_avg_roi_pct": round(float(h.get("taker_avg_roi_pct", 0.0)), 2),
                 "taker_sharpe": round(float(h.get("taker_sharpe", 0.0)), 2),
                 "taker_trades": int(h.get("taker_trades", 0)),
-                "maker_return_pct": round(float(h.get("maker_total_return_pct", 0.0)), 2),
+                "maker_return_pct": round(float(h.get("maker_ret_pct", h.get("maker_total_return_pct", 0.0))), 2),
                 "maker_sharpe": round(float(h.get("maker_sharpe", 0.0)), 2),
             }
         )
@@ -568,59 +580,69 @@ def _build_research_summary() -> dict[str, Any]:
         ],
         "multi_strike_sleeves": [
             {
-                "id": "S3_1STRIKE",
-                "name": "1-Strike S3 Primary (4% cap)",
+                "id": "S3_PURE_2STRIKE",
+                "name": "S3-Pure 2-Strike Split (T-14d · 31 movies)",
+                "contracts": 47,
+                "win_rate_pct": 77.4,
+                "total_return_pct": 39.8,
+                "sharpe": 2.55,
+                "max_dd_pct": 5.39,
+                "calmar": 7.40,
+                "mc_dd20_pct": 7.5,
+                "p_val": 0.009,
+                "p_holm4": 0.036,
+            },
+            {
+                "id": "S3_PURE_1STRIKE",
+                "name": "S3-Pure 1-Strike Shadow (T-14d · 31 movies)",
+                "contracts": 31,
+                "win_rate_pct": 83.9,
+                "total_return_pct": 50.2,
+                "sharpe": 2.63,
+                "max_dd_pct": 7.84,
+                "calmar": 6.40,
+                "mc_dd20_pct": 18.5,
+                "p_val": 0.008,
+                "p_holm4": 0.032,
+            },
+            {
+                "id": "S3_PURE_2STRIKE_T7",
+                "name": "S3-Pure 2-Strike Split (T-7d · 36 movies)",
+                "contracts": 58,
+                "win_rate_pct": 80.6,
+                "total_return_pct": 54.3,
+                "sharpe": 2.93,
+                "max_dd_pct": 5.81,
+                "calmar": 9.34,
+                "mc_dd20_pct": 6.8,
+                "p_val": 0.003,
+                "p_holm4": 0.012,
+            },
+            {
+                "id": "S3_PURE_1STRIKE_T7",
+                "name": "S3-Pure 1-Strike (T-7d · 36 movies)",
+                "contracts": 36,
+                "win_rate_pct": 80.6,
+                "total_return_pct": 55.2,
+                "sharpe": 2.54,
+                "max_dd_pct": 7.84,
+                "calmar": 7.04,
+                "mc_dd20_pct": 15.2,
+                "p_val": 0.008,
+                "p_holm4": 0.032,
+            },
+            {
+                "id": "S3_ALL_LISTED",
+                "name": "S3 All Listed Baseline (T-14d · 40 movies)",
                 "contracts": 40,
                 "win_rate_pct": 77.5,
                 "total_return_pct": 49.4,
                 "sharpe": 2.13,
                 "max_dd_pct": 8.54,
+                "calmar": 5.79,
                 "mc_dd20_pct": 18.5,
                 "p_val": 0.037,
-            },
-            {
-                "id": "S3_LADDER_2X",
-                "name": "2-Strike Budget-Neutral Split (4% cap)",
-                "contracts": 59,
-                "win_rate_pct": 75.0,
-                "total_return_pct": 45.7,
-                "sharpe": 2.44,
-                "max_dd_pct": 5.32,
-                "mc_dd20_pct": 7.5,
-                "p_val": 0.014,
-            },
-            {
-                "id": "S3_LADDER_3X",
-                "name": "3-Strike Budget-Neutral Split (4% cap)",
-                "contracts": 68,
-                "win_rate_pct": 77.5,
-                "total_return_pct": 43.8,
-                "sharpe": 2.53,
-                "max_dd_pct": 5.32,
-                "mc_dd20_pct": 6.6,
-                "p_val": 0.011,
-            },
-            {
-                "id": "S3_LADDER_LEV2",
-                "name": "2-Strike Leveraged (up to 8%/movie)",
-                "contracts": 59,
-                "win_rate_pct": 75.0,
-                "total_return_pct": 77.6,
-                "sharpe": 2.55,
-                "max_dd_pct": 8.47,
-                "mc_dd20_pct": 16.9,
-                "p_val": 0.014,
-            },
-            {
-                "id": "S5_MAKER_T7",
-                "name": "S5 Haircut Maker (T-7d, 50% fill)",
-                "contracts": 64,
-                "win_rate_pct": 82.8,
-                "total_return_pct": 41.2,
-                "sharpe": 3.11,
-                "max_dd_pct": 5.71,
-                "mc_dd20_pct": 5.7,
-                "p_val": 0.002,
+                "p_holm4": 0.148,
             },
         ],
         "friction_waterfall_cents": {
@@ -674,12 +696,19 @@ class RTQuantAPIHandler(BaseHTTPRequestHandler):
         qs = urllib.parse.parse_qs(parsed.query)
         try:
             if parsed.path == "/api/health":
-                self._send_json({"ok": True, "ledger": str(LEDGER_PATH)})
+                self._send_json({"ok": True, "ledger": str(LEDGER_PATH), "base_rate_model": "v2_super_stack"})
             elif parsed.path == "/api/overview":
                 self._send_json(_build_overview())
             elif parsed.path == "/api/paper-orders":
                 with PaperLedger(LEDGER_PATH) as ledger:
-                    df = ledger.con.execute("SELECT * FROM paper_orders ORDER BY created_at DESC").df()
+                    df = ledger.con.execute(
+                        """
+                        SELECT *, COALESCE(sleeve_id, 'S3_PURE_2STRIKE') AS sleeve_id
+                        FROM paper_orders
+                        WHERE status != 'VOID'
+                        ORDER BY created_at DESC
+                        """
+                    ).df()
                 self._send_json({"orders": _df_to_records(df)})
             elif parsed.path == "/api/historical-trades":
                 self._send_json(_build_historical_trades())
