@@ -164,10 +164,11 @@ def fetch_market_orderbook(ticker: str, depth: int = 5) -> dict[str, Any]:
     best_no_bid = no_levels[0][0] if no_levels else None
     best_yes_ask = round(1.0 - best_no_bid, 4) if best_no_bid is not None else None
 
-    yes_bid_depth = int(round(sum(q for _, q in yes_levels[:3])))
-    yes_ask_depth = int(round(sum(q for _, q in no_levels[:3])))
+    yes_bid_depth = int(yes_levels[0][1]) if yes_levels else 0
+    yes_ask_depth = int(no_levels[0][1]) if no_levels else 0
 
     return {
+        "fetched_at": datetime.now(timezone.utc).isoformat(),
         "yes_bid": best_yes_bid,
         "yes_ask": best_yes_ask,
         "yes_bid_depth": yes_bid_depth,
@@ -199,6 +200,7 @@ def fetch_market_status(ticker: str) -> dict[str, Any]:
     return {
         "ticker": ticker,
         "status": str(m.get("status") or "").lower(),
+        "settled_at": m.get("settlement_ts") or m.get("settlement_time"),
         "result": result_raw,
         "outcome_yes": outcome_yes,
         "actual_score": actual_score,
@@ -444,10 +446,10 @@ def fetch_open_rt_events(
                 ob = ob_map.get(m["ticker"])
                 if not ob:
                     continue
-                if ob["yes_bid"] is not None:
-                    m["yes_bid"] = ob["yes_bid"]
-                if ob["yes_ask"] is not None:
-                    m["yes_ask"] = ob["yes_ask"]
+                if ob["yes_bid"] is None or ob["yes_ask"] is None or ob["yes_bid"] >= ob["yes_ask"]:
+                    m.update(yes_bid_depth=0, yes_ask_depth=0)
+                    continue
+                m.update(yes_bid=ob["yes_bid"], yes_ask=ob["yes_ask"])
                 m["mid_price"] = round(0.5 * (m["yes_bid"] + m["yes_ask"]), 4)
                 m["spread"] = round(max(0.0, m["yes_ask"] - m["yes_bid"]), 4)
                 m["yes_bid_depth"] = ob["yes_bid_depth"]

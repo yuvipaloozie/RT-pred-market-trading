@@ -113,7 +113,7 @@ export function SurvivalCurveChart({
                 stroke="var(--positive-bright)"
                 strokeDasharray="3 3"
                 label={{
-                  value: `${bestStrike.best_side} >${bestStrike.strike}%`,
+                  value: `${bestStrike.best_side} ${bestStrike.best_side === "NO" ? "≤" : ">"}${bestStrike.strike}%`,
                   position: "insideTopRight",
                   fill: "var(--positive)",
                   fontSize: 11,

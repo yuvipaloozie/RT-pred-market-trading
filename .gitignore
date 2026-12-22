@@ -22,6 +22,9 @@ data/*.duckdb.wal
 data/**/*.duckdb.wal
 data/**/*.duckdb.tmp
 data/*.parquet
+data/backfill/kalshi/candles/
+data/early/cache/
+data/backfill/kalshi/*.json
 data/**/*.pkl
 data/phase2b/PROMOTION_HANDOFF_V2.md
 
@@ -38,3 +41,5 @@ dashboard/.next/
 Thumbs.db
 .vscode/
 .ipynb_checkpoints/
+data/four_paper.sqlite3*
+data/live_four/

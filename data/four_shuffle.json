@@ -1,0 +1,269 @@
+{
+  "early_run": "5faa84842570b919",
+  "seed": 60121,
+  "draws": 4999,
+  "results": [
+    {
+      "strategy": "A2",
+      "net_pnl": 5886.91,
+      "shuffle": {
+        "p_raw": 0.023,
+        "p05": -104.13099999999999,
+        "median": 2220.69,
+        "p95": 5170.499,
+        "observed": 5886.91,
+        "p_adj": 0.046
+      },
+      "top5": [
+        {
+          "event_id": "KXRT-CAT",
+          "title": "The Cat in the Hat",
+          "pnl": 644.96
+        },
+        {
+          "event_id": "KXRT-VIO",
+          "title": "Violent Night 2",
+          "pnl": 589.49
+        },
+        {
+          "event_id": "KXRT-ICE",
+          "title": "Ice Cream Man",
+          "pnl": 567.9
+        },
+        {
+          "event_id": "KXRT-STA",
+          "title": "Star Wars: The Mandalorian and Grogu",
+          "pnl": 497.17
+        },
+        {
+          "event_id": "KXRTTHEWOMANINTHEYARD",
+          "title": "The Woman in the Yard",
+          "pnl": 472.89
+        }
+      ],
+      "top5_gross_share": 0.1579941359335064,
+      "dd95_pct": 19.320263979030027,
+      "dd20_probability": 0.0384,
+      "observed_weekly_dd_pct": 11.392611691676002,
+      "drop1": 5205.57,
+      "drop3": 3971.57,
+      "drop5": 2866.62
+    },
+    {
+      "strategy": "Price",
+      "net_pnl": 5075.88,
+      "shuffle": {
+        "p_raw": 0.0264,
+        "p05": -410.74699999999996,
+        "median": 1791.04,
+        "p95": 4483.586999999997,
+        "observed": 5075.88,
+        "p_adj": 0.046
+      },
+      "top5": [
+        {
+          "event_id": "KXRT-CAT",
+          "title": "The Cat in the Hat",
+          "pnl": 611.74
+        },
+        {
+          "event_id": "KXRT-VIO",
+          "title": "Violent Night 2",
+          "pnl": 558.81
+        },
+        {
+          "event_id": "KXRT-STA",
+          "title": "Star Wars: The Mandalorian and Grogu",
+          "pnl": 497.17
+        },
+        {
+          "event_id": "KXRTTHEWOMANINTHEYARD",
+          "title": "The Woman in the Yard",
+          "pnl": 472.89
+        },
+        {
+          "event_id": "KXRT-SUP",
+          "title": "The Super Mario Galaxy Movie",
+          "pnl": 452.6
+        }
+      ],
+      "top5_gross_share": 0.15893682144743987,
+      "dd95_pct": 20.054403991030757,
+      "dd20_probability": 0.0504,
+      "observed_weekly_dd_pct": 11.686968722382673,
+      "drop1": 4430.16,
+      "drop3": 3338.16,
+      "drop5": 2307.53
+    },
+    {
+      "strategy": "S3-NO",
+      "net_pnl": 4187.7,
+      "shuffle": {
+        "p_raw": 0.0052,
+        "p05": -1276.964,
+        "median": 549.07,
+        "p95": 2724.698,
+        "observed": 4187.7,
+        "p_adj": 0.0208
+      },
+      "top5": [
+        {
+          "event_id": "KXRT-MIC",
+          "title": "Michael",
+          "pnl": 553.9
+        },
+        {
+          "event_id": "KXRT-DIG",
+          "title": "Digger",
+          "pnl": 527.63
+        },
+        {
+          "event_id": "KXRT-STA",
+          "title": "Star Wars: The Mandalorian and Grogu",
+          "pnl": 468.4
+        },
+        {
+          "event_id": "KXRTTHEWOMANINTHEYARD",
+          "title": "The Woman in the Yard",
+          "pnl": 454.5
+        },
+        {
+          "event_id": "KXRT-ICE",
+          "title": "Ice Cream Man",
+          "pnl": 438.01
+        }
+      ],
+      "top5_gross_share": 0.21138632156262685,
+      "dd95_pct": 17.848120766026657,
+      "dd20_probability": 0.0227,
+      "observed_weekly_dd_pct": 10.982942089336467,
+      "drop1": 3513.46,
+      "drop3": 2490.73,
+      "drop5": 1522.0
+    },
+    {
+      "strategy": "T21",
+      "net_pnl": 4050.35,
+      "shuffle": {
+        "p_raw": 0.0148,
+        "p05": -1789.92,
+        "median": 340.89,
+        "p95": 3062.2419999999984,
+        "observed": 4050.35,
+        "p_adj": 0.0444
+      },
+      "top5": [
+        {
+          "event_id": "KXRT-CAT",
+          "title": "The Cat in the Hat",
+          "pnl": 585.63
+        },
+        {
+          "event_id": "KXRTTHEWOMANINTHEYARD",
+          "title": "The Woman in the Yard",
+          "pnl": 472.89
+        },
+        {
+          "event_id": "KXRT-STA",
+          "title": "Star Wars: The Mandalorian and Grogu",
+          "pnl": 467.84
+        },
+        {
+          "event_id": "KXRT-ONE",
+          "title": "One Night Only",
+          "pnl": 455.8
+        },
+        {
+          "event_id": "KXRT-VER",
+          "title": "Verity",
+          "pnl": 453.86
+        }
+      ],
+      "top5_gross_share": 0.21286624315137323,
+      "dd95_pct": 16.02548870546807,
+      "dd20_probability": 0.0113,
+      "observed_weekly_dd_pct": 8.362392384713612,
+      "drop1": 3464.72,
+      "drop3": 2394.64,
+      "drop5": 1573.08
+    }
+  ],
+  "comparisons": [
+    {
+      "strategy": "Price",
+      "control": "A2",
+      "p_raw": 0.7716,
+      "p05": -1242.646,
+      "median": -462.45,
+      "p95": 388.2829999999978,
+      "observed": -811.03,
+      "p_adj": 1.0
+    },
+    {
+      "strategy": "S3-NO",
+      "control": "A2",
+      "p_raw": 0.5042,
+      "p05": -3776.407,
+      "median": -1685.69,
+      "p95": 240.35999999999956,
+      "observed": -1699.21,
+      "p_adj": 1.0
+    },
+    {
+      "strategy": "S3-NO",
+      "control": "Price",
+      "p_raw": 0.371,
+      "p05": -3190.989,
+      "median": -1252.94,
+      "p95": 593.2859999999988,
+      "observed": -888.18,
+      "p_adj": 1.0
+    },
+    {
+      "strategy": "T21",
+      "control": "A2",
+      "p_raw": 0.4878,
+      "p05": -4175.282999999999,
+      "median": -1872.8,
+      "p95": 379.0249999999984,
+      "observed": -1836.56,
+      "p_adj": 1.0
+    },
+    {
+      "strategy": "T21",
+      "control": "Price",
+      "p_raw": 0.3588,
+      "p05": -3468.82,
+      "median": -1427.91,
+      "p95": 627.0139999999984,
+      "observed": -1025.53,
+      "p_adj": 1.0
+    },
+    {
+      "strategy": "T21",
+      "control": "S3-NO",
+      "p_raw": 0.48,
+      "p05": -2531.886,
+      "median": -211.24,
+      "p95": 2301.662,
+      "observed": -137.35,
+      "p_adj": 1.0
+    }
+  ],
+  "strata": 20,
+  "singletons": 3,
+  "movable_films": 115,
+  "weeks": 140,
+  "risk_draws": 10000,
+  "block_weeks": 4,
+  "method": "Hold the original signals, entry times, strikes and prices fixed. Shuffle realized RT scores across movies within close year and ten-point first-ladder mean bands. One donor score per film applies to all its strikes and strategies. Recompute fees, contracts and locked cash chronologically. One-sided plus-one probabilities compare observed net dollars with the placebo. Holm correction applies separately to four portfolios and six ordered differences.",
+  "limitations": "Conditional diagnostic only. Films may not be exchangeable within bins. Signals were trained on historical outcomes and are not refit under the null. Winner deletion removes films selected in hindsight and resizes remaining positions. Drawdown resamples four consecutive settlement-week returns in circular blocks including quiet weeks. It omits intraweek losses, open-position marks and future regime shifts.",
+  "hashes": {
+    "data/early.json": "891958901d68e5df1e3344fd7894a42f9afdc067c221fada3ebc6cd1853b9557",
+    "data/pit_store/dynamic_pure.parquet": "75b9b961be61ed034e36a9812377a4bb2d9bf3868d4e85fa1a2f4938c202b829",
+    "scripts/four_shuffle.py": "e74437a7bdb1a66b959a42bcd4714397d5598b336a0813310bcf04f6b6b346f3",
+    "scripts/dynamic_replay.py": "6b85f215742d5c1dfb4ad07dd5751d546adebcffd5201044a8ff4b743fab1f45",
+    "scripts/veto_study.py": "36b3f6393854bafa5c76afb9124583df1e46376e4a4bc465e2eb61821351b12f"
+  },
+  "run_id": "fe8d426502f85821"
+}

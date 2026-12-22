@@ -7,7 +7,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / ".pylibs"))
+# Never shadow the active environment with incompatible native extensions.
+if any((ROOT / ".pylibs/numpy/_core").glob(f"*.cp{sys.version_info.major}{sys.version_info.minor}-*.pyd")):
+    sys.path.append(str(ROOT / ".pylibs"))
 sys.path.insert(0, str(ROOT / "src"))
 
 from rt_quant.app.api_server import serve

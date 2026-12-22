@@ -1,0 +1,1350 @@
+{
+  "run_id": "a00c2d5773ccc14e",
+  "dynamic_run": "0d1468846de73d91",
+  "hashes": {
+    "data/pit_store/dynamic_pure.parquet": "75b9b961be61ed034e36a9812377a4bb2d9bf3868d4e85fa1a2f4938c202b829",
+    "data/dynamic.json": "5610af650d854fbd26cc8d632f78918a90260b2343554efbe8179a5e5a9482a2",
+    "scripts/overlay_forecasts.py": "faea1806387996c948e11c4d3da0daf111c7adaf4de1ab4d5f703348a3073c96"
+  },
+  "parquet_sha256": "b92404832f93cd903ce844c69b910c683f9d97615feaffb5f741b101952eb929",
+  "audit": {
+    "universe": 118,
+    "selected": {
+      "films": 108,
+      "contracts": 176,
+      "entry_dates": [
+        "2024-04-02T14:00:00+00:00",
+        "2026-11-23T15:00:00+00:00"
+      ],
+      "settlement_dates": [
+        "2024-04-08T19:25:01+00:00",
+        "2026-12-07T16:03:15+00:00"
+      ],
+      "film_cold": 5,
+      "s3_cold": 9,
+      "film_cutoffs": [
+        "2024-08-12T16:16:01+00:00",
+        "2026-11-09T16:33:13+00:00"
+      ],
+      "s3_cutoffs": [
+        "2024-11-25T16:08:06+00:00",
+        "2026-11-16T17:02:30+00:00"
+      ],
+      "film_training_events": {
+        "min": 10,
+        "median": 70.0,
+        "max": 129
+      },
+      "calibration_contracts": {
+        "min": 30,
+        "median": 274.0,
+        "max": 694
+      },
+      "calibration_events": {
+        "min": 11,
+        "median": 62.0,
+        "max": 112
+      },
+      "production": 28,
+      "wiki": 4
+    },
+    "by_horizon": {
+      "5": {
+        "films": 3,
+        "contracts": 4,
+        "entry_dates": [
+          "2025-06-18T14:00:00+00:00",
+          "2025-11-05T15:00:00+00:00"
+        ],
+        "settlement_dates": [
+          "2025-06-23T15:10:55+00:00",
+          "2025-11-11T16:03:04+00:00"
+        ],
+        "film_cold": 0,
+        "s3_cold": 0,
+        "film_cutoffs": [
+          "2025-06-09T15:29:59+00:00",
+          "2025-10-13T15:59:50+00:00"
+        ],
+        "s3_cutoffs": [
+          "2025-06-09T15:29:59+00:00",
+          "2025-10-27T15:07:36+00:00"
+        ],
+        "film_training_events": {
+          "min": 28,
+          "median": 28.0,
+          "max": 40
+        },
+        "calibration_contracts": {
+          "min": 54,
+          "median": 58.0,
+          "max": 82
+        },
+        "calibration_events": {
+          "min": 21,
+          "median": 23.0,
+          "max": 33
+        },
+        "production": 3,
+        "wiki": 3
+      },
+      "6": {
+        "films": 1,
+        "contracts": 1,
+        "entry_dates": [
+          "2024-04-02T14:00:00+00:00",
+          "2024-04-02T14:00:00+00:00"
+        ],
+        "settlement_dates": [
+          "2024-04-08T19:25:01+00:00",
+          "2024-04-08T19:25:01+00:00"
+        ],
+        "film_cold": 1,
+        "s3_cold": 1,
+        "film_cutoffs": null,
+        "s3_cutoffs": null,
+        "film_training_events": null,
+        "calibration_contracts": null,
+        "calibration_events": null,
+        "production": 1,
+        "wiki": 1
+      },
+      "8": {
+        "films": 1,
+        "contracts": 1,
+        "entry_dates": [
+          "2025-06-15T14:00:00+00:00",
+          "2025-06-15T14:00:00+00:00"
+        ],
+        "settlement_dates": [
+          "2025-06-23T15:09:39+00:00",
+          "2025-06-23T15:09:39+00:00"
+        ],
+        "film_cold": 0,
+        "s3_cold": 0,
+        "film_cutoffs": [
+          "2025-04-28T15:47:56+00:00",
+          "2025-04-28T15:47:56+00:00"
+        ],
+        "s3_cutoffs": [
+          "2025-06-09T15:29:59+00:00",
+          "2025-06-09T15:29:59+00:00"
+        ],
+        "film_training_events": {
+          "min": 26,
+          "median": 26.0,
+          "max": 26
+        },
+        "calibration_contracts": {
+          "min": 54,
+          "median": 54.0,
+          "max": 54
+        },
+        "calibration_events": {
+          "min": 21,
+          "median": 21.0,
+          "max": 21
+        },
+        "production": 1,
+        "wiki": 0
+      },
+      "9": {
+        "films": 2,
+        "contracts": 3,
+        "entry_dates": [
+          "2024-06-01T14:00:00+00:00",
+          "2025-03-22T14:00:00+00:00"
+        ],
+        "settlement_dates": [
+          "2024-06-10T16:36:02+00:00",
+          "2025-03-31T15:15:17+00:00"
+        ],
+        "film_cold": 1,
+        "s3_cold": 1,
+        "film_cutoffs": [
+          "2024-12-02T16:19:15+00:00",
+          "2024-12-02T16:19:15+00:00"
+        ],
+        "s3_cutoffs": [
+          "2025-02-24T16:05:24+00:00",
+          "2025-02-24T16:05:24+00:00"
+        ],
+        "film_training_events": {
+          "min": 19,
+          "median": 19.0,
+          "max": 19
+        },
+        "calibration_contracts": {
+          "min": 37,
+          "median": 37.0,
+          "max": 37
+        },
+        "calibration_events": {
+          "min": 15,
+          "median": 15.0,
+          "max": 15
+        },
+        "production": 2,
+        "wiki": 0
+      },
+      "10": {
+        "films": 1,
+        "contracts": 1,
+        "entry_dates": [
+          "2024-08-02T14:00:00+00:00",
+          "2024-08-02T14:00:00+00:00"
+        ],
+        "settlement_dates": [
+          "2024-08-12T16:16:01+00:00",
+          "2024-08-12T16:16:01+00:00"
+        ],
+        "film_cold": 1,
+        "s3_cold": 1,
+        "film_cutoffs": null,
+        "s3_cutoffs": null,
+        "film_training_events": null,
+        "calibration_contracts": null,
+        "calibration_events": null,
+        "production": 1,
+        "wiki": 0
+      },
+      "11": {
+        "films": 4,
+        "contracts": 5,
+        "entry_dates": [
+          "2024-11-07T15:00:00+00:00",
+          "2026-10-08T14:00:00+00:00"
+        ],
+        "settlement_dates": [
+          "2024-11-18T16:31:27+00:00",
+          "2026-10-19T15:37:42+00:00"
+        ],
+        "film_cold": 0,
+        "s3_cold": 1,
+        "film_cutoffs": [
+          "2024-08-19T16:22:01+00:00",
+          "2026-09-21T15:15:55+00:00"
+        ],
+        "s3_cutoffs": [
+          "2024-12-30T16:04:10+00:00",
+          "2026-10-05T15:08:58+00:00"
+        ],
+        "film_training_events": {
+          "min": 11,
+          "median": 19.0,
+          "max": 120
+        },
+        "calibration_contracts": {
+          "min": 32,
+          "median": 32.0,
+          "max": 653
+        },
+        "calibration_events": {
+          "min": 12,
+          "median": 12.0,
+          "max": 100
+        },
+        "production": 4,
+        "wiki": 0
+      },
+      "12": {
+        "films": 8,
+        "contracts": 13,
+        "entry_dates": [
+          "2024-06-05T14:00:00+00:00",
+          "2026-09-02T14:00:00+00:00"
+        ],
+        "settlement_dates": [
+          "2024-06-17T16:16:02+00:00",
+          "2026-09-14T15:06:59+00:00"
+        ],
+        "film_cold": 1,
+        "s3_cold": 1,
+        "film_cutoffs": [
+          "2025-07-28T15:13:00+00:00",
+          "2026-08-31T15:42:02+00:00"
+        ],
+        "s3_cutoffs": [
+          "2025-07-28T15:13:00+00:00",
+          "2026-08-31T15:41:22+00:00"
+        ],
+        "film_training_events": {
+          "min": 38,
+          "median": 84.0,
+          "max": 114
+        },
+        "calibration_contracts": {
+          "min": 67,
+          "median": 344.0,
+          "max": 563
+        },
+        "calibration_events": {
+          "min": 27,
+          "median": 68.0,
+          "max": 91
+        },
+        "production": 8,
+        "wiki": 0
+      },
+      "13": {
+        "films": 7,
+        "contracts": 12,
+        "entry_dates": [
+          "2024-10-01T14:00:00+00:00",
+          "2026-07-28T14:00:00+00:00"
+        ],
+        "settlement_dates": [
+          "2024-10-14T21:44:01+00:00",
+          "2026-08-10T15:15:56+00:00"
+        ],
+        "film_cold": 0,
+        "s3_cold": 1,
+        "film_cutoffs": [
+          "2024-08-19T16:22:01+00:00",
+          "2026-07-20T15:20:10+00:00"
+        ],
+        "s3_cutoffs": [
+          "2026-01-26T16:04:30+00:00",
+          "2026-07-27T15:20:47+00:00"
+        ],
+        "film_training_events": {
+          "min": 11,
+          "median": 70.0,
+          "max": 96
+        },
+        "calibration_contracts": {
+          "min": 108,
+          "median": 296.5,
+          "max": 471
+        },
+        "calibration_events": {
+          "min": 41,
+          "median": 64.0,
+          "max": 81
+        },
+        "production": 7,
+        "wiki": 0
+      },
+      "14": {
+        "films": 81,
+        "contracts": 136,
+        "entry_dates": [
+          "2024-04-29T14:00:00+00:00",
+          "2026-11-23T15:00:00+00:00"
+        ],
+        "settlement_dates": [
+          "2024-05-13T16:38:01+00:00",
+          "2026-12-07T16:03:15+00:00"
+        ],
+        "film_cold": 1,
+        "s3_cold": 3,
+        "film_cutoffs": [
+          "2024-08-12T16:16:01+00:00",
+          "2026-11-09T16:33:13+00:00"
+        ],
+        "s3_cutoffs": [
+          "2024-11-25T16:08:06+00:00",
+          "2026-11-16T17:02:30+00:00"
+        ],
+        "film_training_events": {
+          "min": 10,
+          "median": 70.0,
+          "max": 129
+        },
+        "calibration_contracts": {
+          "min": 30,
+          "median": 280.0,
+          "max": 694
+        },
+        "calibration_events": {
+          "min": 11,
+          "median": 62.5,
+          "max": 112
+        },
+        "production": 1,
+        "wiki": 0
+      }
+    },
+    "matching_means": 6820,
+    "calibration_pool_events": 116,
+    "calibration_pool_contracts": 714
+  },
+  "all": {
+    "films": 108,
+    "contracts": 176,
+    "models": {
+      "market": {
+        "brier": 0.19847824074074072,
+        "log_loss": 0.5747515984953362,
+        "auc": 0.7132352941176471,
+        "mae": 14.266342592592592,
+        "bias": 0.10791666666666666,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 18,
+            "films": 18,
+            "predicted": 0.13310344827586207,
+            "observed": 0.0
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 39,
+            "films": 36,
+            "predicted": 0.29020408163265304,
+            "observed": 0.20408163265306123
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 84,
+            "films": 70,
+            "predicted": 0.488041237113402,
+            "observed": 0.422680412371134
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 35,
+            "films": 34,
+            "predicted": 0.6314634146341462,
+            "observed": 0.4146341463414634
+          }
+        ]
+      },
+      "s3": {
+        "brier": 0.18898840630146962,
+        "log_loss": 0.5413929287024917,
+        "auc": 0.7104531001589824,
+        "mae": null,
+        "bias": 0.013368023865986891,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 41,
+            "films": 39,
+            "predicted": 0.0965766766062129,
+            "observed": 0.016129032258064516
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 64,
+            "films": 59,
+            "predicted": 0.31823443359704523,
+            "observed": 0.4666666666666667
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 60,
+            "films": 52,
+            "predicted": 0.49409161381686667,
+            "observed": 0.35384615384615387
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 11,
+            "films": 11,
+            "predicted": 0.6368715562566599,
+            "observed": 0.6428571428571429
+          }
+        ]
+      },
+      "s3_no_film": {
+        "brier": 0.1927586154827896,
+        "log_loss": 0.5494286603734215,
+        "auc": 0.6971879968203498,
+        "mae": null,
+        "bias": 0.004433714152337073,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 43,
+            "films": 41,
+            "predicted": 0.09781054257969925,
+            "observed": 0.046875
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 63,
+            "films": 59,
+            "predicted": 0.31194545365094617,
+            "observed": 0.43243243243243246
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 63,
+            "films": 55,
+            "predicted": 0.4914371528887017,
+            "observed": 0.38235294117647056
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 7,
+            "films": 7,
+            "predicted": 0.6196117565202316,
+            "observed": 0.7
+          }
+        ]
+      },
+      "film": {
+        "brier": 0.32951874809405884,
+        "log_loss": 1.035714405525477,
+        "auc": 0.45329888712241656,
+        "mae": 19.9087617997557,
+        "bias": 0.12748041566538398,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 39,
+            "films": 28,
+            "predicted": 0.08232831348279131,
+            "observed": 0.37037037037037035
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 36,
+            "films": 28,
+            "predicted": 0.3100351371613103,
+            "observed": 0.32558139534883723
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 46,
+            "films": 40,
+            "predicted": 0.5017907588292886,
+            "observed": 0.29310344827586204
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 29,
+            "films": 24,
+            "predicted": 0.6906335781023315,
+            "observed": 0.25806451612903225
+          },
+          {
+            "low": 0.8,
+            "high": 1.0,
+            "contracts": 26,
+            "films": 18,
+            "predicted": 0.9081675008148284,
+            "observed": 0.3
+          }
+        ]
+      },
+      "m2": {
+        "brier": 0.19263108082276983,
+        "log_loss": 0.5501146520903096,
+        "auc": 0.691772655007949,
+        "mae": null,
+        "bias": -0.007388717431457075,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 44,
+            "films": 42,
+            "predicted": 0.09836744474252856,
+            "observed": 0.0625
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 68,
+            "films": 62,
+            "predicted": 0.3038275446255154,
+            "observed": 0.43037974683544306
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 62,
+            "films": 56,
+            "predicted": 0.48458180501257575,
+            "observed": 0.37681159420289856
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 2,
+            "films": 2,
+            "predicted": 0.6675,
+            "observed": 1.0
+          }
+        ]
+      },
+      "m3": {
+        "brier": 0.19212127847295032,
+        "log_loss": 0.5492909871535242,
+        "auc": 0.6959459459459459,
+        "mae": null,
+        "bias": -0.0049638912316380835,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 43,
+            "films": 41,
+            "predicted": 0.1000094804449219,
+            "observed": 0.047619047619047616
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 71,
+            "films": 65,
+            "predicted": 0.30661710375342344,
+            "observed": 0.43902439024390244
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 60,
+            "films": 54,
+            "predicted": 0.4897701450470952,
+            "observed": 0.373134328358209
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 2,
+            "films": 2,
+            "predicted": 0.6675,
+            "observed": 1.0
+          }
+        ]
+      }
+    }
+  },
+  "warm": {
+    "films": 103,
+    "contracts": 170,
+    "models": {
+      "market": {
+        "brier": 0.20413458737864076,
+        "log_loss": 0.587134544655959,
+        "auc": 0.6842539612676056,
+        "mae": 13.904029126213592,
+        "bias": 0.11313106796116501,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 17,
+            "films": 17,
+            "predicted": 0.1362962962962963,
+            "observed": 0.0
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 37,
+            "films": 34,
+            "predicted": 0.29282608695652174,
+            "observed": 0.21739130434782608
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 83,
+            "films": 69,
+            "predicted": 0.48890624999999993,
+            "observed": 0.4270833333333333
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 33,
+            "films": 32,
+            "predicted": 0.6275675675675675,
+            "observed": 0.35135135135135137
+          }
+        ]
+      },
+      "s3": {
+        "brier": 0.1940639697884427,
+        "log_loss": 0.552059831685233,
+        "auc": 0.684419014084507,
+        "mae": null,
+        "bias": 0.015327158842685436,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 39,
+            "films": 37,
+            "predicted": 0.09411154110296585,
+            "observed": 0.017241379310344827
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 62,
+            "films": 58,
+            "predicted": 0.317814198726725,
+            "observed": 0.4794520547945205
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 60,
+            "films": 52,
+            "predicted": 0.49409161381686667,
+            "observed": 0.35384615384615387
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 9,
+            "films": 9,
+            "predicted": 0.6382533932473907,
+            "observed": 0.5
+          }
+        ]
+      },
+      "s3_no_film": {
+        "brier": 0.1980171988329336,
+        "log_loss": 0.5604856474178586,
+        "auc": 0.6696192781690141,
+        "mae": null,
+        "bias": 0.005959144774004063,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 41,
+            "films": 39,
+            "predicted": 0.09550983599145953,
+            "observed": 0.05
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 61,
+            "films": 58,
+            "predicted": 0.31134468829781325,
+            "observed": 0.4444444444444444
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 63,
+            "films": 55,
+            "predicted": 0.4914371528887017,
+            "observed": 0.38235294117647056
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 5,
+            "films": 5,
+            "predicted": 0.6104082850138306,
+            "observed": 0.5
+          }
+        ]
+      },
+      "film": {
+        "brier": 0.3306915563215543,
+        "log_loss": 1.0418908761652788,
+        "auc": 0.4555457746478873,
+        "mae": 19.389769654112772,
+        "bias": 0.13730850018241783,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 37,
+            "films": 26,
+            "predicted": 0.08259682249170161,
+            "observed": 0.36
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 35,
+            "films": 27,
+            "predicted": 0.3085644543232349,
+            "observed": 0.3333333333333333
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 43,
+            "films": 37,
+            "predicted": 0.5007799412415094,
+            "observed": 0.2830188679245283
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 29,
+            "films": 24,
+            "predicted": 0.6906335781023315,
+            "observed": 0.25806451612903225
+          },
+          {
+            "low": 0.8,
+            "high": 1.0,
+            "contracts": 26,
+            "films": 18,
+            "predicted": 0.9081675008148284,
+            "observed": 0.3
+          }
+        ]
+      },
+      "m2": {
+        "brier": 0.19800358474620527,
+        "log_loss": 0.5613016299788437,
+        "auc": 0.6668133802816901,
+        "mae": null,
+        "bias": -0.007771664879586058,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 43,
+            "films": 41,
+            "predicted": 0.09863736231486821,
+            "observed": 0.06451612903225806
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 66,
+            "films": 60,
+            "predicted": 0.305952316123891,
+            "observed": 0.4473684210526316
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 61,
+            "films": 55,
+            "predicted": 0.48575212567452536,
+            "observed": 0.38235294117647056
+          }
+        ]
+      },
+      "m3": {
+        "brier": 0.1974690347095013,
+        "log_loss": 0.5604379813072631,
+        "auc": 0.671324823943662,
+        "mae": null,
+        "bias": -0.005229128670067116,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 42,
+            "films": 40,
+            "predicted": 0.10033766013164064,
+            "observed": 0.04918032786885246
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 69,
+            "films": 63,
+            "predicted": 0.30876712035165466,
+            "observed": 0.45569620253164556
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 59,
+            "films": 53,
+            "predicted": 0.49105454118417247,
+            "observed": 0.3787878787878788
+          }
+        ]
+      }
+    }
+  },
+  "cold": {
+    "films": 5,
+    "contracts": 6,
+    "models": {
+      "market": {
+        "brier": 0.08195749999999999,
+        "log_loss": 0.3196629075865071,
+        "auc": 1.0,
+        "mae": 21.73,
+        "bias": 0.0005000000000000171,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 1,
+            "films": 1,
+            "predicted": 0.09,
+            "observed": 0.0
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 2,
+            "films": 2,
+            "predicted": 0.25,
+            "observed": 0.0
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 1,
+            "films": 1,
+            "predicted": 0.405,
+            "observed": 0.0
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 2,
+            "films": 2,
+            "predicted": 0.6675,
+            "observed": 1.0
+          }
+        ]
+      },
+      "s3": {
+        "brier": 0.08443179846982382,
+        "log_loss": 0.32165472725802047,
+        "auc": 1.0,
+        "mae": null,
+        "bias": -0.026990156654002877,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 2,
+            "films": 2,
+            "predicted": 0.13232114140329487,
+            "observed": 0.0
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 2,
+            "films": 1,
+            "predicted": 0.3335730063637297,
+            "observed": 0.0
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 2,
+            "films": 2,
+            "predicted": 0.633416963779833,
+            "observed": 1.0
+          }
+        ]
+      },
+      "s3_no_film": {
+        "brier": 0.08443179846982382,
+        "log_loss": 0.32165472725802047,
+        "auc": 1.0,
+        "mae": null,
+        "bias": -0.026990156654002877,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 2,
+            "films": 2,
+            "predicted": 0.13232114140329487,
+            "observed": 0.0
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 2,
+            "films": 1,
+            "predicted": 0.3335730063637297,
+            "observed": 0.0
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 2,
+            "films": 2,
+            "predicted": 0.633416963779833,
+            "observed": 1.0
+          }
+        ]
+      },
+      "film": {
+        "brier": 0.305358898607654,
+        "log_loss": 0.9084791103455633,
+        "auc": 0.5,
+        "mae": 30.6,
+        "bias": -0.0749781253855133,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 2,
+            "films": 2,
+            "predicted": 0.0789719508714124,
+            "observed": 0.5
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 1,
+            "films": 1,
+            "predicted": 0.37180381636047655,
+            "observed": 0.0
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 3,
+            "films": 3,
+            "predicted": 0.5125054252597482,
+            "observed": 0.4
+          }
+        ]
+      },
+      "m2": {
+        "brier": 0.08195749999999999,
+        "log_loss": 0.3196629075865071,
+        "auc": 1.0,
+        "mae": null,
+        "bias": 0.0005000000000000115,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 1,
+            "films": 1,
+            "predicted": 0.09,
+            "observed": 0.0
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 2,
+            "films": 2,
+            "predicted": 0.25,
+            "observed": 0.0
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 1,
+            "films": 1,
+            "predicted": 0.405,
+            "observed": 0.0
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 2,
+            "films": 2,
+            "predicted": 0.6675,
+            "observed": 1.0
+          }
+        ]
+      },
+      "m3": {
+        "brier": 0.08195749999999999,
+        "log_loss": 0.3196629075865071,
+        "auc": 1.0,
+        "mae": null,
+        "bias": 0.0005000000000000115,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 1,
+            "films": 1,
+            "predicted": 0.09,
+            "observed": 0.0
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 2,
+            "films": 2,
+            "predicted": 0.25,
+            "observed": 0.0
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 1,
+            "films": 1,
+            "predicted": 0.405,
+            "observed": 0.0
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 2,
+            "films": 2,
+            "predicted": 0.6675,
+            "observed": 1.0
+          }
+        ]
+      }
+    }
+  },
+  "both_warm": {
+    "films": 99,
+    "contracts": 163,
+    "models": {
+      "market": {
+        "brier": 0.20705744949494947,
+        "log_loss": 0.5930822946694049,
+        "auc": 0.673857276119403,
+        "mae": 14.08108585858586,
+        "bias": 0.10366161616161615,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 17,
+            "films": 17,
+            "predicted": 0.1362962962962963,
+            "observed": 0.0
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 33,
+            "films": 31,
+            "predicted": 0.2969047619047619,
+            "observed": 0.23809523809523808
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 80,
+            "films": 66,
+            "predicted": 0.49081521739130435,
+            "observed": 0.44565217391304346
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 33,
+            "films": 32,
+            "predicted": 0.6275675675675675,
+            "observed": 0.35135135135135137
+          }
+        ]
+      },
+      "s3": {
+        "brier": 0.19747314755983195,
+        "log_loss": 0.558599825746858,
+        "auc": 0.6840018656716417,
+        "mae": null,
+        "bias": 0.0031851343053385254,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 37,
+            "films": 35,
+            "predicted": 0.09098570791456563,
+            "observed": 0.017857142857142856
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 59,
+            "films": 55,
+            "predicted": 0.3174323038764262,
+            "observed": 0.5072463768115942
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 58,
+            "films": 50,
+            "predicted": 0.496033238877683,
+            "observed": 0.36507936507936506
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 9,
+            "films": 9,
+            "predicted": 0.6382533932473907,
+            "observed": 0.5
+          }
+        ]
+      },
+      "s3_no_film": {
+        "brier": 0.20158610303036287,
+        "log_loss": 0.5673660784787813,
+        "auc": 0.6696012126865672,
+        "mae": null,
+        "bias": -0.006561385382279472,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 39,
+            "films": 37,
+            "predicted": 0.09254000721950392,
+            "observed": 0.05172413793103448
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 58,
+            "films": 55,
+            "predicted": 0.31057661790978,
+            "observed": 0.47058823529411764
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 61,
+            "films": 53,
+            "predicted": 0.49321008405499106,
+            "observed": 0.3939393939393939
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 5,
+            "films": 5,
+            "predicted": 0.6104082850138306,
+            "observed": 0.5
+          }
+        ]
+      },
+      "film": {
+        "brier": 0.32782045129520565,
+        "log_loss": 1.0329929360276227,
+        "auc": 0.4590718283582089,
+        "mae": 19.0422437731422,
+        "bias": 0.12112878431232954,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 35,
+            "films": 25,
+            "predicted": 0.08350052954737708,
+            "observed": 0.375
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 35,
+            "films": 27,
+            "predicted": 0.3085644543232349,
+            "observed": 0.3333333333333333
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 42,
+            "films": 36,
+            "predicted": 0.5038414365809573,
+            "observed": 0.29411764705882354
+          },
+          {
+            "low": 0.6,
+            "high": 0.8,
+            "contracts": 27,
+            "films": 23,
+            "predicted": 0.6892316525397973,
+            "observed": 0.27586206896551724
+          },
+          {
+            "low": 0.8,
+            "high": 1.0,
+            "contracts": 24,
+            "films": 17,
+            "predicted": 0.9047191287395836,
+            "observed": 0.32142857142857145
+          }
+        ]
+      },
+      "m2": {
+        "brier": 0.20067872958443578,
+        "log_loss": 0.5662056258639213,
+        "auc": 0.6736240671641791,
+        "mae": null,
+        "bias": -0.02212607558179155,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 43,
+            "films": 41,
+            "predicted": 0.09863736231486821,
+            "observed": 0.06451612903225806
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 62,
+            "films": 57,
+            "predicted": 0.30906077813077387,
+            "observed": 0.4722222222222222
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 58,
+            "films": 52,
+            "predicted": 0.4882991335291833,
+            "observed": 0.40625
+          }
+        ]
+      },
+      "m3": {
+        "brier": 0.2001225815664509,
+        "log_loss": 0.5653070822965192,
+        "auc": 0.6775886194029851,
+        "mae": null,
+        "bias": -0.019480810636534462,
+        "reliability": [
+          {
+            "low": 0.0,
+            "high": 0.2,
+            "contracts": 42,
+            "films": 40,
+            "predicted": 0.10033766013164064,
+            "observed": 0.04918032786885246
+          },
+          {
+            "low": 0.2,
+            "high": 0.4,
+            "contracts": 65,
+            "films": 60,
+            "predicted": 0.3119013667704095,
+            "observed": 0.48
+          },
+          {
+            "low": 0.4,
+            "high": 0.6,
+            "contracts": 56,
+            "films": 50,
+            "predicted": 0.49402580190573187,
+            "observed": 0.4032258064516129
+          }
+        ]
+      }
+    }
+  },
+  "method": "First eligible A2 orders only. Each film has unit weight split across strikes. YES outcomes, natural logs, bias equals prediction minus outcome. Score MAE only for the direct film and market means. Statistical dependence remains within films and weeks. Warm means the film model was fit. Both warm also requires a fitted S3 calibration.",
+  "training": "Expanding windows, no random split. Film fits use all eligible settled labels at the same horizon, starting at ten films and refreshing after six additional settlements. Cold film fallback uses Beta moments 60 and 22. S3 fits all prior settled nonfestival T7 contracts, minimum 25 with both classes. Before that, logit intercept is -0.15 with unit market slope. The no-film refit zeros the film-to-market mean difference in both training and scoring. This retrospective comparison is not a fresh forward holdout."
+}

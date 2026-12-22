@@ -1,5 +1,96 @@
 # Rotten Tomatoes Prediction Market Quant Strategy
 
+## Current paper desk
+
+Open the [local dashboard](http://127.0.0.1:3000). A2 is primary. Price, S3-NO and T21 each have their own $10,000 account, as does A2. They share public KXRT quotes and can enter a film once per strategy between 14 and 5 days before close. Each eligible NO costs 35–92¢, with a spread of at most 6¢. A2 splits up to 3% of equity across the two qualifying strikes closest to 50¢. Price and T21 screen A2 with price history and, for T21, a dated film article. S3-NO chooses and sizes its own strikes.
+
+The scanner requires an explicit zero critic count on a matching Rotten Tomatoes page. Festival metadata is optional and can be missing. Quotes are observations. Paper fills assume sufficient size even when displayed depth is smaller. Fees count toward locked cash. Equity shows realized results and carries open positions at cost until a confirmed binary settlement.
+
+Run from the project root with the research environment. Use `python scripts/four_scanner.py report` to read balances, `preview` to inspect current signals, or `scan` to record decisions and settlements. The local Codex schedule runs `daily` at 10:05 am Eastern while the device is available. It skips a UTC date already scanned. Manual refresh can add new eligible films. Missed observations are never backdated. The API reads `data/four_paper.sqlite3` at `GET /api/four`. The refresh button uses `POST /api/four/scan`. Back up this local database separately. No real orders are submitted.
+
+See [execution and strategy stress tests](FOUR_STRESS.md). To rebuild the current notebook after the early study, run `python scripts/four_stress.py`, `python scripts/four_shuffle.py`, then `python scripts/publish_research.py`. Earlier paper cohorts are separate and keep their original settings.
+
+**[Start here · Seven reports and a visual guide](research_guide.html)** · [Current study](phase6_independent_validation.html) · [Local dashboard](http://127.0.0.1:3000)
+
+## Does earlier film information help predict YES overpricing?
+
+A YES contract that pays $1 above a score of 70 expires worthless at exactly 70. The direct model learns the difference between the quoted YES midpoint and the eventual payout. It predicts this gap using price alone or price and five measures of film coverage from [dated Wikipedia snapshots](data/early/features.json). T21 and T30 mean 21 and 30 days before market close. The trading window remains 14 to 5 days before close.
+
+Each rule starts with $10,000. A2 splits up to 3% of the account across the two NO offers nearest 50¢. The direct rules start with A2, then require a predicted edge of at least 3¢ after estimated fees and the cost of crossing the spread once 20 earlier films have settled. Ridge regression uses a fixed penalty of 20 and scales inputs from training data only. Each training film has equal total weight across days and strikes. The price-only comparison isolates the value of the article features. See the [results and order history](data/early.json).
+
+The [revision audit](data/early/identities.json) identified links to earlier versions of Nosferatu and I Know What You Did Last Summer. The early snapshots use the correct films. Historical A2 and S3-NO results remain frozen for comparison. These are historical tests, with no untouched strategy-level holdout. Market candles do not verify actual fills or review status.
+
+After generating the expanded replay and its overlays, run `python scripts/early_features.py` to collect dated inputs or reuse the saved snapshots. Run `python scripts/early_study.py`, then `python scripts/publish_research.py` and `python scripts/check_phase6.py`. For an offline replay, `python scripts/rebuild_research.py` uses the saved snapshots.
+
+## Can the film forecast improve A2?
+
+The earlier A2 experiment tested three sizing rules. Light, Half and Steps only change order size. S3-NO can choose different strikes and dates because it screens for NO before entry. The [replay](data/overlays.json) includes constant-size controls and an S3-NO refit without film inputs.
+
+The [forecast audit](data/overlay_metrics.json) evaluates the same A2 trades for every model, giving each film equal weight. Training uses earlier settlements. We reused this historical sample to develop rules, so the strategy comparisons remain exploratory. No live order settings changed.
+
+After the daily replay, run `python scripts/overlay_forecasts.py`, `python scripts/run_overlays.py`, `python scripts/publish_research.py` and `python scripts/check_phase6.py` in order. The research rebuild runs these steps automatically.
+
+## Daily S3-Pure reconstruction
+
+Start with the [notebook and strategy key](phase6_independent_validation.html) or the [dashboard](http://127.0.0.1:3000) under OOS Backtest. The [five ledgers](data/dynamic.json) use the first qualifying daily scan from T−14 through T−5, one entry per film and a $10,000 starting balance each. All require 35–92¢ execution prices and a spread no wider than 6¢. We assume sufficient liquidity at the quoted price.
+
+| Key | Contract choice | Per-film risk |
+|---|---|---|
+| A1 | NO nearest 50¢ | 3% |
+| A2 | Up to two nearest NO strikes | 3% shared equally |
+| S3-1 | Highest estimated return after fees, either side | 0.15 Kelly, capped at 3% |
+| S3-2 | Up to two ranked strikes | 0.15 Kelly per strike, scaled to 3% combined |
+| S3-L | Same ranking, leverage stress test | Independent 3% caps, up to 6% combined |
+
+S3 requires at least 3¢ of estimated edge after fees. Historical review checks are unavailable. The [input audit](data/dynamic_inputs.json) documents the proxy and omitted features. The live scanner still requires verified review status. To rerun this study with the local datasets, run `python scripts/dynamic_inputs.py`, `python scripts/run_dynamic.py`, `python scripts/publish_research.py` and `python scripts/check_phase6.py` in order.
+
+### 2026 historical coverage
+
+The five daily strategies use a [separate Kalshi archive](data/backfill/kalshi/README.md). The [earlier ledger](data/backfill/before/dynamic.json) preserves the pre-recovery comparison. The older fixed-horizon experiments and prospective paper cohort retain their original inputs. See [source and festival checks](BECKER.md).
+
+To collect the supplement from scratch, run the scripts in this order with the research environment activated.
+
+1. `python scripts/backfill_kalshi.py`
+2. `python scripts/backfill_festivals.py`
+3. `python scripts/backfill_production.py`
+4. `python scripts/backfill_revisions.py`
+
+Keep the local pre-recovery parquet in `data/backfill/before` for the monthly comparison. The API partition changes with time. Use the saved exports and hashes for an exact replay.
+
+## Size the same NO trades at $10,000
+
+The [Phase 6 report](phase6_independent_validation.html) starts with the original fade. The [first backtest](https://github.com/yuvipaloozie/RT-pred-market-trading/blob/ca0865a/scripts/phase0_analysis.py#L434-L539) divided $1 across a film’s eligible strikes. The midrange rule used 30–70¢ YES midpoints. Phase 3’s blind benchmark picked one midpoint nearest 50¢. The separate Portfolio A from commit `13282a8` picks a NO ask nearest 50¢ in the 35–92¢ range with a 6¢ spread limit. The later S3-Pure model could trade either side. The sizing study keeps A’s contracts and entry times fixed.
+
+Run `python scripts/sizing_study.py` after the veto study and before publishing. The [results](data/sizing.json) compare 3% per film with three cuts based on the model’s disagreement. The flat comparisons use the observed average fraction afterward. They help separate model timing from a smaller risk budget. No change to paper orders.
+
+## Strategy A and the film model at $10,000
+
+Open the [Phase 6 notebook](notebooks/phase6_independent_validation.ipynb), [HTML report](phase6_independent_validation.html) or **OOS Backtest**. The [veto study](data/veto.json) asks whether the film model should skip a trade when it values NO more than 0¢, 10¢, 20¢, 30¢ or 40¢ below the estimated cost including fees. The model cannot switch contracts. A cold start always passes.
+
+With seven days to close, A ended at $14,914.53. The 20¢ filter ended at $12,609.72. It skipped ten winners and two losses. All orders in this simulation filled at the quoted price with a 3% risk ceiling per film. We have no historical evidence that staggered orders could achieve that price. The notebook compares the 20¢ filter with random skips and repeats the comparison after dropping each film in turn. All results reuse historical data.
+
+Run `python scripts/veto_study.py` against the existing point-in-time forecasts, followed by `python scripts/sizing_study.py`, `python scripts/publish_research.py` and `python scripts/check_phase6.py` to refresh and verify the report.
+
+## Earlier four strategies at $10,000 with a 100-contract cap
+
+Open [the comparison](phase6_independent_validation.html) or select **OOS Backtest** on the dashboard. All four accounts consider the same NO contract. A buys it. B needs a 3¢ edge after fees using past market calibration. C and D let the independent film model veto A or B. The earlier Phase 6 research and its registered forward paper study remain separate.
+
+The [decision and trade file](data/variants.json) records all four horizons, vetoes, fills and weekly comparisons. The [film forecasts](data/fundamental_pit.json) include the training cutoff and feature coverage. The replay assumes up to 100 contracts at the quoted price. It does not use order flow as a signal.
+
+## Current research · Phase 6
+
+[Read the before-and-after comparison](PHASE6.md) or open [the latest replay](phase6_independent_validation.html). The [Becker coverage note](BECKER.md) explains which questions trade prints can answer.
+
+The dashboard reads `data/phase6.json` and the separate forward paper report. The $2,500 replay uses simulated liquidity. The forward study uses $1,000 paper accounts. Neither sends real orders. No strategy has cleared the prospective test.
+
+With the local research inputs present, install the package with `python -m pip install -e ".[research,dev]"`. Run `python scripts/rebuild_research.py` for the replay and ML checks. Add `--full` to rebuild the older research from the stored snapshots and publish every notebook. The public checkout omits raw datasets. Preserve the frozen inputs and code during the prospective study.
+
+Start the API with `python scripts/run_api_server.py`. In `dashboard`, run `npm ci` and `npm run dev -- --hostname 127.0.0.1`. Open [the local desk](http://127.0.0.1:3000). Manual scans now update the four-account ledger. The earlier registered study uses `scripts/phase6_forward.py` and a separate database. Run `python scripts/phase6_forward.py report` to refresh that summary without a new scan.
+
+## Earlier research · Phases 0 through 5
+
+The sections below preserve the earlier research record. Their performance claims, model descriptions and capital assumptions have been superseded by Phase 6.
+
 A point-in-time research and trading framework for Rotten Tomatoes (RT) Tomatometer prediction markets on Kalshi and Polymarket. It reconstructs market-implied score distributions from binary strike ladders, models pre-embargo fundamental priors and post-embargo Bayesian updates, and evaluates net-of-fee expected value (EV) under movie-clustered inference.
 
 ![Python](https://img.shields.io/badge/Python-3.11--3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)

@@ -18,8 +18,14 @@ interface PaperLedgerViewProps {
   upcomingEvents: UpcomingEvent[];
 }
 
+type LedgerSleeveId =
+  | "S3_PURE_2STRIKE"
+  | "S3_PURE_1STRIKE"
+  | "PORT_A_FILTERED_NO"
+  | "PORT_B_MARKET_CAL";
+
 export function PaperLedgerView({ orders, upcomingEvents }: PaperLedgerViewProps) {
-  const [sleeveFilter, setSleeveFilter] = useState<"S3_PURE_2STRIKE" | "S3_PURE_1STRIKE">("S3_PURE_2STRIKE");
+  const [sleeveFilter, setSleeveFilter] = useState<LedgerSleeveId>("S3_PURE_2STRIKE");
   const [statusFilter, setStatusFilter] = useState<"all" | "open" | "won" | "lost">("all");
   const [sortBy, setSortBy] = useState<"newest" | "edge" | "close">("newest");
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
@@ -74,36 +80,20 @@ export function PaperLedgerView({ orders, upcomingEvents }: PaperLedgerViewProps
           <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
             Paper ledger
           </h2>
-          <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5 text-[12px]">
-            <button
-              type="button"
-              onClick={() => {
-                setSleeveFilter("S3_PURE_2STRIKE");
-                setExpandedOrderId(null);
-              }}
-              className={`rounded-md px-3 py-1 font-medium transition-colors ${
-                sleeveFilter === "S3_PURE_2STRIKE"
-                  ? "bg-[#0d0f12] text-white dark:bg-white dark:text-[#0d0f12]"
-                  : "text-[var(--ink-secondary)]"
-              }`}
-            >
-              S3-Pure 2-Strike
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSleeveFilter("S3_PURE_1STRIKE");
-                setExpandedOrderId(null);
-              }}
-              className={`rounded-md px-3 py-1 font-medium transition-colors ${
-                sleeveFilter === "S3_PURE_1STRIKE"
-                  ? "bg-[#0d0f12] text-white dark:bg-white dark:text-[#0d0f12]"
-                  : "text-[var(--ink-secondary)]"
-              }`}
-            >
-              1-Strike Shadow
-            </button>
-          </div>
+          <select
+            aria-label="Filter by sleeve"
+            value={sleeveFilter}
+            onChange={(e) => {
+              setSleeveFilter(e.target.value as LedgerSleeveId);
+              setExpandedOrderId(null);
+            }}
+            className="h-8 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[12px] font-medium text-[var(--ink)] "
+          >
+            <option value="S3_PURE_2STRIKE">S3-Pure 2-Strike (Primary)</option>
+            <option value="S3_PURE_1STRIKE">S3-Pure 1-Strike (Shadow)</option>
+            <option value="PORT_A_FILTERED_NO">Port A · Filtered NO</option>
+            <option value="PORT_B_MARKET_CAL">Port B · M2 Market Cal</option>
+          </select>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -112,6 +102,7 @@ export function PaperLedgerView({ orders, upcomingEvents }: PaperLedgerViewProps
               <button
                 key={p.id}
                 type="button"
+                aria-pressed={statusFilter === p.id}
                 onClick={() => setStatusFilter(p.id)}
                 className={`rounded-md px-3 py-1 text-[12px] font-medium transition-colors ${
                   statusFilter === p.id
@@ -128,7 +119,7 @@ export function PaperLedgerView({ orders, upcomingEvents }: PaperLedgerViewProps
             aria-label="Sort paper orders"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as "newest" | "edge" | "close")}
-            className="h-8 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[12px] font-medium text-[var(--ink)] focus:outline-none"
+            className="h-8 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[12px] font-medium text-[var(--ink)] "
           >
             <option value="newest">Sort: Recent</option>
             <option value="edge">Sort: Highest edge</option>
@@ -149,12 +140,12 @@ export function PaperLedgerView({ orders, upcomingEvents }: PaperLedgerViewProps
           <table className="w-full min-w-[920px] text-left text-[13px]">
             <thead>
               <tr className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-[11px] font-medium text-[var(--ink-muted)]">
-                <th className="py-3 pl-4 pr-3">Film / Close</th>
+                <th className="py-3 pl-4 pr-3">Film / Release</th>
                 <th className="py-3 px-2">Contract</th>
                 <th className="py-3 px-2">Model</th>
-                <th className="py-3 px-2">Taker (+Fee)</th>
-                <th className="py-3 px-2">Maker</th>
-                <th className="py-3 px-2">Edge (T / M)</th>
+                <th className="py-3 px-2">Price + fee</th>
+                <th className="py-3 px-2">Maker estimate</th>
+                <th className="py-3 px-2">Edge (taker / maker)</th>
                 <th className="py-3 px-2">Stake</th>
                 <th className="py-3 px-2">Window</th>
                 <th className="py-3 pl-2 pr-4 text-right">Status</th>
@@ -185,9 +176,10 @@ export function PaperLedgerView({ orders, upcomingEvents }: PaperLedgerViewProps
                             )}
                           </span>
                           <div>
-                            <div className="font-semibold text-[var(--ink)]">
+                            <button type="button" aria-expanded={isExpanded}
+                              className="text-left font-semibold text-[var(--ink)] hover:underline">
                               {o.movie_title}
-                            </div>
+                            </button>
                             <div className="text-[11px] text-[var(--ink-muted)]">
                               {o.release_date || "TBD"}
                             </div>
@@ -202,7 +194,7 @@ export function PaperLedgerView({ orders, upcomingEvents }: PaperLedgerViewProps
                               : "bg-[var(--positive-bg)] text-[var(--positive)]"
                           }`}
                         >
-                          {o.side} &gt;{o.strike}%
+                          {o.side} {o.side === "NO" ? "≤" : ">"}{o.strike}%
                         </span>
                       </td>
                       <td className="py-3.5 px-2 font-medium text-[var(--ink)]">
@@ -221,8 +213,18 @@ export function PaperLedgerView({ orders, upcomingEvents }: PaperLedgerViewProps
                         {fmtSignedCents(o.taker_edge)} / {fmtSignedCents(o.maker_edge)}
                       </td>
                       <td className="py-3.5 px-2">
-                        <div className="font-semibold text-[var(--ink)]">
-                          {fmtUsd(o.stake_usd)}
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-semibold text-[var(--ink)]">
+                            {fmtUsd(o.stake_usd)}
+                          </span>
+                          {o.low_depth && (
+                            <span
+                              title={`Orderbook depth cap: ${o.executable_qty ?? "--"} / ${o.requested_qty ?? "--"} contracts (${o.fill_ratio !== null && o.fill_ratio !== undefined ? fmtPct(o.fill_ratio, 0) : "--"} fill)`}
+                              className="rounded bg-[var(--warning-bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--warning)]"
+                            >
+                              Low depth
+                            </span>
+                          )}
                         </div>
                         <div className="text-[11px] text-[var(--ink-muted)]">
                           {o.n_contracts_taker.toFixed(1)}x ({fmtPct(o.stake_frac, 1)})
@@ -298,11 +300,11 @@ export function PaperLedgerView({ orders, upcomingEvents }: PaperLedgerViewProps
                                     <tr className="border-b border-[var(--border)] text-[11px] font-medium text-[var(--ink-muted)]">
                                       <th className="py-2 pl-3 pr-2">Strike</th>
                                       <th className="py-2 px-2">YES Bid / Ask</th>
-                                      <th className="py-2 px-2">Regime A</th>
+                                      <th className="py-2 px-2">Model YES</th>
                                       <th className="py-2 px-2">Side</th>
                                       <th className="py-2 px-2">Taker (Edge)</th>
-                                      <th className="py-2 px-2">EV ROI</th>
-                                      <th className="py-2 px-2">Maker (Edge)</th>
+                                      <th className="py-2 px-2">Expected return</th>
+                                      <th className="py-2 px-2">Maker estimate (edge)</th>
                                       <th className="py-2 pl-2 pr-3 text-right">Status</th>
                                     </tr>
                                   </thead>

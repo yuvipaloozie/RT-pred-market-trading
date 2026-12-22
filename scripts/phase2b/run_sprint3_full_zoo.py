@@ -1,11 +1,10 @@
-"""Phase 2b — Sprint 3: Cinephile vs. Mainstream Spread, Full 12-Model Tabular Zoo,
-Training/Learning Curves, Classification Metrics, OOF Beta Dispersion Calibration,
-and Final Head-to-Head Regime A (S3-Pure) Downstream Impact Check vs. v1.
+"""Fit the 12 Phase 2b models and save their out-of-sample predictions.
+
+Run finalize_sprint3.py next for the learning curves and strategy comparison.
 """
 
 from __future__ import annotations
 
-import json
 import math
 import sys
 import warnings
@@ -15,7 +14,7 @@ from typing import Any
 warnings.filterwarnings("ignore")
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / ".pylibs"))
+sys.path.append(str(ROOT / ".pylibs"))
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts" / "phase2b"))
 
@@ -51,14 +50,6 @@ from eval_harness import (
     read_parquet_duckdb,
     save_parquet_duckdb,
 )
-from rt_quant.backtest import (
-    brier_score,
-    logit,
-    movie_clustered_bss,
-    movie_clustered_crps_skill,
-    run_fractional_kelly_backtest,
-    sigmoid,
-)
 from rt_quant.features import FEATURE_COLUMNS
 from rt_quant.models import (
     BetaScoreDist,
@@ -72,11 +63,7 @@ from rt_quant.models import (
     RegimeADistributionalPrior,
     XGBoostDistributionalPrior,
     beta_from_mean_std,
-    calibrated_market_cdf_crps,
     combine_beta_mixture,
-    fit_market_anchored_logit,
-    market_ladder_crps,
-    market_ladder_to_beta,
 )
 from rt_quant.models.distributional_gbdt import compute_cohort_weights
 from rt_quant.models.gradient_boosted_priors import CAT_COLUMNS
@@ -402,128 +389,6 @@ def compute_learning_curves(df: pd.DataFrame, fcols: list[str], oos_ids: set[str
     return curves
 
 
-def eval_downstream_regime_a(
-    oos_df: pd.DataFrame,
-    snaps_all: pd.DataFrame,
-    mean_col: str,
-    label: str,
-) -> dict[str, Any]:
-    """Run exact Regime A (S3-Pure) market-anchored logit & clean-sleeve (35-92c) Kelly backtest."""
-    snaps_t7 = snaps_all[snaps_all["horizon_days"] == 7].copy()
-    snaps_t14 = snaps_all[snaps_all["horizon_days"] == 14].copy()
-    t14_map = dict(zip(snaps_t14["ticker"], snaps_t14["mid_price"].astype(float)))
-    snaps_t7["p_t14"] = snaps_t7["ticker"].map(t14_map)
-    snaps_t7["pre_drift_14_7"] = (snaps_t7["mid_price"] - snaps_t7["p_t14"]).fillna(0.0)
-
-    ladders_t7: dict[str, list[tuple[float, float]]] = {}
-    for mid, grp in snaps_t7.groupby("movie_id"):
-        ladders_t7[mid] = list(zip(grp["strike"].astype(float), grp["mid_price"].astype(float)))
-
-    past_X: list[list[float]] = []
-    past_y: list[int] = []
-    c_rows = []
-    crps_reg_a_list = []
-    crps_mkt_list = []
-
-    for _, row in oos_df.sort_values(["release_date", "movie_id"]).iterrows():
-        mid = row["movie_id"]
-        actual = float(row["actual_score"])
-        ladder = ladders_t7[mid]
-        mkt_dist = market_ladder_to_beta(ladder)
-        crps_mkt_list.append(market_ladder_crps(ladder, actual))
-
-        ens_diff_z = (float(row[mean_col]) - mkt_dist.mean_score) / 25.0
-        hype_div = float(np.clip(row.get("hype_base_divergence", 0.0), -3.0, 3.0))
-
-        if len(past_y) >= 25 and len(set(past_y)) == 2:
-            theta = fit_market_anchored_logit(
-                np.asarray(past_X, dtype=float),
-                np.asarray(past_y, dtype=float),
-                lam_intercept=2.0,
-                lam_slope=4.0,
-                lam_feats=14.0,
-            )
-            a_cal, b_cal, c_ens, c_hype, c_drift = float(theta[0]), float(np.clip(theta[1], 0.85, 1.90)), float(theta[2]), float(theta[3]), float(theta[4])
-        else:
-            a_cal, b_cal, c_ens, c_hype, c_drift = 0.0, 1.0, 0.0, 0.0, 0.0
-
-        m_snaps = snaps_t7[snaps_t7["movie_id"] == mid]
-        avg_drift = float(m_snaps["pre_drift_14_7"].mean()) if not m_snaps.empty else 0.0
-        extra_shift = c_ens * ens_diff_z + c_hype * hype_div + c_drift * avg_drift
-        crps_reg_a_list.append(calibrated_market_cdf_crps(ladder, actual, alpha=a_cal, beta=b_cal, extra_logit_shift=extra_shift))
-
-        for _, cr in m_snaps.iterrows():
-            st_k = float(cr["strike"])
-            p_m = float(cr["mid_price"])
-            c_dr_k = float(cr["pre_drift_14_7"])
-            p_cal_k = float(np.clip(sigmoid(a_cal + b_cal * logit(p_m) + c_ens * ens_diff_z + c_hype * hype_div + c_drift * c_dr_k), 0.005, 0.995))
-            y_k = int(actual > st_k)
-            c_rows.append({
-                "movie_id": mid,
-                "event_id": mid.split(":", 1)[1],
-                "title": row["title"],
-                "release_date": row["release_date"],
-                "close_ts": cr["close_ts"],
-                "ticker": cr["ticker"],
-                "strike": st_k,
-                "mid_price": p_m,
-                "yes_bid": float(cr["yes_bid"]),
-                "yes_ask": float(cr["yes_ask"]),
-                "spread": float(cr["spread"]),
-                "p_regime_a": p_cal_k,
-                "outcome": y_k,
-            })
-            past_X.append([logit(p_m), ens_diff_z, hype_div, c_dr_k])
-            past_y.append(y_k)
-
-    cdf = pd.DataFrame(c_rows)
-    bss = movie_clustered_bss(
-        cdf["outcome"].to_numpy(),
-        cdf["p_regime_a"].to_numpy(),
-        cdf["mid_price"].to_numpy(),
-        cdf["movie_id"].to_numpy(),
-        n_boot=2000,
-    )
-    crps_skill = movie_clustered_crps_skill(
-        np.asarray(crps_reg_a_list),
-        np.asarray(crps_mkt_list),
-        n_boot=2000,
-    )
-    # Full Kelly taker backtest + Clean-sleeve (35-92c) Kelly taker backtest
-    k_all, _ = run_fractional_kelly_backtest(
-        cdf,
-        prob_col="p_regime_a",
-        kelly_fraction=0.25,
-        min_edge=0.04,
-        max_bet_frac=0.05,
-        execution_mode="taker",
-        initial_bankroll=1000.0,
-    )
-    clean_df = cdf[(cdf["mid_price"] >= 0.35) & (cdf["mid_price"] <= 0.92)].copy()
-    k_clean, _ = run_fractional_kelly_backtest(
-        clean_df,
-        prob_col="p_regime_a",
-        kelly_fraction=0.25,
-        min_edge=0.04,
-        max_bet_frac=0.05,
-        execution_mode="taker",
-        initial_bankroll=1000.0,
-    )
-    return {
-        "label": label,
-        "brier_market": round(float(brier_score(cdf["outcome"], cdf["mid_price"])), 5),
-        "brier_regime_a": round(float(brier_score(cdf["outcome"], cdf["p_regime_a"])), 5),
-        "bss_point": round(float(bss["point"]), 4),
-        "bss_ci95": [round(float(bss["ci_low"]), 4), round(float(bss["ci_high"]), 4)],
-        "bss_p_gt0": round(float(bss["p_gt_zero"]), 4),
-        "crps_market": round(float(np.mean(crps_mkt_list)), 3),
-        "crps_regime_a": round(float(np.mean(crps_reg_a_list)), 3),
-        "crps_skill_point": round(float(crps_skill["point"]), 4),
-        "kelly_all": k_all,
-        "kelly_clean_35_92": k_clean,
-    }
-
-
 def main() -> None:
     df, c_audit = build_sprint3_dataset()
     save_parquet_duckdb(df, DATA_P2B / "sprint3_features.parquet")
@@ -734,36 +599,9 @@ def main() -> None:
     oos_out["v2_tau"] = taus
     save_parquet_duckdb(oos_out, DATA_P2B / "sprint3_zoo_oos.parquet")
 
-    # Compute proper boosting & sample-size learning curves
-    print("\nComputing boosting iteration & sample-size learning curves...", flush=True)
-    lcurves = compute_learning_curves(df, fcols_v2, kalshi_mids)
-
-    # Final Head-to-Head Downstream Regime A (S3-Pure) Impact Check vs v1
-    print("Running head-to-head Regime A (S3-Pure) downstream impact check vs v1...", flush=True)
-    reg_a_v1 = eval_downstream_regime_a(oos_out, wh["snaps"], "v1_mean", "Regime A (v1 Base-Rate)")
-    reg_a_v2 = eval_downstream_regime_a(oos_out, wh["snaps"], "v2_mean", "Regime A (v2 Base-Rate)")
-
-    print("\n=== DOWNSTREAM REGIME A (S3-PURE) IMPACT CHECK (v1 vs v2) ===")
-    for ra in (reg_a_v1, reg_a_v2):
-        kc = ra["kelly_clean_35_92"]
-        print(
-            f"  {ra['label']:26s} | Brier={ra['brier_regime_a']:.5f} (BSS={ra['bss_point']:+.4f}, p={ra['bss_p_gt0']:.3f}) "
-            f"| CRPS={ra['crps_regime_a']:.3f} (Skill={ra['crps_skill_point']:+.4f}) "
-            f"| Clean 35-92c: n={kc['n_trades']}, WR={kc['win_rate']:.1%}, NetPnL=${kc['net_pnl']:+.1f}, ROI={kc['roi_on_staked']:+.1%}"
-        )
-
-    final_payload = {
-        "cinephile_audit": c_audit,
-        "best_v2_ensemble": best_ens_name,
-        "n_features_v2_num": len(fcols_v2),
-        "n_features_v2_cat": len(CAT_COLUMNS),
-        "zoo_metrics": zoo_metrics,
-        "learning_curves": lcurves,
-        "regime_a_v1": reg_a_v1,
-        "regime_a_v2": reg_a_v2,
-    }
-    (DATA_P2B / "sprint3_final_results.json").write_text(json.dumps(final_payload, indent=2), encoding="utf-8")
-    print("\nSaved data/phase2b/sprint3_final_results.json and sprint3_zoo_oos.parquet")
+    # The shared finalizer consumes this checkpoint and the Sprint 2 benchmark.
+    # Keep the expensive fit resumable if a downstream report fails.
+    print("Saved sprint3_zoo_oos.parquet. Run finalize_sprint3.py for calibration and downstream tests.")
 
 
 if __name__ == "__main__":

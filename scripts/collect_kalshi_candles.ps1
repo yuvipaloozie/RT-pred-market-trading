@@ -1,6 +1,11 @@
+param([switch]$Backfill)
 $mkts = Get-Content "data\kalshi_rt_markets.json" -Raw | ConvertFrom-Json
-$fin = $mkts | Where-Object { ($_.status -eq "finalized" -or $_.status -eq "settled") -and ([double]$_.volume_fp -gt 100) }
-Write-Output "Fetching daily candlesticks for $($fin.Count) finalized markets (vol>100)..."
+$fin = $mkts | Where-Object { $_.status -in "finalized","settled" }
+if ($Backfill) {
+    $saved = (Get-Content data/kalshi_rt_candles.jsonl | ConvertFrom-Json).ticker
+    $fin = $fin | Where-Object { $_.ticker -notin $saved }
+}
+Write-Output "Fetching $($fin.Count) finalized contracts"
 
 $pool = [RunspaceFactory]::CreateRunspacePool(1, 10)
 $pool.Open()
@@ -74,7 +79,7 @@ foreach ($m in $fin) {
 }
 
 $outPath = "$PWD\data\kalshi_rt_candles.jsonl"
-if (Test-Path $outPath) { Remove-Item $outPath -Force }
+if ($Backfill) { $outPath = "$PWD/data/phase6_extra_candles.jsonl" }
 $writer = New-Object System.IO.StreamWriter($outPath, $false, [System.Text.Encoding]::UTF8)
 
 $done = 0
@@ -105,4 +110,4 @@ $writer.Flush()
 $writer.Close()
 $pool.Close()
 $pool.Dispose()
-Write-Output "DONE: Collected $done ($withCandles with candles, $timedOut timedOut) -> data\kalshi_rt_candles.jsonl"
+Write-Output "Collected $done ($withCandles with candles, $timedOut timed out) -> $outPath"

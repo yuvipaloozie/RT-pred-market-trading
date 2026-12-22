@@ -65,6 +65,8 @@ export function embargoLabel(status: string | null | undefined): {
       return { text: "Watchlist (>14d)", tone: "neutral" };
     case "POST_EMBARGO_RT_LIVE":
       return { text: "Post-Embargo (RT Live)", tone: "negative" };
+    case "RT_UNVERIFIED":
+      return { text: "RT Unverified (Blocked)", tone: "warning" };
     case "FESTIVAL_REGIME_B":
       return { text: "Festival → Regime B", tone: "warning" };
     case "EMBARGO_IMMINENT":
@@ -80,6 +82,8 @@ export function rejectLabel(reason: string): string {
   switch (reason) {
     case "rt_reviews_live":
       return "RT reviews live";
+    case "rt_status_unverified":
+      return "RT unverified";
     case "festival_regime_b":
       return "Festival → B";
     case "too_early_watchlist":

@@ -18,14 +18,13 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PYLIBS = os.path.join(ROOT, ".pylibs")
 if os.path.isdir(PYLIBS) and PYLIBS not in sys.path:
-    sys.path.insert(0, PYLIBS)
+    sys.path.append(PYLIBS)
 
 import nbformat
-from nbclient import NotebookClient
 
 NB_PATH = os.path.join(ROOT, "notebooks", "phase0_5b_companion_verticals_eda.ipynb")
 HTML_PATH = os.path.join(ROOT, "phase0_5b_companion_verticals_eda.html")
-ARTIFACT_PLOTS = r"C:\Users\tripayuv\.gemini\antigravity\brain\bdb93319-7c6a-452d-8df4-eaaa7a136637\phase0_5b_plots"
+ARTIFACT_PLOTS = os.path.join(ROOT, "assets", "phase0_5b_plots")
 
 CELLS = []
 
@@ -73,7 +72,7 @@ from collections import defaultdict
 ROOT = os.path.abspath(os.path.join(os.getcwd(), "..")) if os.path.basename(os.getcwd()) == "notebooks" else os.getcwd()
 PYLIBS = os.path.join(ROOT, ".pylibs")
 if os.path.isdir(PYLIBS) and PYLIBS not in sys.path:
-    sys.path.insert(0, PYLIBS)
+    sys.path.append(PYLIBS)
 
 import numpy as np
 import pandas as pd

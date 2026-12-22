@@ -44,6 +44,19 @@ function SplitUsd({ value, size = "lg" }: { value: number; size?: "lg" | "md" })
   );
 }
 
+type SleeveId =
+  | "S3_PURE_2STRIKE"
+  | "S3_PURE_1STRIKE"
+  | "PORT_A_FILTERED_NO"
+  | "PORT_B_MARKET_CAL";
+
+const SLEEVE_LABELS: Record<SleeveId, { short: string; tag: string }> = {
+  S3_PURE_2STRIKE: { short: "S3-Pure 2-Strike (Primary)", tag: "2-STRIKE PURE" },
+  S3_PURE_1STRIKE: { short: "S3-Pure 1-Strike (Shadow)", tag: "1-STRIKE SHADOW" },
+  PORT_A_FILTERED_NO: { short: "Port A · Filtered NO", tag: "PORT A NO" },
+  PORT_B_MARKET_CAL: { short: "Port B · M2 Market Cal", tag: "PORT B M2" },
+};
+
 export function KovaultOverview({
   portfolio,
   sleeves,
@@ -53,10 +66,11 @@ export function KovaultOverview({
   onCheckSettlements,
   onNavigate,
 }: KovaultOverviewProps) {
-  const [activeSleeve, setActiveSleeve] = useState<"S3_PURE_2STRIKE" | "S3_PURE_1STRIKE">("S3_PURE_2STRIKE");
+  const [activeSleeve, setActiveSleeve] = useState<SleeveId>("S3_PURE_2STRIKE");
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  const activePortfolio = sleeves?.[activeSleeve] || portfolio;
+  const available = activeSleeve === "S3_PURE_2STRIKE" || Boolean(sleeves?.[activeSleeve]);
+  const activePortfolio = available && sleeves?.[activeSleeve] || portfolio;
   const sleeveOrders = useMemo(
     () => paperOrders.filter((o) => (o.sleeve_id || "S3_PURE_2STRIKE") === activeSleeve),
     [paperOrders, activeSleeve]
@@ -73,7 +87,7 @@ export function KovaultOverview({
       running = Number((running + (o.pnl_taker_usd ?? 0)).toFixed(2));
       pts.push({
         label: (o.settled_at || o.created_at).slice(5, 10),
-        title: `${o.movie_title} (${o.side} >${o.strike}%)`,
+        title: `${o.movie_title} (${o.side} ${o.side === "NO" ? "≤" : ">"}${o.strike}%)`,
         value: running,
         pnl: o.pnl_taker_usd ?? 0,
       });
@@ -154,6 +168,10 @@ export function KovaultOverview({
   ].sort((a, b) => b.count - a.count);
 
   const diameterFor = (pct: number) => Math.round(52 + (pct / 100) * 56);
+
+  if (!available) return <button onClick={() => setActiveSleeve("S3_PURE_2STRIKE")}>
+    Selected sleeve unavailable. Return to primary.
+  </button>;
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -334,7 +352,7 @@ export function KovaultOverview({
               <div className="flex justify-between">
                 <span>Sizing</span>
                 <span className="font-semibold text-[var(--ink)]">
-                  {activePortfolio.kelly_mult}x · {fmtPct(activePortfolio.max_movie_risk_pct, 0)} cap
+                  {activePortfolio.sizing_method === "flat" ? "Flat" : activePortfolio.kelly_mult + "× Kelly"} · {fmtPct(activePortfolio.max_movie_risk_pct, 0)} cap
                 </span>
               </div>
             </div>
@@ -350,30 +368,21 @@ export function KovaultOverview({
               <h2 className="text-[15px] font-semibold text-[var(--ink)]">
                 Paper Account
               </h2>
-              <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-0.5 text-[11px]">
-                <button
-                  type="button"
-                  onClick={() => setActiveSleeve("S3_PURE_2STRIKE")}
-                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    activeSleeve === "S3_PURE_2STRIKE"
-                      ? "bg-[#0d0f12] text-white dark:bg-white dark:text-[#0d0f12]"
-                      : "text-[var(--ink-secondary)]"
-                  }`}
-                >
-                  S3-Pure 2-Strike
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveSleeve("S3_PURE_1STRIKE")}
-                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    activeSleeve === "S3_PURE_1STRIKE"
-                      ? "bg-[#0d0f12] text-white dark:bg-white dark:text-[#0d0f12]"
-                      : "text-[var(--ink-secondary)]"
-                  }`}
-                >
-                  1-Strike Shadow
-                </button>
-              </div>
+              <select
+                aria-label="Select paper sleeve"
+                value={activeSleeve}
+                onChange={(e) => {
+                  setActiveSleeve(e.target.value as SleeveId);
+                  setHoveredIdx(null);
+                }}
+                className="h-8 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 text-[12px] font-medium text-[var(--ink)] "
+              >
+                {(Object.keys(SLEEVE_LABELS) as SleeveId[]).map((sid) => (
+                  <option disabled={sid !== "S3_PURE_2STRIKE" && !sleeves?.[sid]} key={sid} value={sid}>
+                    {SLEEVE_LABELS[sid].short}
+                  </option>
+                ))}
+              </select>
             </div>
             <button
               type="button"
@@ -396,7 +405,7 @@ export function KovaultOverview({
             >
               <div className="flex items-center justify-between text-[11px] font-semibold opacity-80">
                 <span>Paper Bankroll</span>
-                <span>{activeSleeve === "S3_PURE_2STRIKE" ? "2-STRIKE PURE" : "1-STRIKE SHADOW"}</span>
+                <span>{SLEEVE_LABELS[activeSleeve].tag}</span>
               </div>
               <div className="my-4">
                 <SplitUsd value={activePortfolio.current_bankroll_taker} size="md" />
@@ -422,7 +431,7 @@ export function KovaultOverview({
                 <SplitUsd value={activePortfolio.realized_pnl_taker} size="md" />
               </div>
               <div className="flex items-center justify-between text-[11px] font-medium opacity-80 tabular-nums">
-                <span>Maker {fmtSignedUsd(activePortfolio.realized_pnl_maker)}</span>
+                <span>Taker fills only</span>
                 <span>Net fee</span>
               </div>
             </div>
@@ -547,7 +556,7 @@ export function KovaultOverview({
                           )}
                         </div>
                         <div className="truncate text-[11px] text-[var(--ink-muted)] tabular-nums">
-                          {o.side} &gt;{o.strike}% · Taker {fmtCents(o.taker_price)}
+                          {o.side} {o.side === "NO" ? "≤" : ">"}{o.strike}% · Taker {fmtCents(o.taker_price)}
                         </div>
                       </div>
                     </div>

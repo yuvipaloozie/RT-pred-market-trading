@@ -26,7 +26,10 @@ export function LiveScannerView({ events }: LiveScannerViewProps) {
   const [showSubModels, setShowSubModels] = useState(false);
 
   const isBlockedStatus = (s: string) =>
-    s === "POST_EMBARGO" || s === "POST_EMBARGO_RT_LIVE" || s === "FESTIVAL_REGIME_B";
+    s === "POST_EMBARGO" ||
+    s === "POST_EMBARGO_RT_LIVE" ||
+    s === "RT_UNVERIFIED" ||
+    s === "FESTIVAL_REGIME_B";
 
   const filtered = useMemo(() => {
     return events.filter((e) => {
@@ -49,7 +52,7 @@ export function LiveScannerView({ events }: LiveScannerViewProps) {
 
   const filterButtons: { id: WindowFilter; label: string; count: number }[] = [
     { id: "all", label: "All", count: counts.all },
-    { id: "active_pure", label: "Pure Pre-Embargo", count: counts.active_pure },
+    { id: "active_pure", label: "Before reviews", count: counts.active_pure },
     { id: "watchlist", label: "Watchlist (>14d)", count: counts.watchlist },
     { id: "blocked", label: "Blocked", count: counts.blocked },
   ];
@@ -68,6 +71,7 @@ export function LiveScannerView({ events }: LiveScannerViewProps) {
               <button
                 key={fb.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setFilter(fb.id)}
                 className={`rounded-md px-3 py-1 text-[12px] font-medium transition-colors ${
                   active
@@ -112,6 +116,7 @@ export function LiveScannerView({ events }: LiveScannerViewProps) {
               <div key={ev.event_ticker}>
                 <div
                   role="button"
+                  aria-expanded={isExpanded}
                   tabIndex={0}
                   onClick={() =>
                     setExpandedId(isExpanded ? null : ev.event_ticker)
@@ -166,8 +171,8 @@ export function LiveScannerView({ events }: LiveScannerViewProps) {
                           <span
                             title={
                               ev.mkt_implied_mean < 75
-                                ? "Implied <75%: historical +38.4% net taker ROI (p=0.001)"
-                                : "Implied >=75% prestige favorite: historical -13.7% Short-YES ROI"
+                                ? "Lower implied score group"
+                                : "Higher implied score group"
                             }
                             className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                               ev.mkt_implied_mean < 75
@@ -180,7 +185,7 @@ export function LiveScannerView({ events }: LiveScannerViewProps) {
                         )}
                         {diff !== null && Math.abs(diff) > 15 && (
                           <span
-                            title="Large >15pt gap vs crowd: historical CatBoost directional hit rate is 34.5%; do not override market blindly"
+                            title="Forecast differs from market by more than 15 points"
                             className="rounded bg-[var(--warning-bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--warning)]"
                           >
                             &gt;15pt gap
@@ -269,7 +274,7 @@ export function LiveScannerView({ events }: LiveScannerViewProps) {
                                 : "bg-[var(--positive-bg)] text-[var(--positive)]"
                             }`}
                           >
-                            {sig.best_side} &gt;{sig.strike}%
+                            {sig.best_side} {sig.best_side === "NO" ? "≤" : ">"}{sig.strike}%
                           </span>
                           <span className="text-[13px] font-semibold text-[var(--positive)]">
                             {fmtSignedCents(sig.taker_edge)}
@@ -319,10 +324,10 @@ export function LiveScannerView({ events }: LiveScannerViewProps) {
                             <th className="py-2.5 px-2">Depth</th>
                             {showSubModels && <th className="py-2.5 px-2">CatBoost</th>}
                             {showSubModels && <th className="py-2.5 px-2">Ridge</th>}
-                            <th className="py-2.5 px-2">Regime A</th>
+                            <th className="py-2.5 px-2">Model YES</th>
                             <th className="py-2.5 px-2">Side</th>
                             <th className="py-2.5 px-2">Taker (Edge)</th>
-                            <th className="py-2.5 px-2">Maker (Edge)</th>
+                            <th className="py-2.5 px-2">Maker estimate (edge)</th>
                             <th className="py-2.5 pl-2 pr-3 text-right">Stake / Filter</th>
                           </tr>
                         </thead>

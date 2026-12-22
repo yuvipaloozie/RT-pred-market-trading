@@ -26,7 +26,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / ".pylibs"))
+sys.path.append(str(ROOT / ".pylibs"))
 sys.path.insert(0, str(ROOT / "src"))
 
 import matplotlib
@@ -50,7 +50,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 ROOT = Path.cwd() if (Path.cwd() / "data").exists() else Path.cwd().parent
-sys.path.insert(0, str(ROOT / ".pylibs"))
+sys.path.append(str(ROOT / ".pylibs"))
 sys.path.insert(0, str(ROOT / "src"))
 
 import numpy as np

@@ -7,6 +7,8 @@ export interface ScanSummary {
 }
 
 export interface PortfolioSummary {
+  sizing_method: "flat" | "kelly";
+  legacy_orders: number;
   initial_bankroll: number;
   current_bankroll_taker: number;
   current_bankroll_maker: number;
@@ -103,6 +105,11 @@ export interface PaperOrder {
   realized_roi_taker: number | null;
   realized_roi_maker: number | null;
   sleeve_id?: string;
+  available_depth?: number | null;
+  requested_qty?: number | null;
+  executable_qty?: number | null;
+  fill_ratio?: number | null;
+  low_depth?: boolean | null;
 }
 
 export interface UpcomingEvent {
@@ -126,27 +133,9 @@ export interface UpcomingEvent {
   n_strikes: number;
   total_volume: number;
   best_signal: LiveStrike | null;
-  paper_order: PaperOrder | null;
+  orders_by_sleeve: Record<string, PaperOrder[]>;
   youtube: YouTubeSnapshot | null;
   strikes: LiveStrike[];
-}
-
-export interface HistoricalEquityPoint {
-  idx: number;
-  date: string;
-  title: string;
-  bankroll: number;
-  pnl: number;
-  win: number;
-}
-
-export interface HistoricalSummary {
-  n_trades?: number;
-  win_rate?: number;
-  avg_roi_pct?: number;
-  total_pnl_usd?: number;
-  max_drawdown_pct?: number;
-  equity_curve?: HistoricalEquityPoint[];
 }
 
 export interface OverviewResponse {
@@ -154,41 +143,53 @@ export interface OverviewResponse {
   sleeves?: Record<string, PortfolioSummary>;
   upcoming_events: UpcomingEvent[];
   paper_orders: PaperOrder[];
-  historical_summary: HistoricalSummary;
+  snapshot_at: string | null;
+  attempted_at: string | null;
 }
 
 export interface HistoricalTrade {
-  event_id: string;
-  movie_id: string;
-  ticker: string;
   title: string;
-  release_date: string;
-  close_ts: number;
-  director: string;
-  studio: string;
-  primary_genre: string;
-  strike: number;
+  ticker: string;
+  event_id: string;
   side: "YES" | "NO";
-  model_prob: number;
-  market_mid_side: number;
-  entry_price: number;
+  strike: number;
+  entry_ts: number;
+  label_ts: number;
+  close_ts: number;
+  price: number;
   fee: number;
-  eff_cost: number;
-  edge: number;
-  ev_roi: number;
-  kelly_full: number;
-  stake_frac: number;
-  stake_usd: number;
-  n_contracts: number;
-  entry_horizon_days: number;
-  pnl_usd: number;
-  realized_roi: number;
-  bankroll_after: number;
-  drawdown: number;
+  qty: number;
+  prob: number;
+  stake: number;
+  pnl: number;
   win: number;
-  actual_score: number | null;
-  horizons: Record<string, number>;
-  has_candles: boolean;
+  realized_roi: number;
+  equity: number;
+}
+
+export interface Scenario {
+  horizon: number;
+  capital: number;
+  strategy: string;
+  wins: number;
+  n_trades: number;
+  ending_equity: number;
+  return_pct: number;
+  max_dd_pct: number;
+  avg_roi_pct: number | null;
+}
+
+export interface ResearchSummary {
+  run_id: string;
+  generated_at: string;
+  assumption: string;
+  horizon: number;
+  capital: number;
+  trades: HistoricalTrade[];
+  primary: Scenario;
+  results: Scenario[];
+  comparisons: {horizon: number; control: string; equal: boolean; mean: number; ci: number[]; weeks: number}[];
+  stress: (Scenario & {depth: number; slip: number})[];
 }
 
 export interface CandlePoint {
@@ -211,117 +212,4 @@ export interface MarketCandleSeries {
   close_time: string;
   volume: number;
   candles: CandlePoint[];
-}
-
-export interface ResearchBaseModel {
-  id: string;
-  name: string;
-  crps: number;
-  r: number;
-  mae_pts: number;
-  rmse_pts: number;
-  bias_pts: number;
-  roc_auc: number | null;
-}
-
-export interface ResearchHorizon {
-  horizon: string;
-  n_movies: number;
-  n_contracts: number;
-  bss_pct: number;
-  taker_return_pct: number;
-  taker_avg_roi_pct: number;
-  taker_sharpe: number;
-  taker_trades: number;
-  maker_return_pct: number;
-  maker_sharpe: number;
-}
-
-export interface ResearchSummary {
-  corpus_size: number;
-  n_oos_movies: number;
-  n_oos_contracts: number;
-  market_t7_crps: number;
-  regime_a_t7_auc: number;
-  base_rate_models: ResearchBaseModel[];
-  horizons: ResearchHorizon[];
-  phase3: {
-    primary_s3: {
-      name: string;
-      n_trades: number;
-      wins: number;
-      losses: number;
-      win_rate_pct: number;
-      avg_roi_pct: number;
-      total_return_pct: number;
-      ending_bankroll_usd: number;
-      sharpe: number;
-      max_dd_pct: number;
-      calmar: number;
-      p_val_raw: number;
-      perm_null_p_val: number;
-      slippage_breakeven_cents: number;
-    };
-    s5_maker: {
-      name: string;
-      n_trades: number;
-      win_rate_pct: number;
-      avg_roi_pct: number;
-      total_return_pct: number;
-      sharpe: number;
-      max_dd_pct: number;
-    };
-    leave_top_k_out: { k: number; mean_roi_pct: number }[];
-    slippage_curve: { slip_c: number; mean_roi_pct: number }[];
-    year_by_year: {
-      year: number;
-      n_trades: number;
-      win_rate_pct: number;
-      avg_roi_pct: number;
-      pnl_usd: number;
-    }[];
-    monte_carlo_2000: {
-      label: string;
-      median_usd: number;
-      p05_usd: number;
-      p_profit_pct: number;
-      median_dd_pct: number;
-      p95_dd_pct: number;
-    }[];
-    multi_strike_sleeves?: {
-      id: string;
-      name: string;
-      contracts: number;
-      win_rate_pct: number;
-      total_return_pct: number;
-      sharpe: number;
-      max_dd_pct: number;
-      calmar?: number;
-      mc_dd20_pct: number;
-      p_val: number;
-      p_holm4?: number;
-    }[];
-    friction_waterfall_cents?: {
-      gross_mid_ev: number;
-      half_spread_cost: number;
-      taker_fee_cost: number;
-      net_taker_ev: number;
-    };
-    implied_75_split?: {
-      under_75: {
-        n_movies: number;
-        mean_error_pts: number;
-        overestimated_pct: number;
-        taker_roi_pct: number;
-        p_val: number;
-      };
-      over_75: {
-        n_movies: number;
-        mean_error_pts: number;
-        overestimated_pct: number;
-        taker_roi_pct: number;
-        p_val: number;
-      };
-    };
-  };
 }

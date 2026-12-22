@@ -1,0 +1,109 @@
+{
+  "hashes": {
+    "data/kalshi_rt_markets.json": "c6616bc6b3b192b97b524305a3547c30f153f1304785fa59a936a2a93abf11cc",
+    "data/kalshi_rt_candles.jsonl": "5acccecc640a752c065cd0d1fd5c325617b3ff9b136ccd0f928cfc07b33c44c8",
+    "data/phase6_extra_candles.jsonl": "60e6276faf5ce9563ab7ab5ed175f0ee61edb4fd1eb7284471333d739d0b0887",
+    "data/phase2b/wiki_t14_production.parquet": "60657e04f3492354bf0ede71a71eae4f8253b2d4ff6c489fd073ce12732b5af4",
+    "data/pit_store/movies.parquet": "50f1c96f3e4677c093df25cb289c85eb0e69fe649f1fbe2ec4de3fa5200bfb46",
+    "data/pit_store/wiki_revisions_pit.parquet": "94eb477331f05a310ea8ad3f15ddb8d4cf89b321f174608a3b601563669f6e28",
+    "scripts/dynamic_inputs.py": "5662f864c6fb4e90f9f4316391414a6199a8ffc230d356329cff3f1856ccfc8a",
+    "scripts/fundamental_pit.py": "1bf232e09fb5a6f71f24d79c1c73b63df5b27eccf8b51b8c989f2a3f6ba5ac5e",
+    "src/rt_quant/models/__init__.py": "132eb960ea15a98b1f55b38259c9ceec9566f357cd381292d2ec0bb3c98c0214",
+    "src/rt_quant/models/baserate_v2.py": "a566634e7a1c17b2c0e2276bb570da7d47dfd189a5d641dc2597b360ebf6ada8",
+    "src/rt_quant/models/cdf.py": "7c5e4a6a0f35a6b887e05093c53ee5a025e44c1e0352815e97c15ec2fd8aa668",
+    "src/rt_quant/models/distributional_gbdt.py": "44a0c96f66704c39d84cb9709409c92646d61d82fa59ef16ed601bfcc8b1ee09",
+    "src/rt_quant/models/gradient_boosted_priors.py": "fc4caf08e2df8759ac81d1bd57a2aa393404761c2b5535dd1711d97d2baf8fb1",
+    "src/rt_quant/models/live_s3.py": "92d31909bc811c8a84c28e8ed70d4bbe6affefe9b1165bff7292f2aa72bcb573",
+    "src/rt_quant/models/phase6.py": "bcda72a623913b8db84dda11c530e0111645cba5055032730881402f734e7ec9",
+    "src/rt_quant/models/prior.py": "fc791b4dbc1045e66dfdabae2a707d52ef81c4d918e664bc44136fdf13062b1f",
+    "src/rt_quant/models/updater.py": "e8317809800c73dab3f188e1b3bf953b1d229eb343cba2b437097d805ceee325",
+    "src/rt_quant/ingestion/tmdb.py": "496bd1944ab9e519231a2e698a6cf06d46de345354f43483347c7e6cc215dc9b",
+    "src/rt_quant/backtest/metrics.py": "dede4adacffd2f360cda0e9158e82db50ebb21fe178b225c8eb3b66ae3a00ba9"
+  },
+  "run_id": "5b9b52e1677fc36f",
+  "parquet_sha256": "6284e6040d6f36031324c6347cfbb90ecd0a405296884327b3f902e4a44183af",
+  "rows": 1528,
+  "events": 58,
+  "scans": 545,
+  "verified_rt_scans": 0,
+  "all_events": 80,
+  "proxy_pass": 425,
+  "quote_age_hours": {
+    "count": 1528.0,
+    "mean": 10.069474803664923,
+    "std": 0.33622615787071364,
+    "min": 10.0,
+    "25%": 10.0,
+    "50%": 10.0,
+    "75%": 10.0,
+    "max": 12.936388888888889
+  },
+  "days": {
+    "5": {
+      "scans": 52,
+      "production": 52,
+      "cold": 6,
+      "proxy_pass": 28
+    },
+    "6": {
+      "scans": 56,
+      "production": 56,
+      "cold": 6,
+      "proxy_pass": 33
+    },
+    "7": {
+      "scans": 56,
+      "production": 56,
+      "cold": 6,
+      "proxy_pass": 38
+    },
+    "8": {
+      "scans": 55,
+      "production": 55,
+      "cold": 5,
+      "proxy_pass": 42
+    },
+    "9": {
+      "scans": 56,
+      "production": 56,
+      "cold": 6,
+      "proxy_pass": 41
+    },
+    "10": {
+      "scans": 54,
+      "production": 54,
+      "cold": 5,
+      "proxy_pass": 41
+    },
+    "11": {
+      "scans": 55,
+      "production": 55,
+      "cold": 6,
+      "proxy_pass": 48
+    },
+    "12": {
+      "scans": 55,
+      "production": 55,
+      "cold": 6,
+      "proxy_pass": 50
+    },
+    "13": {
+      "scans": 54,
+      "production": 54,
+      "cold": 6,
+      "proxy_pass": 52
+    },
+    "14": {
+      "scans": 52,
+      "production": 0,
+      "cold": 6,
+      "proxy_pass": 52
+    }
+  },
+  "limitations": [
+    "Daily scans relative to historical close assume the schedule was known and stable. Missing days are skipped. Candle quotes up to 24 hours old do not establish executable depth.",
+    "No verified as-of RT review counts. Festival metadata is retrospective. The proxy measures shifts from the first observed in-window ladder. Changing strike availability can move that mean. Strict verification would admit zero.",
+    "p_s3 approximates 13282a8 with as-of 60/40 CatBoost and Ridge, no unverifiable hype or backfilled V2 inputs. The T7 calibrator uses T14-to-T7 drift in training and rolling ten-day drift for scoring, following the historical scanner.",
+    "p_m2 and p_m3 use the nearest Phase 6 horizon. All fits require venue settlement strictly before decision time."
+  ]
+}

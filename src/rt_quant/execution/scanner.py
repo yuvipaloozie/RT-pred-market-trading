@@ -13,6 +13,7 @@ Combines:
 from __future__ import annotations
 
 import uuid
+import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,16 +21,19 @@ from typing import Any
 
 from rt_quant.execution.paper_ledger import (
     DEFAULT_LEDGER_PATH,
-    S3_MAX_MOVIE_RISK_PCT,
+    S3_MIN_DTE,
+    S3_MAX_DTE,
     SLEEVE_PORT_A,
     SLEEVE_PORT_B,
     SLEEVE_PRIMARY,
     SLEEVE_SHADOW_1STRIKE,
     PaperLedger,
+    compute_depth_fill,
 )
 from rt_quant.ingestion.kalshi_live import (
     fetch_market_candles,
     fetch_market_status,
+    fetch_market_orderbook,
     fetch_open_rt_events,
 )
 from rt_quant.ingestion.rt_live import fetch_rt_review_status
@@ -40,7 +44,7 @@ from rt_quant.models.prior import market_ladder_to_beta
 
 
 def _utc_now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    return datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
 
 
 def run_live_scan(
@@ -55,14 +59,14 @@ def run_live_scan(
     enrich_meta: bool = True,
 ) -> dict[str, Any]:
     """Execute one full live scan cycle and persist results to `paper_ledger.duckdb`."""
-    scan_id = f"scan_{uuid.uuid4().hex[:10]}"
+    scan_id = f"p6_{uuid.uuid4().hex[:10]}"
     scanned_at = _utc_now_iso()
     today_str = scanned_at[:10]
     now_ts = int(datetime.now(timezone.utc).timestamp())
 
     with PaperLedger(ledger_path) as ledger:
         # 1. Always check open orders for settlement first
-        settled = ledger.settle_open_orders(fetch_market_status)
+        settled = [] if dry_run else ledger.settle_open_orders(fetch_market_status)
         if settle_only:
             return {
                 "scan_id": scan_id,
@@ -158,7 +162,7 @@ def run_live_scan(
                     )
                     return {
                         **yt,
-                        "scanned_at": scanned_at,
+                        "scanned_at": _utc_now_iso(),
                         "event_ticker": ev["event_ticker"],
                         "movie_title": ev["movie_title"],
                         "days_to_release": ev.get("days_to_close"),
@@ -188,12 +192,14 @@ def run_live_scan(
             ladder = [(float(m["strike"]), float(m["mid_price"])) for m in markets]
             mkt_mean = round(market_ladder_to_beta(ladder).mean_score, 2) if ladder else None
             rt_info = rt_by_event.get(ev_ticker) or {}
-            rt_checked = bool(rt_info.get("checked", False))
+            rt_checked = bool(rt_info.get("checked", False)) and rt_info.get("critic_review_count") is not None
             meta_ev = meta_by_event.get(ev_ticker) or {}
             is_fest = int(meta_ev.get("is_festival_premiere", 0) or 0)
             rt_cnt = int(rt_info.get("critic_review_count", 0) or 0)
             rt_score = rt_info.get("rt_score_live")
 
+            if dry_run:
+                ledger.con.execute("BEGIN TRANSACTION")
             emb_info = ledger.upsert_embargo_event(
                 event_ticker=ev_ticker,
                 movie_title=ev["movie_title"],
@@ -201,13 +207,16 @@ def run_live_scan(
                 close_ts=ev.get("close_ts"),
                 days_to_close=ev.get("days_to_close"),
                 implied_mean=mkt_mean,
-                scanned_at=scanned_at,
+                scanned_at=_utc_now_iso(),
                 critic_review_count=rt_cnt,
                 rt_score_live=rt_score,
                 is_festival_premiere=is_fest,
                 rt_url=rt_info.get("rt_url"),
                 rt_checked=rt_checked,
             )
+
+            if dry_run:
+                ledger.con.execute("ROLLBACK")
 
             # Fail-closed guard: never authorize Regime A if RT lookup failed (`checked=False`)
             if not rt_checked:
@@ -221,128 +230,79 @@ def run_live_scan(
                 enrich_meta=False,
                 precomputed_frow=frow_by_event.get(ev_ticker),
             )
+            # Freeze selection before the second quote. Improved quotes are also
+            # rejected on change, so no signal is repriced using stale probabilities.
+            decision = _utc_now_iso()
+            can_trade = rt_checked and emb_info["embargo_status"] == "PRE_EMBARGO_WINDOW"
+            primary = [r for r in scored["strikes"] if r["s3_eligible"]]
+            sleeves = {
+                SLEEVE_PRIMARY: primary,
+                SLEEVE_SHADOW_1STRIKE: [scored.get("best_order")],
+                SLEEVE_PORT_A: [scored.get("port_a_order")],
+                SLEEVE_PORT_B: [scored.get("best_m2_order")],
+            }
+            target = {r["ticker"] for rows in sleeves.values() for r in rows if r}
+            quotes = {r["ticker"]: r for r in scored["strikes"]}
+            books = {}
+            if can_trade and with_orderbooks and target:
+                with ThreadPoolExecutor(max_workers=5) as pool:
+                    books = dict(zip(sorted(target), pool.map(fetch_market_orderbook, sorted(target))))
+            rejected = {}
+            for ticker in target:
+                book = books.get(ticker, {})
+                old = quotes[ticker]
+                bid, ask = book.get("yes_bid"), book.get("yes_ask")
+                when = book.get("fetched_at")
+                if not when or bid is None or ask is None or not 0 < bid < ask < 1:
+                    rejected[ticker] = "missing_or_crossed"
+                elif (datetime.fromisoformat(when) < datetime.fromisoformat(decision)
+                      or not 0 <= (datetime.now(timezone.utc) - datetime.fromisoformat(when)).total_seconds() <= 15):
+                    rejected[ticker] = "stale_book"
+                elif (bid, ask) != (old["yes_bid"], old["yes_ask"]):
+                    rejected[ticker] = "quote_changed"
+                elif min(book.get("yes_bid_depth", 0), book.get("yes_ask_depth", 0)) < 1:
+                    rejected[ticker] = "no_verified_depth"
+                if not dry_run:
+                    ledger.con.execute("INSERT INTO execution_books VALUES (?,?,?,?,?)",
+                                       [scan_id, ticker, when, json.dumps(book), rejected.get(ticker)])
+            close = ev.get("close_ts")
+            dte = (close - datetime.now(timezone.utc).timestamp()) / 86400 if close else 0.
+            if can_trade and not S3_MIN_DTE <= dte <= S3_MAX_DTE:
+                rejected.update(dict.fromkeys(target, "outside_window"))
+            for row in scored["strikes"]:
+                t = row["ticker"]
+                if t in rejected:
+                    row.update(s3_eligible=False, reject_reason=rejected[t], fill_ratio=0.,
+                               executable_qty=0, available_depth=0, low_depth=True)
+                elif t in books:
+                    book = books[t]
+                    row.update(yes_bid_depth=book["yes_bid_depth"], yes_ask_depth=book["yes_ask_depth"])
+                    depth = row["yes_bid_depth" if row["best_side"] == "NO" else "yes_ask_depth"]
+                    info = compute_depth_fill(row["kelly_stake_usd"], row["taker_cost"], depth)
+                    row.update({k: info[k] for k in ("available_depth", "requested_qty", "executable_qty",
+                                                      "fill_ratio", "low_depth")})
+                all_snapshot_rows.append({"scan_id": scan_id, "scanned_at": decision, **row})
+            if scored["best_order"] and scored["best_order"]["ticker"] in rejected:
+                scored["best_order"] = None
             scored_events.append(scored)
-
-            for srow in scored["strikes"]:
-                all_snapshot_rows.append({"scan_id": scan_id, "scanned_at": scanned_at, **srow})
-
-            # Frozen prospective paper portfolios: ONLY trade when RT verified AND PRE_EMBARGO_WINDOW
-            if rt_checked and emb_info["embargo_status"] == "PRE_EMBARGO_WINDOW" and not dry_run:
-                # 1) Primary Sleeve: S3_PURE_2STRIKE (2-Strike Budget-Neutral Split, <= 3% cap, auto-fallback to 1)
-                eligible_list = [s for s in scored["strikes"] if s.get("s3_eligible")]
-                if eligible_list:
-                    ids_2x = ledger.place_ladder_orders(
-                        {
-                            "created_at": scanned_at,
-                            "scan_id": scan_id,
-                            "event_ticker": ev_ticker,
-                            "series_ticker": ev["series_ticker"],
-                            "movie_title": ev["movie_title"],
-                            "release_date": ev.get("release_date"),
-                            "close_ts": ev.get("close_ts"),
-                            "days_to_close": ev.get("days_to_close"),
-                            "embargo_status": emb_info["embargo_status"],
-                        },
-                        eligible_list,
-                        max_strikes=2,
-                        sleeve_id=SLEEVE_PRIMARY,
-                    )
-                    for oid in ids_2x:
-                        orders_logged.append({"order_id": oid, "sleeve_id": SLEEVE_PRIMARY, **eligible_list[0]})
-
-                # 2) Shadow Sleeve: S3_PURE_1STRIKE (max 1 best-EV strike per movie, <= 3% cap)
-                best = scored["best_order"]
-                if best is not None:
-                    oid_1x = ledger.place_paper_order(
-                        {
-                            "created_at": scanned_at,
-                            "scan_id": scan_id,
-                            "event_ticker": ev_ticker,
-                            "series_ticker": ev["series_ticker"],
-                            "movie_title": ev["movie_title"],
-                            "release_date": ev.get("release_date"),
-                            "close_ts": ev.get("close_ts"),
-                            "days_to_close": ev.get("days_to_close"),
-                            "ticker": best["ticker"],
-                            "strike": best["strike"],
-                            "side": best["best_side"],
-                            "model_prob": best["model_prob_side"],
-                            "market_mid_side": best["market_mid_side"],
-                            "taker_price": best["taker_cost"],
-                            "maker_price": best["maker_cost"],
-                            "spread": best["spread"],
-                            "yes_bid_depth": best.get("yes_bid_depth"),
-                            "yes_ask_depth": best.get("yes_ask_depth"),
-                            "available_depth": best.get("available_depth"),
-                            "embargo_status": best["embargo_status"],
-                            "sleeve_id": SLEEVE_SHADOW_1STRIKE,
-                        }
-                    )
-                    if oid_1x:
-                        orders_logged.append({"order_id": oid_1x, "sleeve_id": SLEEVE_SHADOW_1STRIKE, **best})
-
-                # 3) Prospective Portfolio A: PORT_A_FILTERED_NO (Simple filtered BUY NO, 35-92c, spread<=6c, closest-to-50c, 3% flat cap)
-                port_a = scored.get("port_a_order")
-                if port_a is not None:
-                    oid_pa = ledger.place_paper_order(
-                        {
-                            "created_at": scanned_at,
-                            "scan_id": scan_id,
-                            "event_ticker": ev_ticker,
-                            "series_ticker": ev["series_ticker"],
-                            "movie_title": ev["movie_title"],
-                            "release_date": ev.get("release_date"),
-                            "close_ts": ev.get("close_ts"),
-                            "days_to_close": ev.get("days_to_close"),
-                            "ticker": port_a["ticker"],
-                            "strike": port_a["strike"],
-                            "side": "NO",
-                            "model_prob": port_a["model_prob_side"],
-                            "market_mid_side": port_a["market_mid_side"],
-                            "taker_price": port_a["taker_cost"],
-                            "maker_price": port_a["maker_cost"],
-                            "spread": port_a["spread"],
-                            "yes_bid_depth": port_a.get("yes_bid_depth"),
-                            "yes_ask_depth": port_a.get("yes_ask_depth"),
-                            "available_depth": port_a.get("available_depth"),
-                            "embargo_status": emb_info["embargo_status"],
-                            "sleeve_id": SLEEVE_PORT_A,
-                            "flat_stake_frac": S3_MAX_MOVIE_RISK_PCT,
-                        }
-                    )
-                    if oid_pa:
-                        orders_logged.append({"order_id": oid_pa, "sleeve_id": SLEEVE_PORT_A, **port_a})
-
-                # 4) Prospective Portfolio B: PORT_B_MARKET_CAL (Market-Only M2 logistic calibration, 35-92c, spread<=6c, min_edge>=3c, 0.15x Kelly / 3% cap)
-                port_b = scored.get("best_m2_order")
-                if port_b is not None:
-                    oid_pb = ledger.place_paper_order(
-                        {
-                            "created_at": scanned_at,
-                            "scan_id": scan_id,
-                            "event_ticker": ev_ticker,
-                            "series_ticker": ev["series_ticker"],
-                            "movie_title": ev["movie_title"],
-                            "release_date": ev.get("release_date"),
-                            "close_ts": ev.get("close_ts"),
-                            "days_to_close": ev.get("days_to_close"),
-                            "ticker": port_b["ticker"],
-                            "strike": port_b["strike"],
-                            "side": port_b["best_side"],
-                            "model_prob": port_b["model_prob_side"],
-                            "market_mid_side": port_b["market_mid_side"],
-                            "taker_price": port_b["taker_cost"],
-                            "maker_price": port_b["maker_cost"],
-                            "spread": port_b["spread"],
-                            "yes_bid_depth": port_b.get("yes_bid_depth"),
-                            "yes_ask_depth": port_b.get("yes_ask_depth"),
-                            "available_depth": port_b.get("available_depth"),
-                            "embargo_status": emb_info["embargo_status"],
-                            "sleeve_id": SLEEVE_PORT_B,
-                        }
-                    )
-                    if oid_pb:
-                        orders_logged.append({"order_id": oid_pb, "sleeve_id": SLEEVE_PORT_B, **port_b})
+            if dry_run:
+                continue
+            for sleeve, rows in sleeves.items():
+                valid = []
+                for row in rows:
+                    if not row or row["ticker"] in rejected:
+                        continue
+                    book = books[row["ticker"]]
+                    valid.append(dict(row, yes_bid_depth=book["yes_bid_depth"],
+                                      yes_ask_depth=book["yes_ask_depth"], fetched_at=book["fetched_at"]))
+                ids = ledger.place_ladder_orders(
+                    dict(ev, scan_id=scan_id, decision_at=decision, days_to_close=dte,
+                         embargo_status=emb_info["embargo_status"]),
+                    valid, 2 if sleeve == SLEEVE_PRIMARY else 1, sleeve,
+                )
+                for oid in ids:
+                    cur = ledger.con.execute("SELECT * FROM paper_orders WHERE order_id=?", [oid])
+                    orders_logged.append(dict(zip([col[0] for col in cur.description], cur.fetchone())))
 
         n_signals = sum(1 for e in scored_events if e["best_order"] is not None)
         if not dry_run:
@@ -354,7 +314,7 @@ def run_live_scan(
                 n_markets=len(all_snapshot_rows),
                 n_signals=n_signals,
                 n_orders_logged=len(orders_logged),
-                notes=f"S3 theta={[round(x, 3) for x in bundle.theta]}",
+                notes=f"{bundle.model_version} trained={bundle.trained_at} theta={[round(x, 3) for x in bundle.theta]}",
             )
 
         return {

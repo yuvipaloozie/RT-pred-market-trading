@@ -1,0 +1,39 @@
+{
+  "cohort_id": "119d9d2c108212ef9a4b796f97d406e3de7c3eabc88dd27bab632d2f7274ccb7",
+  "run_id": "428bbf3add7b4988",
+  "registered_at": "2026-12-21T04:44:58.411275+00:00",
+  "last_attempt_at": "2026-12-22T17:18:56.114167+00:00",
+  "status": "success",
+  "failure": null,
+  "opportunities": 4,
+  "completed": 0,
+  "minimum_events": 50,
+  "minimum_weeks": 10,
+  "weeks": 0,
+  "sample_ready": false,
+  "paired": {
+    "NO": null,
+    "M2": null
+  },
+  "sleeve_pnl": {
+    "M3": 0,
+    "M2": 0,
+    "NO": 0
+  },
+  "events_filled": {
+    "M3": 0,
+    "M2": 0,
+    "NO": 0
+  },
+  "attempts": {
+    "duplicate_event": 16,
+    "filled": 19,
+    "partial": 1,
+    "outside_window": 88,
+    "rank_limit": 7
+  },
+  "book_rejections": {
+    "quote_changed": 1,
+    "no_verified_depth": 1
+  }
+}

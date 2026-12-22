@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import tempfile
+from datetime import datetime, timezone
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -116,6 +117,7 @@ class TestPaperLedger(unittest.TestCase):
         order_payload = {
             "scan_id": "s1",
             "event_ticker": "KXRT-TEST",
+            "yes_bid_depth": 100,
             "series_ticker": "KXRT",
             "movie_title": "Test Film",
             "release_date": "2027-01-15",
@@ -144,7 +146,7 @@ class TestPaperLedger(unittest.TestCase):
         self.assertEqual(len(settled), 1)
         self.assertEqual(settled[0]["status"], "SETTLED_WIN")
         self.assertGreater(settled[0]["pnl_taker_usd"], 0.0)
-        self.assertGreater(settled[0]["pnl_maker_usd"], settled[0]["pnl_taker_usd"])
+        self.assertIsNone(settled[0]["pnl_maker_usd"])
 
         summary = self.ledger.get_portfolio_summary("S3_PURE_1STRIKE")
         self.assertEqual(summary["settled_orders"], 1)
@@ -197,6 +199,7 @@ class TestPaperLedger(unittest.TestCase):
         yt_id = self.ledger.log_youtube_snapshot(
             {
                 "event_ticker": "KXRT-TEST",
+            "yes_bid_depth": 100,
                 "movie_title": "Test Film",
                 "release_date": "2027-01-15",
                 "days_to_release": 14.0,
@@ -220,6 +223,7 @@ class TestPaperLedger(unittest.TestCase):
     def test_budget_neutral_2strike_ladder_split(self) -> None:
         eligible = [
             {
+                "available_depth": 100,
                 "ticker": "KXRT-LAD-65",
                 "strike": 65.0,
                 "best_side": "NO",
@@ -231,6 +235,7 @@ class TestPaperLedger(unittest.TestCase):
                 "embargo_status": "PRE_EMBARGO_WINDOW",
             },
             {
+                "available_depth": 100,
                 "ticker": "KXRT-LAD-70",
                 "strike": 70.0,
                 "best_side": "NO",
@@ -248,6 +253,7 @@ class TestPaperLedger(unittest.TestCase):
                 "event_ticker": "KXRT-LAD",
                 "series_ticker": "KXRT",
                 "movie_title": "Ladder Film",
+                "days_to_close": 10,
                 "embargo_status": "PRE_EMBARGO_WINDOW",
             },
             eligible,
@@ -258,22 +264,23 @@ class TestPaperLedger(unittest.TestCase):
         summary = self.ledger.get_portfolio_summary("S3_PURE_2STRIKE")
         # Strictly budget-neutral: total risk across both strikes <= 3% of $1,000 ($30.00)
         self.assertLessEqual(summary["open_risk_usd"], 30.01)
-        self.assertGreater(summary["open_risk_usd"], 29.5)
+        self.assertGreater(summary["open_risk_usd"], 28.65)
         # Shadow 1-strike sleeve remains completely independent
         self.assertEqual(self.ledger.get_portfolio_summary("S3_PURE_1STRIKE")["open_orders"], 0)
 
     def test_depth_aware_fill_accounting_caps_low_depth_order(self) -> None:
-        # Requesting $30 at 0.60 taker price -> 50.0 contracts requested, only 12 contracts available
+        # Requesting $30 at 0.60 taker price -> 48 whole contracts requested, only 12 contracts available
         dfill = compute_depth_fill(stake_usd=30.0, taker_price=0.60, available_depth=12)
         self.assertEqual(dfill["available_depth"], 12)
-        self.assertAlmostEqual(dfill["requested_qty"], 50.0, places=3)
+        self.assertAlmostEqual(dfill["requested_qty"], 48.0, places=3)
         self.assertAlmostEqual(dfill["executable_qty"], 12.0, places=3)
-        self.assertAlmostEqual(dfill["fill_ratio"], 0.24, places=3)
+        self.assertAlmostEqual(dfill["fill_ratio"], 0.25, places=3)
         self.assertTrue(dfill["low_depth"])
 
         oid = self.ledger.place_paper_order(
             {
                 "scan_id": "s_depth",
+                "days_to_close": 10,
                 "event_ticker": "KXRT-THINBOOK",
                 "series_ticker": "KXRT",
                 "movie_title": "Thin Book Film",
@@ -299,10 +306,49 @@ class TestPaperLedger(unittest.TestCase):
         self.assertIsNotNone(row)
         self.assertAlmostEqual(float(row[0]), 12.0, places=3)
         self.assertEqual(int(row[1]), 12)
-        self.assertAlmostEqual(float(row[2]), 50.0, places=2)
+        self.assertAlmostEqual(float(row[2]), 48.0, places=2)
         self.assertAlmostEqual(float(row[3]), 12.0, places=3)
         self.assertLess(float(row[4]), 1.0)
         self.assertTrue(bool(row[5]))
+
+
+    def test_cash_guard_and_missing_depth(self):
+        payload = dict(scan_id="s", event_ticker="evt", series_ticker="s", movie_title="film",
+                       days_to_close=9, ticker="ticker", strike=65, model_prob=.9,
+                       market_mid_side=.48, taker_price=.50, maker_price=.46,
+                       embargo_status="PRE_EMBARGO_WINDOW")
+        for side in ("YES", "NO"):
+            for depth in (None, 0):
+                self.assertIsNone(self.ledger.place_paper_order(dict(payload, side=side, available_depth=depth)))
+        self.assertEqual(self.ledger.settle_open_orders(lambda _: {"status":"settled", "outcome_yes":1}), [])
+        for i in range(38):
+            self.ledger.place_paper_order(dict(payload, event_ticker=f"e{i}", side="YES", yes_ask_depth=500))
+        exposure = self.ledger.get_portfolio_summary(SLEEVE_SHADOW_1STRIKE)["open_risk_usd"]
+        self.assertLessEqual(exposure, 1000.)
+        self.assertGreater(exposure, 999.)
+        self.assertEqual(compute_depth_fill(75., .5, 1000)["executable_qty"], 144)
+
+    def test_ladder_atomic_and_legacy_quarantine(self):
+        meta = dict(scan_id="s", event_ticker="e", series_ticker="s", movie_title="film",
+                    days_to_close=9, embargo_status="PRE_EMBARGO_WINDOW")
+        leg = dict(ticker="a", strike=65, best_side="YES", model_prob_side=.85,
+                   taker_cost=.50, maker_cost=.46, market_mid_side=.48, available_depth=100)
+        self.assertEqual(self.ledger.place_ladder_orders(meta, [dict(leg, available_depth=0)]), [])
+        with self.assertRaises(KeyError):
+            self.ledger.place_ladder_orders(meta, [leg, {k:v for k,v in dict(leg,ticker="b").items() if k!="strike"}])
+        self.assertFalse(self.ledger.has_order_for_event("e"))
+        self.assertEqual(len(self.ledger.place_ladder_orders(meta, [leg])), 1)
+        self.ledger.con.execute("UPDATE paper_orders SET cohort='legacy'")
+        self.assertEqual(self.ledger.get_portfolio_summary()["open_orders"], 0)
+        self.assertEqual(self.ledger.get_portfolio_summary()["legacy_orders"], 1)
+        self.assertEqual(self.ledger.settle_open_orders(lambda _: {"status":"settled","outcome_yes":1}), [])
+
+    def test_best_level_only(self):
+        from rt_quant.ingestion.kalshi_live import fetch_market_orderbook
+        levels = {"orderbook_fp": {"yes_dollars": [[.49, 10],[.5,5.9]], "no_dollars":[[.48,3],[.47,50]]}}
+        with patch("rt_quant.ingestion.kalshi_live._get_json", return_value=levels):
+            book = fetch_market_orderbook("t")
+        self.assertEqual((book["yes_bid_depth"], book["yes_ask_depth"]), (5, 3))
 
 
 class _StubPrior:
@@ -336,7 +382,7 @@ def _sample_live_event() -> dict:
         "series_ticker": "KXRT",
         "movie_title": "Sample Pre-Embargo Film",
         "release_date": "2027-02-15",
-        "close_ts": 1802649600,
+        "close_ts": int(datetime.now(timezone.utc).timestamp()) + 864000,
         "days_to_close": 10.0,
         "markets": [
             {
@@ -379,6 +425,9 @@ class TestPhase4LiveSafetyAndPortfolios(unittest.TestCase):
         frow = pd.Series({"hype_base_divergence": 0.0, "is_festival_premiere": 0})
 
         with (
+            patch("rt_quant.execution.scanner.fetch_market_orderbook",
+                  side_effect=lambda t: dict(next(m for m in event["markets"] if m["ticker"] == t),
+                                             fetched_at=datetime.now(timezone.utc).isoformat())),
             patch("rt_quant.execution.scanner.fetch_open_rt_events", return_value=[event]),
             patch("rt_quant.execution.scanner.fetch_market_candles", return_value=[]),
             patch(
@@ -422,6 +471,9 @@ class TestPhase4LiveSafetyAndPortfolios(unittest.TestCase):
         frow = pd.Series({"hype_base_divergence": 0.0, "is_festival_premiere": 0})
 
         with (
+            patch("rt_quant.execution.scanner.fetch_market_orderbook",
+                  side_effect=lambda t: dict(next(m for m in event["markets"] if m["ticker"] == t),
+                                             fetched_at=datetime.now(timezone.utc).isoformat())),
             patch("rt_quant.execution.scanner.fetch_open_rt_events", return_value=[event]),
             patch("rt_quant.execution.scanner.fetch_market_candles", return_value=[]),
             patch(
@@ -477,7 +529,7 @@ class TestPhase4LiveSafetyAndPortfolios(unittest.TestCase):
 
     def test_live_s3_calibrator_uses_oof_not_insample_and_enforces_causality(self) -> None:
         store_dir = Path("data/pit_store")
-        if not (store_dir / "movies.parquet").exists() or not (store_dir / "oos_movies.parquet").exists():
+        if not (store_dir / "movies.parquet").exists() or not (store_dir.parent / "kalshi_rt_markets.json").exists():
             self.skipTest("data/pit_store parquet files not present")
 
         cache_path = Path(self.tmpdir.name) / "test_model.pkl"
@@ -496,7 +548,7 @@ class TestPhase4LiveSafetyAndPortfolios(unittest.TestCase):
         ):
             bundle_full = scorer.load_or_train(force_retrain=True)
 
-        self.assertIn("oos_parquet", bundle_full.cal_source)
+        self.assertEqual("phase6_oos_from_raw_settlements", bundle_full.cal_source)
         self.assertGreater(bundle_full.n_cal_contracts, 25)
         self.assertEqual(len(bundle_full.theta), 5)
         self.assertEqual(len(bundle_full.theta_m2), 2)
@@ -510,3 +562,4 @@ class TestPhase4LiveSafetyAndPortfolios(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

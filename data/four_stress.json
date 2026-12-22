@@ -1,0 +1,1197 @@
+{
+  "early_run": "5faa84842570b919",
+  "seed": 82146,
+  "draws": 10000,
+  "hashes": {
+    "data/pit_store/dynamic_pure.parquet": "75b9b961be61ed034e36a9812377a4bb2d9bf3868d4e85fa1a2f4938c202b829",
+    "data/pit_store/early_predictions.parquet": "e9f279ba69225f3cff84145195c81bd8af8b1b03b16dc738de057c3519388701",
+    "data/early.json": "891958901d68e5df1e3344fd7894a42f9afdc067c221fada3ebc6cd1853b9557",
+    "scripts/four_stress.py": "b3c58b67da6545e0261b0b357e6ed034d5a0d7e12d02730039865beb463a9dcf",
+    "scripts/dynamic_replay.py": "6b85f215742d5c1dfb4ad07dd5751d546adebcffd5201044a8ff4b743fab1f45",
+    "scripts/overlay_replay.py": "cf9366b38fc96b9129c93e654954e1b18b2c91a68ec94ff7c47b741e5b4dccca",
+    "scripts/veto_study.py": "36b3f6393854bafa5c76afb9124583df1e46376e4a4bc465e2eb61821351b12f",
+    "src/rt_quant/backtest/phase6.py": "51cdf667da624b9811e5f2a7164b177c4089b91f73c469bec19b9ef6d0442f32"
+  },
+  "opportunities": 118,
+  "shared_films": 66,
+  "cold_films": 20,
+  "scenarios": {
+    "all/base": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 5886.91,
+        "max_dd_pct": 11.732674921115049,
+        "contracts": 68786,
+        "peak_locked": 2800.69,
+        "fees": 1077.33
+      },
+      "Price": {
+        "films": 108,
+        "n_trades": 164,
+        "net_pnl": 5075.88,
+        "max_dd_pct": 13.719148315855648,
+        "contracts": 65776,
+        "peak_locked": 2658.26,
+        "fees": 1026.16
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 4187.7,
+        "max_dd_pct": 10.982942089336468,
+        "contracts": 47378,
+        "peak_locked": 2170.72,
+        "fees": 717.68
+      },
+      "T21": {
+        "films": 84,
+        "n_trades": 116,
+        "net_pnl": 4050.35,
+        "max_dd_pct": 8.706825832024567,
+        "contracts": 47940,
+        "peak_locked": 2007.68,
+        "fees": 707.35
+      }
+    },
+    "matched/base": {
+      "A2": {
+        "films": 66,
+        "n_trades": 102,
+        "net_pnl": 3087.18,
+        "max_dd_pct": 11.432134016118983,
+        "contracts": 37777,
+        "peak_locked": 1743.68,
+        "fees": 580.27
+      },
+      "Price": {
+        "films": 66,
+        "n_trades": 95,
+        "net_pnl": 2943.71,
+        "max_dd_pct": 11.432134016118983,
+        "contracts": 36869,
+        "peak_locked": 1743.68,
+        "fees": 562.93
+      },
+      "S3-NO": {
+        "films": 66,
+        "n_trades": 98,
+        "net_pnl": 2681.76,
+        "max_dd_pct": 11.036184462597127,
+        "contracts": 33026,
+        "peak_locked": 1665.1,
+        "fees": 486.61
+      },
+      "T21": {
+        "films": 66,
+        "n_trades": 90,
+        "net_pnl": 4138.49,
+        "max_dd_pct": 8.709638366683384,
+        "contracts": 36785,
+        "peak_locked": 1791.33,
+        "fees": 542.92
+      }
+    },
+    "excluding_warmup/base": {
+      "A2": {
+        "films": 88,
+        "n_trades": 149,
+        "net_pnl": 4323.13,
+        "max_dd_pct": 11.737568707226384,
+        "contracts": 52558,
+        "peak_locked": 2525.4,
+        "fees": 831.51
+      },
+      "Price": {
+        "films": 88,
+        "n_trades": 137,
+        "net_pnl": 3590.77,
+        "max_dd_pct": 13.740434876326992,
+        "contracts": 49837,
+        "peak_locked": 2395.7,
+        "fees": 785.24
+      },
+      "S3-NO": {
+        "films": 78,
+        "n_trades": 124,
+        "net_pnl": 3325.66,
+        "max_dd_pct": 10.984781357542738,
+        "contracts": 39408,
+        "peak_locked": 2038.52,
+        "fees": 598.29
+      },
+      "T21": {
+        "films": 64,
+        "n_trades": 89,
+        "net_pnl": 2670.29,
+        "max_dd_pct": 8.70449219099415,
+        "contracts": 33767,
+        "peak_locked": 1810.63,
+        "fees": 498.01
+      }
+    },
+    "all/slip_1c": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 4903.35,
+        "max_dd_pct": 12.401876226547168,
+        "contracts": 65496,
+        "peak_locked": 2655.5,
+        "fees": 1019.89
+      },
+      "Price": {
+        "films": 108,
+        "n_trades": 164,
+        "net_pnl": 4176.01,
+        "max_dd_pct": 15.054030574617817,
+        "contracts": 62744,
+        "peak_locked": 2525.49,
+        "fees": 971.76
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 3544.46,
+        "max_dd_pct": 11.011993589577223,
+        "contracts": 45560,
+        "peak_locked": 2110.71,
+        "fees": 683.15
+      },
+      "T21": {
+        "films": 84,
+        "n_trades": 116,
+        "net_pnl": 3427.64,
+        "max_dd_pct": 8.722450272571402,
+        "contracts": 46087,
+        "peak_locked": 1927.65,
+        "fees": 672.87
+      }
+    },
+    "all/slip_2c": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 4008.96,
+        "max_dd_pct": 13.032344093276944,
+        "contracts": 62459,
+        "peak_locked": 2522.55,
+        "fees": 965.84
+      },
+      "Price": {
+        "films": 108,
+        "n_trades": 164,
+        "net_pnl": 3358.02,
+        "max_dd_pct": 16.29695677145462,
+        "contracts": 59945,
+        "peak_locked": 2404.23,
+        "fees": 920.59
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 2953.44,
+        "max_dd_pct": 11.038077236018482,
+        "contracts": 43860,
+        "peak_locked": 2056.01,
+        "fees": 650.08
+      },
+      "T21": {
+        "films": 84,
+        "n_trades": 116,
+        "net_pnl": 2855.7,
+        "max_dd_pct": 8.884254095887671,
+        "contracts": 44359,
+        "peak_locked": 1854.47,
+        "fees": 639.97
+      }
+    },
+    "matched/slip_2c": {
+      "A2": {
+        "films": 66,
+        "n_trades": 102,
+        "net_pnl": 2147.0,
+        "max_dd_pct": 11.689562660722576,
+        "contracts": 35223,
+        "peak_locked": 1674.24,
+        "fees": 532.22
+      },
+      "Price": {
+        "films": 66,
+        "n_trades": 95,
+        "net_pnl": 2035.25,
+        "max_dd_pct": 11.695561231497887,
+        "contracts": 34435,
+        "peak_locked": 1674.24,
+        "fees": 515.94
+      },
+      "S3-NO": {
+        "films": 66,
+        "n_trades": 98,
+        "net_pnl": 1872.93,
+        "max_dd_pct": 11.079321170062796,
+        "contracts": 30998,
+        "peak_locked": 1602.65,
+        "fees": 445.26
+      },
+      "T21": {
+        "films": 66,
+        "n_trades": 90,
+        "net_pnl": 3149.81,
+        "max_dd_pct": 8.886512117385807,
+        "contracts": 34357,
+        "peak_locked": 1720.06,
+        "fees": 495.02
+      }
+    },
+    "all/slip_3c": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 3199.87,
+        "max_dd_pct": 13.629924332744508,
+        "contracts": 59675,
+        "peak_locked": 2401.34,
+        "fees": 915.24
+      },
+      "Price": {
+        "films": 108,
+        "n_trades": 164,
+        "net_pnl": 2616.29,
+        "max_dd_pct": 17.466834211071298,
+        "contracts": 57371,
+        "peak_locked": 2293.34,
+        "fees": 872.55
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 2406.38,
+        "max_dd_pct": 11.056937716321626,
+        "contracts": 42281,
+        "peak_locked": 2002.27,
+        "fees": 618.85
+      },
+      "T21": {
+        "films": 84,
+        "n_trades": 116,
+        "net_pnl": 2322.58,
+        "max_dd_pct": 9.13767384628201,
+        "contracts": 42749,
+        "peak_locked": 1784.72,
+        "fees": 608.69
+      }
+    },
+    "all/slip_5c": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 1790.37,
+        "max_dd_pct": 15.962170688534096,
+        "contracts": 54723,
+        "peak_locked": 2184.11,
+        "fees": 822.97
+      },
+      "Price": {
+        "films": 108,
+        "n_trades": 164,
+        "net_pnl": 1313.44,
+        "max_dd_pct": 19.69006286075921,
+        "contracts": 52775,
+        "peak_locked": 2095.46,
+        "fees": 784.64
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 1427.45,
+        "max_dd_pct": 12.352150561373081,
+        "contracts": 39411,
+        "peak_locked": 1907.22,
+        "fees": 560.16
+      },
+      "T21": {
+        "films": 84,
+        "n_trades": 116,
+        "net_pnl": 1371.57,
+        "max_dd_pct": 9.609427542197128,
+        "contracts": 39840,
+        "peak_locked": 1662.96,
+        "fees": 550.24
+      }
+    },
+    "all/depth_100": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 1503.12,
+        "max_dd_pct": 4.216814827895698,
+        "contracts": 17600,
+        "peak_locked": 720.2,
+        "fees": 270.88
+      },
+      "Price": {
+        "films": 108,
+        "n_trades": 164,
+        "net_pnl": 1453.42,
+        "max_dd_pct": 3.736102488853773,
+        "contracts": 16400,
+        "peak_locked": 720.2,
+        "fees": 250.58
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 1084.48,
+        "max_dd_pct": 3.94902091509493,
+        "contracts": 13800,
+        "peak_locked": 728.81,
+        "fees": 207.52
+      },
+      "T21": {
+        "films": 84,
+        "n_trades": 116,
+        "net_pnl": 1178.33,
+        "max_dd_pct": 2.547869560298489,
+        "contracts": 11600,
+        "peak_locked": 488.47,
+        "fees": 166.67
+      }
+    },
+    "matched/depth_100": {
+      "A2": {
+        "films": 66,
+        "n_trades": 102,
+        "net_pnl": 788.43,
+        "max_dd_pct": 3.931376029065342,
+        "contracts": 10200,
+        "peak_locked": 560.79,
+        "fees": 154.57
+      },
+      "Price": {
+        "films": 66,
+        "n_trades": 95,
+        "net_pnl": 779.38,
+        "max_dd_pct": 3.4973510524607403,
+        "contracts": 9500,
+        "peak_locked": 493.2,
+        "fees": 142.62
+      },
+      "S3-NO": {
+        "films": 66,
+        "n_trades": 98,
+        "net_pnl": 746.35,
+        "max_dd_pct": 3.845449673594013,
+        "contracts": 9800,
+        "peak_locked": 550.99,
+        "fees": 142.65
+      },
+      "T21": {
+        "films": 66,
+        "n_trades": 90,
+        "net_pnl": 989.53,
+        "max_dd_pct": 2.6031118889135136,
+        "contracts": 9000,
+        "peak_locked": 488.47,
+        "fees": 130.47
+      }
+    },
+    "all/depth_250": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 3640.06,
+        "max_dd_pct": 9.416005324702528,
+        "contracts": 43218,
+        "peak_locked": 1752.79,
+        "fees": 667.78
+      },
+      "Price": {
+        "films": 108,
+        "n_trades": 164,
+        "net_pnl": 3518.2,
+        "max_dd_pct": 8.310466388624029,
+        "contracts": 40259,
+        "peak_locked": 1746.5,
+        "fees": 617.32
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 2701.55,
+        "max_dd_pct": 8.480711102003177,
+        "contracts": 33512,
+        "peak_locked": 1667.49,
+        "fees": 505.33
+      },
+      "T21": {
+        "films": 84,
+        "n_trades": 116,
+        "net_pnl": 2830.98,
+        "max_dd_pct": 5.848902702888347,
+        "contracts": 28375,
+        "peak_locked": 1221.12,
+        "fees": 409.06
+      }
+    },
+    "all/depth_100_slip_2c": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 1155.28,
+        "max_dd_pct": 4.84088262171366,
+        "contracts": 17600,
+        "peak_locked": 741.74,
+        "fees": 266.72
+      },
+      "Price": {
+        "films": 108,
+        "n_trades": 164,
+        "net_pnl": 1130.0,
+        "max_dd_pct": 4.278939297395641,
+        "contracts": 16400,
+        "peak_locked": 741.74,
+        "fees": 246.0
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 812.72,
+        "max_dd_pct": 4.650765452049984,
+        "contracts": 13800,
+        "peak_locked": 748.18,
+        "fees": 203.28
+      },
+      "T21": {
+        "films": 84,
+        "n_trades": 116,
+        "net_pnl": 950.67,
+        "max_dd_pct": 2.6918096456039358,
+        "contracts": 11600,
+        "peak_locked": 504.23,
+        "fees": 162.33
+      }
+    },
+    "matched/depth_100_slip_2c": {
+      "A2": {
+        "films": 66,
+        "n_trades": 102,
+        "net_pnl": 587.08,
+        "max_dd_pct": 4.257395746247479,
+        "contracts": 10200,
+        "peak_locked": 580.64,
+        "fees": 151.92
+      },
+      "Price": {
+        "films": 66,
+        "n_trades": 95,
+        "net_pnl": 592.21,
+        "max_dd_pct": 3.79969166813674,
+        "contracts": 9500,
+        "peak_locked": 511.09,
+        "fees": 139.79
+      },
+      "S3-NO": {
+        "films": 66,
+        "n_trades": 98,
+        "net_pnl": 553.95,
+        "max_dd_pct": 4.018156019624068,
+        "contracts": 9800,
+        "peak_locked": 568.26,
+        "fees": 139.05
+      },
+      "T21": {
+        "films": 66,
+        "n_trades": 90,
+        "net_pnl": 812.74,
+        "max_dd_pct": 2.7441326301843016,
+        "contracts": 9000,
+        "peak_locked": 504.23,
+        "fees": 127.26
+      }
+    },
+    "all/depth_100_slip_5c": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 635.38,
+        "max_dd_pct": 6.194279136604046,
+        "contracts": 17600,
+        "peak_locked": 773.93,
+        "fees": 258.62
+      },
+      "Price": {
+        "films": 108,
+        "n_trades": 164,
+        "net_pnl": 646.63,
+        "max_dd_pct": 5.690957514840088,
+        "contracts": 16400,
+        "peak_locked": 773.93,
+        "fees": 237.37
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 406.63,
+        "max_dd_pct": 5.798414322152468,
+        "contracts": 13800,
+        "peak_locked": 777.13,
+        "fees": 195.37
+      },
+      "T21": {
+        "films": 84,
+        "n_trades": 116,
+        "net_pnl": 610.44,
+        "max_dd_pct": 3.109636764622359,
+        "contracts": 11600,
+        "peak_locked": 527.8,
+        "fees": 154.56
+      }
+    },
+    "all/spread_4c": {
+      "A2": {
+        "films": 105,
+        "n_trades": 164,
+        "net_pnl": 5086.23,
+        "max_dd_pct": 14.23104247268884,
+        "contracts": 64163,
+        "peak_locked": 2659.46,
+        "fees": 984.1
+      },
+      "Price": {
+        "films": 105,
+        "n_trades": 149,
+        "net_pnl": 5197.31,
+        "max_dd_pct": 13.25277135284638,
+        "contracts": 65207,
+        "peak_locked": 2678.44,
+        "fees": 1012.29
+      },
+      "S3-NO": {
+        "films": 87,
+        "n_trades": 131,
+        "net_pnl": 4349.76,
+        "max_dd_pct": 11.126080394056723,
+        "contracts": 46555,
+        "peak_locked": 2193.68,
+        "fees": 693.12
+      },
+      "T21": {
+        "films": 79,
+        "n_trades": 103,
+        "net_pnl": 4644.08,
+        "max_dd_pct": 8.71373407872745,
+        "contracts": 46305,
+        "peak_locked": 2092.94,
+        "fees": 681.94
+      }
+    },
+    "all/spread_2c": {
+      "A2": {
+        "films": 94,
+        "n_trades": 137,
+        "net_pnl": 4386.38,
+        "max_dd_pct": 12.699664020121253,
+        "contracts": 55399,
+        "peak_locked": 2591.28,
+        "fees": 834.17
+      },
+      "Price": {
+        "films": 94,
+        "n_trades": 124,
+        "net_pnl": 5648.97,
+        "max_dd_pct": 9.127602987176944,
+        "contracts": 60569,
+        "peak_locked": 2791.83,
+        "fees": 951.09
+      },
+      "S3-NO": {
+        "films": 78,
+        "n_trades": 107,
+        "net_pnl": 3153.81,
+        "max_dd_pct": 10.837709034269492,
+        "contracts": 38788,
+        "peak_locked": 2049.29,
+        "fees": 574.63
+      },
+      "T21": {
+        "films": 67,
+        "n_trades": 83,
+        "net_pnl": 5665.71,
+        "max_dd_pct": 5.9049804224754965,
+        "contracts": 42334,
+        "peak_locked": 2237.99,
+        "fees": 633.35
+      }
+    },
+    "all/window_10_5": {
+      "A2": {
+        "films": 91,
+        "n_trades": 151,
+        "net_pnl": 4540.23,
+        "max_dd_pct": 7.1636147937429,
+        "contracts": 57149,
+        "peak_locked": 1965.4,
+        "fees": 887.16
+      },
+      "Price": {
+        "films": 89,
+        "n_trades": 136,
+        "net_pnl": 4517.06,
+        "max_dd_pct": 6.484515067218125,
+        "contracts": 54016,
+        "peak_locked": 1962.15,
+        "fees": 832.11
+      },
+      "S3-NO": {
+        "films": 69,
+        "n_trades": 111,
+        "net_pnl": 1871.09,
+        "max_dd_pct": 8.939906120161618,
+        "contracts": 37113,
+        "peak_locked": 1448.75,
+        "fees": 568.37
+      },
+      "T21": {
+        "films": 69,
+        "n_trades": 100,
+        "net_pnl": 4619.18,
+        "max_dd_pct": 5.882009824413264,
+        "contracts": 39347,
+        "peak_locked": 1485.6,
+        "fees": 575.14
+      }
+    },
+    "all/window_14_7": {
+      "A2": {
+        "films": 104,
+        "n_trades": 171,
+        "net_pnl": 6622.65,
+        "max_dd_pct": 11.734777542203783,
+        "contracts": 69165,
+        "peak_locked": 2930.09,
+        "fees": 1086.11
+      },
+      "Price": {
+        "films": 104,
+        "n_trades": 159,
+        "net_pnl": 5776.51,
+        "max_dd_pct": 13.71976659309212,
+        "contracts": 66010,
+        "peak_locked": 2780.51,
+        "fees": 1032.51
+      },
+      "S3-NO": {
+        "films": 84,
+        "n_trades": 131,
+        "net_pnl": 4648.68,
+        "max_dd_pct": 10.989356979121679,
+        "contracts": 46639,
+        "peak_locked": 2143.77,
+        "fees": 706.04
+      },
+      "T21": {
+        "films": 77,
+        "n_trades": 108,
+        "net_pnl": 4926.79,
+        "max_dd_pct": 8.711760012642273,
+        "contracts": 45229,
+        "peak_locked": 1913.86,
+        "fees": 669.08
+      }
+    },
+    "all/edge_1c": {
+      "Price": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 5886.91,
+        "max_dd_pct": 11.732674921115049,
+        "contracts": 68786,
+        "peak_locked": 2800.69,
+        "fees": 1077.33
+      },
+      "T21": {
+        "films": 91,
+        "n_trades": 129,
+        "net_pnl": 2909.35,
+        "max_dd_pct": 11.447142144638404,
+        "contracts": 51947,
+        "peak_locked": 2167.64,
+        "fees": 787.51
+      }
+    },
+    "all/edge_5c": {
+      "Price": {
+        "films": 103,
+        "n_trades": 135,
+        "net_pnl": 3209.96,
+        "max_dd_pct": 18.089981884127354,
+        "contracts": 57605,
+        "peak_locked": 2328.58,
+        "fees": 874.61
+      },
+      "T21": {
+        "films": 70,
+        "n_trades": 93,
+        "net_pnl": 3816.02,
+        "max_dd_pct": 6.587342495141641,
+        "contracts": 38687,
+        "peak_locked": 1722.5,
+        "fees": 562.86
+      }
+    }
+  },
+  "paired": {
+    "all/base": [
+      {
+        "strategy": "Price",
+        "control": "A2",
+        "films": 118,
+        "blocks": 33,
+        "mean": -6.873135593220339,
+        "ci": [
+          -12.13405368338558,
+          -1.9892469254820222
+        ],
+        "p": 0.015298470152984701,
+        "p_holm": 0.0917908209179082
+      },
+      {
+        "strategy": "S3-NO",
+        "control": "A2",
+        "films": 118,
+        "blocks": 33,
+        "mean": -14.400084745762713,
+        "ci": [
+          -33.04573184697856,
+          4.619427619414482
+        ],
+        "p": 0.16818318168183183,
+        "p_holm": 0.8409159084091591
+      },
+      {
+        "strategy": "T21",
+        "control": "A2",
+        "films": 118,
+        "blocks": 33,
+        "mean": -15.56406779661017,
+        "ci": [
+          -45.363570454545446,
+          15.988567716535425
+        ],
+        "p": 0.36546345365463456,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "S3-NO",
+        "control": "Price",
+        "films": 118,
+        "blocks": 33,
+        "mean": -7.5269491525423735,
+        "ci": [
+          -26.461825071246434,
+          11.257113095238088
+        ],
+        "p": 0.45565443455654436,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "T21",
+        "control": "Price",
+        "films": 118,
+        "blocks": 33,
+        "mean": -8.690932203389831,
+        "ci": [
+          -39.51751893035783,
+          24.442899275362294
+        ],
+        "p": 0.6254374562543745,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "T21",
+        "control": "S3-NO",
+        "films": 118,
+        "blocks": 33,
+        "mean": -1.1639830508474576,
+        "ci": [
+          -26.89362571770335,
+          26.00176900480684
+        ],
+        "p": 0.9375062493750624,
+        "p_holm": 1.0
+      }
+    ],
+    "matched/base": [
+      {
+        "strategy": "Price",
+        "control": "A2",
+        "films": 66,
+        "blocks": 23,
+        "mean": -2.173787878787879,
+        "ci": [
+          -5.918596428571429,
+          1.3914285714285715
+        ],
+        "p": 0.2673732626737326,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "S3-NO",
+        "control": "A2",
+        "films": 66,
+        "blocks": 23,
+        "mean": -6.142727272727273,
+        "ci": [
+          -30.364257007822687,
+          16.488671401515138
+        ],
+        "p": 0.6265373462653735,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "T21",
+        "control": "A2",
+        "films": 66,
+        "blocks": 23,
+        "mean": 15.928939393939395,
+        "ci": [
+          -12.733535308441557,
+          43.02598961038961
+        ],
+        "p": 0.32386761323867613,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "S3-NO",
+        "control": "Price",
+        "films": 66,
+        "blocks": 23,
+        "mean": -3.9689393939393938,
+        "ci": [
+          -27.48520762711864,
+          19.62389825677462
+        ],
+        "p": 0.7904209579042096,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "T21",
+        "control": "Price",
+        "films": 66,
+        "blocks": 23,
+        "mean": 18.10272727272727,
+        "ci": [
+          -10.45822411380597,
+          44.712885073260075
+        ],
+        "p": 0.2725727427257274,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "T21",
+        "control": "S3-NO",
+        "films": 66,
+        "blocks": 23,
+        "mean": 22.071666666666665,
+        "ci": [
+          -6.677069502801119,
+          52.11496942697414
+        ],
+        "p": 0.14228577142285773,
+        "p_holm": 0.8537146285371464
+      }
+    ],
+    "excluding_warmup/base": [
+      {
+        "strategy": "Price",
+        "control": "A2",
+        "films": 98,
+        "blocks": 22,
+        "mean": -7.473061224489796,
+        "ci": [
+          -13.129444969356486,
+          -2.476883116883117
+        ],
+        "p": 0.0168983101689831,
+        "p_holm": 0.1013898610138986
+      },
+      {
+        "strategy": "S3-NO",
+        "control": "A2",
+        "films": 98,
+        "blocks": 22,
+        "mean": -10.17826530612245,
+        "ci": [
+          -28.405400595238092,
+          8.27195772727272
+        ],
+        "p": 0.31856814318568144,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "T21",
+        "control": "A2",
+        "films": 98,
+        "blocks": 22,
+        "mean": -16.865714285714287,
+        "ci": [
+          -48.59862566454014,
+          17.117543297101438
+        ],
+        "p": 0.36366363363663634,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "S3-NO",
+        "control": "Price",
+        "films": 98,
+        "blocks": 22,
+        "mean": -2.705204081632653,
+        "ci": [
+          -21.132218496963564,
+          15.40980801816139
+        ],
+        "p": 0.7837216278372163,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "T21",
+        "control": "Price",
+        "films": 98,
+        "blocks": 22,
+        "mean": -9.39265306122449,
+        "ci": [
+          -42.69040690476191,
+          26.966659750733104
+        ],
+        "p": 0.6216378362163784,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "T21",
+        "control": "S3-NO",
+        "films": 98,
+        "blocks": 22,
+        "mean": -6.687448979591836,
+        "ci": [
+          -34.582130738611234,
+          20.801549711485603
+        ],
+        "p": 0.6408359164083591,
+        "p_holm": 1.0
+      }
+    ],
+    "all/slip_2c": [
+      {
+        "strategy": "Price",
+        "control": "A2",
+        "films": 118,
+        "blocks": 33,
+        "mean": -5.516440677966102,
+        "ci": [
+          -10.016101890756302,
+          -1.4412413324979123
+        ],
+        "p": 0.015298470152984701,
+        "p_holm": 0.0917908209179082
+      },
+      {
+        "strategy": "S3-NO",
+        "control": "A2",
+        "films": 118,
+        "blocks": 33,
+        "mean": -8.945084745762712,
+        "ci": [
+          -25.574940480986143,
+          7.829533652858608
+        ],
+        "p": 0.31956804319568044,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "T21",
+        "control": "A2",
+        "films": 118,
+        "blocks": 33,
+        "mean": -9.773389830508474,
+        "ci": [
+          -35.75807213808025,
+          17.869295803094616
+        ],
+        "p": 0.5123487651234877,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "S3-NO",
+        "control": "Price",
+        "films": 118,
+        "blocks": 33,
+        "mean": -3.42864406779661,
+        "ci": [
+          -20.365377872221185,
+          13.500253968253967
+        ],
+        "p": 0.7008299170082992,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "T21",
+        "control": "Price",
+        "films": 118,
+        "blocks": 33,
+        "mean": -4.256949152542373,
+        "ci": [
+          -31.355467920353984,
+          25.121421811320747
+        ],
+        "p": 0.7854214578542146,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "T21",
+        "control": "S3-NO",
+        "films": 118,
+        "blocks": 33,
+        "mean": -0.8283050847457628,
+        "ci": [
+          -24.219747069994572,
+          23.934643748298686
+        ],
+        "p": 0.951004899510049,
+        "p_holm": 1.0
+      }
+    ],
+    "matched/slip_2c": [
+      {
+        "strategy": "Price",
+        "control": "A2",
+        "films": 66,
+        "blocks": 23,
+        "mean": -1.6931818181818181,
+        "ci": [
+          -4.850789221014493,
+          1.261385649087221
+        ],
+        "p": 0.2673732626737326,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "S3-NO",
+        "control": "A2",
+        "films": 66,
+        "blocks": 23,
+        "mean": -4.152575757575757,
+        "ci": [
+          -26.359640872560274,
+          17.100317772170147
+        ],
+        "p": 0.7316268373162683,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "T21",
+        "control": "A2",
+        "films": 66,
+        "blocks": 23,
+        "mean": 15.19409090909091,
+        "ci": [
+          -11.23310285563194,
+          40.17018489583333
+        ],
+        "p": 0.30626937306269375,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "S3-NO",
+        "control": "Price",
+        "films": 66,
+        "blocks": 23,
+        "mean": -2.4593939393939395,
+        "ci": [
+          -24.0856875,
+          19.38496594427244
+        ],
+        "p": 0.8704129587041296,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "T21",
+        "control": "Price",
+        "films": 66,
+        "blocks": 23,
+        "mean": 16.887272727272727,
+        "ci": [
+          -9.447782890575585,
+          41.326137323943655
+        ],
+        "p": 0.27147285271472854,
+        "p_holm": 1.0
+      },
+      {
+        "strategy": "T21",
+        "control": "S3-NO",
+        "films": 66,
+        "blocks": 23,
+        "mean": 19.346666666666668,
+        "ci": [
+          -6.966723887711863,
+          46.72787499999997
+        ],
+        "p": 0.16248375162483752,
+        "p_holm": 0.9749025097490251
+      }
+    ]
+  },
+  "placebos": {
+    "A2": {
+      "films": 108,
+      "choice_or_size_alternative": 68,
+      "actual": 5886.91,
+      "random_mean": 3619.692723,
+      "difference": 2267.2172769999997,
+      "random_range95": [
+        2180.97975,
+        5052.79775
+      ],
+      "share_random_at_least_actual": 0.0009
+    },
+    "Price": {
+      "films": 108,
+      "choice_or_size_alternative": 68,
+      "actual": 5075.88,
+      "random_mean": 3481.632287,
+      "difference": 1594.2477130000002,
+      "random_range95": [
+        1902.5215000000003,
+        5091.903499999999
+      ],
+      "share_random_at_least_actual": 0.0264
+    },
+    "S3-NO": {
+      "films": 89,
+      "choice_or_size_alternative": 57,
+      "actual": 4187.7,
+      "random_mean": 2945.158706,
+      "difference": 1242.5412939999997,
+      "random_range95": [
+        1534.8867500000001,
+        4348.1044999999995
+      ],
+      "share_random_at_least_actual": 0.0428
+    },
+    "T21": {
+      "films": 84,
+      "choice_or_size_alternative": 46,
+      "actual": 4050.35,
+      "random_mean": 1936.645477,
+      "difference": 2113.704523,
+      "random_range95": [
+        441.2925,
+        3430.952999999999
+      ],
+      "share_random_at_least_actual": 0.0033
+    }
+  },
+  "method": "Frozen predictions. Common films are an ex-post selection diagnostic. Paired 28-day blocks retain all legs and abstentions, resampling realized dollars without refit. Holm correction within each six-pair family. The strike placebo fixes entry dates and actual leg budgets."
+}

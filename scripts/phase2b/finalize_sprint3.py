@@ -16,7 +16,7 @@ from typing import Any
 warnings.filterwarnings("ignore")
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / ".pylibs"))
+sys.path.append(str(ROOT / ".pylibs"))
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts" / "phase2b"))
 

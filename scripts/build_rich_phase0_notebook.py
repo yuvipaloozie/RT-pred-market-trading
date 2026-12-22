@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / ".pylibs"))
+sys.path.append(str(ROOT / ".pylibs"))
 sys.path.insert(0, str(ROOT / "src"))
 import duckdb
 from rt_quant.backtest import contract_roi, fit_logistic_calibration, kalshi_taker_fee, movie_clustered_bootstrap
@@ -411,7 +411,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_phase0_notebook as bpn
 
 
-def main():
+def main(sections_only=False):
     # 1. Load Phase 0 summary + raw candle records for deeper uni/bi/multivariate EDA
     with open("data/phase0_results.json", "r", encoding="utf-8") as f:
         res = json.load(f)
@@ -763,16 +763,6 @@ for h in (14, 7):
     ]
 
     # Write rich .ipynb (both root and notebooks/)
-    cells = [{
-        "cell_type": "markdown", "metadata": {},
-        "source": [
-            "# Phase 0: Comprehensive Statistical EDA & Edge Audit (Kalshi Rotten Tomatoes)\n",
-            "\n",
-            f"**Universe:** {u['n_events']} finalized movies/shows | {u['n_contracts']:,} strike contracts | {u['total_volume_contracts']:,.0f} total contract volume ({u['date_min']} to {u['date_max']}).\n",
-            "\n",
-            "This notebook progresses from **Univariate EDA** -> **Bivariate Calibration & Survival Integration** -> **Multivariate Clustered Regression** -> **Event-Study Spike Asymmetry** -> **Movie-Level Strategy Backtests**.\n"
-        ]
-    }]
     def to_valid_svg_xml(raw_svg: str) -> str:
         # Replace HTML-only named entities with Unicode so strict XML parsers (VS Code/GitHub) render cleanly
         rep = {
@@ -783,6 +773,19 @@ for h in (14, 7):
         for k, v in rep.items():
             s = s.replace(k, v)
         return s
+
+    if sections_only:
+        return [dict(sec, svg=to_valid_svg_xml(sec["svg"])) for sec in nb_sections]
+    cells = [{
+        "cell_type": "markdown", "metadata": {},
+        "source": [
+            "# Phase 0: Comprehensive Statistical EDA & Edge Audit (Kalshi Rotten Tomatoes)\n",
+            "\n",
+            f"**Universe:** {u['n_events']} finalized movies/shows | {u['n_contracts']:,} strike contracts | {u['total_volume_contracts']:,.0f} total contract volume ({u['date_min']} to {u['date_max']}).\n",
+            "\n",
+            "This notebook progresses from **Univariate EDA** -> **Bivariate Calibration & Survival Integration** -> **Multivariate Clustered Regression** -> **Event-Study Spike Asymmetry** -> **Movie-Level Strategy Backtests**.\n"
+        ]
+    }]
 
     for idx, sec in enumerate(nb_sections, 1):
         clean_sum = re.sub(r"<[^>]+>", "", sec["summary"]).replace("&minus;", "-").replace("&cent;", "c").replace("&alpha;", "alpha").replace("&beta;", "beta").replace("&ge;", ">=").replace("&le;", "<=").replace("&gt;", ">").replace("&int;", "integral").replace("&sup2;", "^2").replace("&ndash;", "-")

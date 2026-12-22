@@ -1,60 +1,114 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>RT Markets &middot; Phase 0 Univariate, Bivariate &amp; Multivariate Audit</title>
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>When does the market overprice YES?</title>
 <style>
-  * { box-sizing: border-box; }
-  body { margin:0; background:#FFFFFF; color:#0A0B0D; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; line-height:1.55; }
-  .wrap { max-width:880px; margin:0 auto; padding:40px 28px 72px 28px; }
-  .top-bar { display:flex; justify-content:space-between; align-items:baseline; padding-bottom:16px; border-bottom:1px solid #E5E7EB; margin-bottom:32px; }
-  .brand { font-size:13px; font-weight:600; color:#0A0B0D; }
-  .brand span { color:#6B7280; font-weight:400; margin-left:8px; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#FFFFFF; color:#0A0B0D; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; line-height:1.58; }
+  .wrap { max-width:960px; margin:0 auto; padding:40px 28px 72px 28px; }
+  .top-bar { display:flex; justify-content:space-between; align-items:baseline; padding-bottom:16px; border-bottom:1px solid #E5E7EB; margin-bottom:30px; }
+  .brand { font-size:13px; font-weight:600; } .brand span { color:#6B7280; font-weight:400; margin-left:8px; }
   .meta-date { font-size:12px; color:#6B7280; }
-  .hero { margin-bottom:34px; }
+  .hero { margin-bottom:32px; }
   .hero-kicker { font-size:12px; font-weight:600; color:#00C805; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px; }
-  .hero h1 { font-size:31px; font-weight:600; letter-spacing:-0.03em; margin:0 0 8px 0; line-height:1.15; }
-  .hero-sub { font-size:15px; color:#6B7280; margin:0 0 26px 0; max-width:720px; }
+  .hero h1 { font-size:30px; font-weight:600; letter-spacing:-0.03em; margin:0 0 8px 0; }
+  .hero-sub { font-size:14.5px; color:#6B7280; margin:0 0 24px 0; max-width:780px; }
   .metrics { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid #E5E7EB; border-bottom:1px solid #E5E7EB; padding:18px 0; gap:16px; }
   .m-lbl { font-size:11.5px; color:#6B7280; margin-bottom:4px; }
-  .m-val { font-size:24px; font-weight:600; letter-spacing:-0.02em; color:#0A0B0D; }
-  .m-val.pos { color:#00C805; }
-  .m-val.neg { color:#FF5000; }
+  .m-val { font-size:23px; font-weight:600; letter-spacing:-0.02em; }
+  .m-val.pos { color:#00C805; } .m-val.neg { color:#FF5000; }
   .m-sub { font-size:11.5px; color:#6B7280; margin-top:2px; }
-  .section { padding:30px 0; border-bottom:1px solid #E5E7EB; }
-  .sec-kicker { font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:4px; }
-  .section h2 { font-size:18px; font-weight:600; letter-spacing:-0.015em; margin:0 0 8px 0; }
-  .sec-desc { font-size:14px; color:#374151; margin:0 0 18px 0; max-width:780px; }
-  .chart-box { width:100%; overflow-x:auto; }
-  .code-toggle { margin-top:12px; font-size:12px; color:#6B7280; }
-  .code-toggle summary { cursor:pointer; user-select:none; outline:none; font-weight:500; }
-  .code-blk, .out-blk { margin:8px 0 0 0; padding:12px 14px; border:1px solid #E5E7EB; border-radius:6px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11.5px; overflow-x:auto; }
+  .part-banner { margin:36px 0 8px 0; padding:10px 14px; background:#F9FAFB; border-left:3px solid #0A0B0D; font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#0A0B0D; }
+  .section { padding:26px 0; border-bottom:1px solid #E5E7EB; }
+  .section h2 { font-size:17.5px; font-weight:600; letter-spacing:-0.015em; margin:0 0 10px 0; }
+  .sec-desc { font-size:13.8px; color:#374151; margin:0 0 14px 0; max-width:860px; }
+  .sec-desc ul, .sec-desc ol { margin:6px 0 6px 20px; padding:0; }
+  .sec-desc li { margin:4px 0; }
+  .chart-box { margin:12px 0; }
+  .chart-box img { max-width:100%; height:auto; display:block; border-radius:4px; }
+  code { background:#F7F8F9; padding:1px 5px; border-radius:3px; font-size:12px; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .code-toggle { margin-top:10px; font-size:12px; color:#6B7280; }
+  .code-toggle summary { cursor:pointer; user-select:none; font-weight:500; }
+  .code-blk, .out-blk { margin:8px 0 0 0; padding:11px 14px; border:1px solid #E5E7EB; border-radius:6px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11.2px; overflow-x:auto; white-space:pre; line-height:1.45; }
   .code-blk { background:#F7F8F9; color:#0A0B0D; }
   .out-blk { background:#FFFFFF; color:#374151; border-left:3px solid #00C805; }
-  .verdict { margin-top:32px; padding:20px 22px; background:#F7F8F9; border-left:3px solid #00C805; border-radius:4px; }
-  .verdict h3 { margin:0 0 6px 0; font-size:15px; font-weight:600; }
-  .verdict p { margin:0; font-size:13.5px; color:#374151; }
-</style></head><body><div class="wrap">
-  <div class="top-bar">
-    <div class="brand">RT Markets <span>Phase 0 Full Statistical EDA (10 Plots)</span></div>
-    <div class="meta-date">2024-04-01 &ndash; 2026-12-14 &middot; Kalshi Live Data</div>
-  </div>
-  <header class="hero">
-    <div class="hero-kicker">Edge Confirmed &middot; Pre-Embargo Short-YES Regime</div>
-    <h1>Rotten Tomatoes Prediction Markets</h1>
-    <p class="hero-sub">Univariate distributions, bivariate calibration &amp; survival integration, multivariate movie-clustered OLS, spike asymmetry, and net-of-fee backtests across 92 finalized Kalshi releases.</p>
-    <div class="metrics">
-      <div><div class="m-lbl">Best Net Taker ROI</div><div class="m-val pos">+31.0%</div><div class="m-sub">S3 Mid-Range NO &middot; p = 0.046</div></div>
-      <div><div class="m-lbl">T-7d YES Bias</div><div class="m-val neg">&minus;6.06%</div><div class="m-sub">85 movies &middot; p = 0.001</div></div>
-      <div><div class="m-lbl">T-7d Score Miss</div><div class="m-val neg">&minus;3.25 pts</div><div class="m-sub">Implied CDF &middot; p = 0.041</div></div>
-      <div><div class="m-lbl">Multivariate R&sup2;</div><div class="m-val">0.061</div><div class="m-sub">282 contracts &middot; 84 films</div></div>
-    </div>
-  </header>
-  
-        <section class="section">
-          <div class="sec-kicker">01 &middot; Univariate EDA</div>
-          <h2>Dataset Distributions: RT Scores, Liquidity & Market Lifespan</h2>
-          <p class="sec-desc">Across <strong>92 finalized Kalshi movies</strong> (1,111 strike contracts, 70.8M total contracts), final Tomatometer scores average <strong>68.8%</strong> (median 76%, skew -0.72). Volume is heavily right-skewed (median 526K, max 3.0M), confirming why unweighted movie-level equal-risk sizing is essential.</p>
-          <div class="chart-box"><svg viewBox="0 0 840 265" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
+  .tbl-wrap { margin:14px 0; overflow-x:auto; border:1px solid #E5E7EB; border-radius:6px; }
+  .trade-tbl { width:100%; border-collapse:collapse; font-size:11.6px; }
+  .trade-tbl th { background:#F9FAFB; color:#374151; font-weight:600; text-align:right; padding:8px 9px; border-bottom:1px solid #E5E7EB; white-space:nowrap; }
+  .trade-tbl th.l, .trade-tbl td.l { text-align:left; }
+  .trade-tbl td { padding:7px 9px; border-bottom:1px solid #F3F4F6; text-align:right; white-space:nowrap; color:#0A0B0D; }
+  .trade-tbl tr:hover td { background:#FAFAFB; }
+  .trade-tbl tfoot td { background:#F9FAFB; font-weight:600; border-top:1.5px solid #D1D5DB; border-bottom:none; }
+  .pill { display:inline-block; padding:1px 6px; border-radius:999px; font-size:10.5px; font-weight:600; letter-spacing:0.02em; }
+  .pill-win { background:#E6F9E6; color:#008A04; }
+  .pill-loss { background:#FFEBE6; color:#D93800; }
+  .num-pos { color:#008A04; font-weight:600; }
+  .num-neg { color:#D93800; font-weight:600; }
+  @media (max-width:720px) { .metrics { grid-template-columns:repeat(2,1fr); } }
+pre{overflow:auto;font:13px/1.6 Consolas,monospace;padding:14px;background:#f6f8f9}
+details{margin:16px 0;color:#52606b}summary{cursor:pointer}img,svg{max-width:100%;height:auto}
+h2{margin-top:38px}a{color:#2254BF}
+.hero-kicker,.m-val.pos{color:#008004}.m-val.neg{color:#D93800}
+.m-lbl,.m-sub,.code-toggle{color:#565E6C}.metrics>div{min-width:0;overflow-wrap:anywhere}
+.section h3{margin:28px 0 8px;padding:10px 14px;border-left:3px solid #0A0B0D;background:#F9FAFB;font-size:14px}
+.top-bar,nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:13px}
+nav a,nav strong{padding:5px 3px;text-underline-offset:4px}nav strong{border-bottom:2px solid #008a04}
+.hero p,.section p{font-size:14px;color:#374151;max-width:78ch;margin:8px 0 16px}
+.section details + p{border-left:2px solid #2563EB;padding-left:14px;margin-top:16px}
+.section table{display:block;max-width:100%;overflow-x:auto}
+.section .trade-tbl{display:table}
+summary{padding:6px 0}img,svg{display:block;margin:16px auto}
+footer{padding-top:26px;font-size:12px;color:#52606b;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:7px 9px;border-bottom:1px solid #e5e7eb}
+@media(max-width:640px){.wrap{padding:18px 14px}.hero h1{font-size:25px}nav{gap:9px}}
+@media print{details,nav{display:none}pre{white-space:pre-wrap}h2{break-after:avoid}}
+</style><body><main class="wrap">
+<div class="top-bar"><span class="brand">RT Markets <span>Notebook 0</span></span><nav aria-label="Research phases"><a href="research_guide.html">Start here</a> Phase <strong aria-current="page">0</strong> <a href="phase0_5_cross_vertical_screener.html" title="Does the gap appear outside film markets?">0.5</a> <a href="phase0_5b_companion_verticals_eda.html" title="Can NO buyers cover trading costs?">0.5b</a> <a href="phase1_2_distributional_model.html" title="How well does the market forecast the final score?">1–2</a> <a href="phase2b_baserate_v2_research.html" title="Do additional film features improve forecasts?">2b</a> <a href="phase3_trading_validation_stress_tests.html" title="What survives the timing checks?">3</a> <a href="phase6_independent_validation.html" title="Independent validation">6</a></nav></div>
+<header class="hero"><div class="hero-kicker">YES settlement rate less quoted midpoint</div>
+<h1>When does the market overprice YES?</h1>
+<p>Compare the midpoint with the share of contracts that paid out. A pricing gap can disappear once a trader crosses the spread.</p>
+<p>A contract might ask whether a movie will score above 70. At exactly 70, NO wins. One film can have many thresholds, called strikes, so we count films before judging the size of the sample.</p>
+<div class="metrics"><div><div class="m-lbl">T-14 days</div><div class="m-val neg">-12.192 pp</div><div class="m-sub">70 events · 55 weeks</div></div><div><div class="m-lbl">T-10 days</div><div class="m-val neg">-6.521 pp</div><div class="m-sub">72 events · 56 weeks</div></div><div><div class="m-lbl">T-7 days</div><div class="m-val neg">-4.651 pp</div><div class="m-sub">76 events · 57 weeks</div></div><div><div class="m-lbl">T-5 days</div><div class="m-val neg">-1.746 pp</div><div class="m-sub">71 events · 56 weeks</div></div></div>
+</header><section class="section" id="s1">
+<h2>01 · How sensitive are the results to closing week?</h2>
+<p>We resample whole weeks to keep related outcomes together. The sign test assumes symmetric weekly effects. The p-values account for the comparisons in this chart only.</p>
+<p>Each dot is an average. The horizontal bar shows a 95% interval from repeatedly drawing whole weeks. The vertical line marks no difference.</p>
+<pre class="out-blk">Each horizon uses its own available films. A film counts once regardless of its strike count.
+95% week bootstrap intervals. Two-sided sign flips assume symmetric weekly effects.
+Bonferroni correction covers only the rows shown. Few weeks make inference fragile.
+T-14 days   70 events / 55 weeks   -12.192 [-18.846, -5.611]   adjusted p=0.0040
+T-10 days   72 events / 56 weeks   -6.521 [-11.965, -1.233]   adjusted p=0.0808
+T-7 days   76 events / 57 weeks   -4.651 [-9.528, +0.460]   adjusted p=0.3044
+T-5 days   71 events / 56 weeks   -1.746 [-7.155, +3.441]   adjusted p=1.0000</pre>
+<img alt="How sensitive are the results to closing week?" src="data:image/png;base64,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">
+<details class="code-toggle"><summary>Python source · 1</summary><pre class="code-blk">import matplotlib.pyplot as plt
+plt.rcParams.update({
+    &#x27;figure.facecolor&#x27;:&#x27;white&#x27;, &#x27;axes.facecolor&#x27;:&#x27;white&#x27;, &#x27;axes.edgecolor&#x27;:&#x27;#E5E7EB&#x27;,
+    &#x27;axes.spines.top&#x27;:False, &#x27;axes.spines.right&#x27;:False, &#x27;axes.labelcolor&#x27;:&#x27;#525965&#x27;,
+    &#x27;axes.titlecolor&#x27;:&#x27;#0A0B0D&#x27;, &#x27;axes.titlesize&#x27;:10.6, &#x27;axes.titleweight&#x27;:&#x27;semibold&#x27;,
+    &#x27;xtick.color&#x27;:&#x27;#525965&#x27;, &#x27;ytick.color&#x27;:&#x27;#525965&#x27;, &#x27;legend.frameon&#x27;:False,
+    &#x27;grid.color&#x27;:&#x27;#F1F3F5&#x27;, &#x27;grid.linewidth&#x27;:.9, &#x27;axes.axisbelow&#x27;:True,
+    &#x27;font.sans-serif&#x27;:[&#x27;Segoe UI&#x27;, &#x27;DejaVu Sans&#x27;, &#x27;Arial&#x27;], &#x27;figure.dpi&#x27;:140,
+    &#x27;axes.prop_cycle&#x27;:plt.cycler(color=[&#x27;#00C805&#x27;,&#x27;#2563EB&#x27;,&#x27;#6B7280&#x27;,&#x27;#FF5000&#x27;]),
+})
+
+from pathlib import Path
+import sys, os
+if Path.cwd().name == &#x27;notebooks&#x27;:
+    os.chdir(&#x27;..&#x27;)
+sys.path.insert(0, str(Path(&#x27;scripts&#x27;).resolve()))
+sys.path.insert(0, str(Path(&#x27;src&#x27;).resolve()))
+from phase6_diagnostics import diagnostic
+diagnostic(&#x27;phase0_rt_market_audit&#x27;)
+for mark in plt.gca().collections:
+    mark.set_color(&#x27;#2563EB&#x27; if hasattr(mark, &#x27;get_segments&#x27;) else &#x27;#0A0B0D&#x27;)</pre></details>
+<p>Below zero, YES won less often than the midpoint implied. The early gap narrows near close, but each date can include different films.</p>
+<h3>Earlier study</h3>
+<p>These estimates use the original assumptions. Phase 6 tracks available cash and settlement times.</p>
+</section><section class="section" id="s2">
+<h2>02 · Films and final scores</h2>
+<p>Count films first, then compare the center and tails of their scores.</p>
+<pre class="out-blk">Finalized movies: 92 | Contracts: 1111 | Total vol: 70,761,434
+RT Score -&gt; Mean: 68.8% | Median: 76% | Skew: -0.72</pre>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 265" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
 <text x="36.0" y="18" fill="#0A0B0D" font-size="12" font-weight="600">Final RT Score (%)</text>
 <text x="36.0" y="33" fill="#6B7280" font-size="9.5">Mean 68.8 · Med 76 · Skew -0.72</text>
 <line x1="36.0" y1="223.0" x2="264.0" y2="223.0" stroke="#F1F3F5" stroke-width="1"/>
@@ -126,116 +180,97 @@
 <text x="596.0" y="238" text-anchor="middle" fill="#6B7280" font-size="9.5">0</text>
 <text x="710.0" y="238" text-anchor="middle" fill="#6B7280" font-size="9.5">60</text>
 <text x="824.0" y="238" text-anchor="middle" fill="#6B7280" font-size="9.5">120</text>
-</svg></div>
-          <details class="code-toggle">
-            <summary>Inspect Python code &amp; statistical output</summary>
-            <pre class="code-blk"><code>import json, math, sys
-from pathlib import Path
-from collections import defaultdict
-sys.path.insert(0, str(Path(&quot;..&quot;).resolve() / &quot;src&quot;))
-
-rows = [json.loads(line) for line in open(&quot;../data/kalshi_rt_candles.jsonl&quot;, encoding=&quot;utf-8-sig&quot;) if line.strip()]
-events = defaultdict(list)
-for r in rows:
-    if r.get(&quot;result&quot;) in (&quot;yes&quot;, &quot;no&quot;):
-        events[r[&quot;event_ticker&quot;]].append(r)
-
-scores = [float(recs[0][&quot;expiration_value&quot;]) for recs in events.values() if recs[0].get(&quot;expiration_value&quot;)]
-vols = [sum(float(r.get(&quot;volume&quot;) or 0) for r in recs) for recs in events.values()]
-print(f&quot;Finalized movies: {len(events)} | Contracts: {len(rows)} | Total vol: {sum(vols):,.0f}&quot;)
-print(f&quot;RT Score -&gt; Mean: {sum(scores)/len(scores):.1f}% | Min: {min(scores):.0f}% | Max: {max(scores):.0f}%&quot;)</code></pre>
-            <pre class="out-blk"><code>Finalized movies: 92 | Contracts: 1111 | Total vol: 70,761,434
-RT Score -&gt; Mean: 68.8% | Median: 76% | Skew: -0.72</code></pre>
-          </details>
-        </section>
-        <section class="section">
-          <div class="sec-kicker">02 &middot; Univariate Microstructure</div>
-          <h2>Execution Friction: Bid-Ask Spreads vs. Kalshi Taker Fee</h2>
-          <p class="sec-desc">The median active bid-ask spread is <strong>3.0&cent;</strong> (75th pct 5.0&cent;), widening near 50/50 where Kalshi's fee 7p(1&minus;p) also peaks at 1.75&cent;. Any viable signal near 50% must clear ~3&ndash;5&cent; of friction to survive taker execution.</p>
-          <div class="chart-box"><svg viewBox="0 0 840 290" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
+</svg>
+<details class="code-toggle"><summary>Python source · 2</summary><pre class="code-blk">from build_rich_phase0_notebook import main as phase0
+from IPython.display import SVG, display
+sections = phase0(sections_only=True)
+panel = sections[0]
+print(panel[&#x27;stdout&#x27;])
+display(SVG(panel[&#x27;svg&#x27;]))</pre></details>
+<p>A crowded group of high scores can make a simple high forecast look good. Check performance against that starting point.</p>
+</section><section class="section" id="s3">
+<h2>03 · Spreads by price</h2>
+<p>Find a price range and compare the spread with the transaction fee. The spread is the gap between the highest bid and lowest ask.</p>
+<pre class="out-blk">00-10% | Med spread:  2.0c | P75:  4.0c
+10-20% | Med spread:  3.0c | P75:  6.0c
+20-30% | Med spread:  4.0c | P75:  6.0c
+30-40% | Med spread:  3.0c | P75:  5.0c
+40-50% | Med spread:  3.0c | P75:  5.0c
+...</pre>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 290" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
 <text x="56" y="20" fill="#0A0B0D" font-size="13" font-weight="600">Bid-Ask Spread vs. Kalshi Taker Fee</text>
 <rect x="306" y="11" width="10" height="10" fill="#0A0B0D" rx="2"/>
 <text x="321" y="20" fill="#6B7280" font-size="11">Median spread</text>
 <rect x="416" y="11" width="10" height="10" fill="#E5E7EB" rx="2"/>
 <text x="431" y="20" fill="#6B7280" font-size="11">75th pct</text>
 <line x1="494" y1="16" x2="510" y2="16" stroke="#FF5000" stroke-width="2.2"/>
-<text x="516" y="20" fill="#6B7280" font-size="11">Taker fee 7p(1&minus;p)</text>
+<text x="516" y="20" fill="#6B7280" font-size="11">Taker fee 7p(1−p)</text>
 <line x1="56" y1="244.0" x2="816" y2="244.0" stroke="#F1F3F5" stroke-width="1"/>
-<text x="46" y="247.5" text-anchor="end" fill="#6B7280" font-size="10.5">0&cent;</text>
+<text x="46" y="247.5" text-anchor="end" fill="#6B7280" font-size="10.5">0¢</text>
 <line x1="56" y1="193.5" x2="816" y2="193.5" stroke="#F1F3F5" stroke-width="1"/>
-<text x="46" y="197.0" text-anchor="end" fill="#6B7280" font-size="10.5">3&cent;</text>
+<text x="46" y="197.0" text-anchor="end" fill="#6B7280" font-size="10.5">3¢</text>
 <line x1="56" y1="143.0" x2="816" y2="143.0" stroke="#F1F3F5" stroke-width="1"/>
-<text x="46" y="146.5" text-anchor="end" fill="#6B7280" font-size="10.5">6&cent;</text>
+<text x="46" y="146.5" text-anchor="end" fill="#6B7280" font-size="10.5">6¢</text>
 <line x1="56" y1="92.5" x2="816" y2="92.5" stroke="#F1F3F5" stroke-width="1"/>
-<text x="46" y="96.0" text-anchor="end" fill="#6B7280" font-size="10.5">9&cent;</text>
+<text x="46" y="96.0" text-anchor="end" fill="#6B7280" font-size="10.5">9¢</text>
 <line x1="56" y1="42.0" x2="816" y2="42.0" stroke="#F1F3F5" stroke-width="1"/>
-<text x="46" y="45.5" text-anchor="end" fill="#6B7280" font-size="10.5">12&cent;</text>
+<text x="46" y="45.5" text-anchor="end" fill="#6B7280" font-size="10.5">12¢</text>
 <rect x="70.0" y="175.5" width="48.0" height="68.5" fill="#E5E7EB" rx="3"/>
 <rect x="70.0" y="209.8" width="48.0" height="34.2" fill="#0A0B0D" rx="3"/>
-<text x="94.0" y="204.8" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">2.0&cent;</text>
+<text x="94.0" y="204.8" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">2.0¢</text>
 <text x="94.0" y="262" text-anchor="middle" fill="#6B7280" font-size="10">00-10%</text>
 <rect x="146.0" y="141.3" width="48.0" height="102.7" fill="#E5E7EB" rx="3"/>
 <rect x="146.0" y="192.6" width="48.0" height="51.4" fill="#0A0B0D" rx="3"/>
-<text x="170.0" y="187.6" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">3.0&cent;</text>
+<text x="170.0" y="187.6" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">3.0¢</text>
 <text x="170.0" y="262" text-anchor="middle" fill="#6B7280" font-size="10">10-20%</text>
 <rect x="222.0" y="141.3" width="48.0" height="102.7" fill="#E5E7EB" rx="3"/>
 <rect x="222.0" y="175.5" width="48.0" height="68.5" fill="#0A0B0D" rx="3"/>
-<text x="246.0" y="170.5" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">4.0&cent;</text>
+<text x="246.0" y="170.5" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">4.0¢</text>
 <text x="246.0" y="262" text-anchor="middle" fill="#6B7280" font-size="10">20-30%</text>
 <rect x="298.0" y="158.4" width="48.0" height="85.6" fill="#E5E7EB" rx="3"/>
 <rect x="298.0" y="192.6" width="48.0" height="51.4" fill="#0A0B0D" rx="3"/>
-<text x="322.0" y="187.6" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">3.0&cent;</text>
+<text x="322.0" y="187.6" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">3.0¢</text>
 <text x="322.0" y="262" text-anchor="middle" fill="#6B7280" font-size="10">30-40%</text>
 <rect x="374.0" y="158.4" width="48.0" height="85.6" fill="#E5E7EB" rx="3"/>
 <rect x="374.0" y="192.6" width="48.0" height="51.4" fill="#0A0B0D" rx="3"/>
-<text x="398.0" y="187.6" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">3.0&cent;</text>
+<text x="398.0" y="187.6" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">3.0¢</text>
 <text x="398.0" y="262" text-anchor="middle" fill="#6B7280" font-size="10">40-50%</text>
 <rect x="450.0" y="141.3" width="48.0" height="102.7" fill="#E5E7EB" rx="3"/>
 <rect x="450.0" y="192.6" width="48.0" height="51.4" fill="#0A0B0D" rx="3"/>
-<text x="474.0" y="187.6" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">3.0&cent;</text>
+<text x="474.0" y="187.6" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">3.0¢</text>
 <text x="474.0" y="262" text-anchor="middle" fill="#6B7280" font-size="10">50-60%</text>
 <rect x="526.0" y="141.3" width="48.0" height="102.7" fill="#E5E7EB" rx="3"/>
 <rect x="526.0" y="175.5" width="48.0" height="68.5" fill="#0A0B0D" rx="3"/>
-<text x="550.0" y="170.5" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">4.0&cent;</text>
+<text x="550.0" y="170.5" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">4.0¢</text>
 <text x="550.0" y="262" text-anchor="middle" fill="#6B7280" font-size="10">60-70%</text>
 <rect x="602.0" y="141.3" width="48.0" height="102.7" fill="#E5E7EB" rx="3"/>
 <rect x="602.0" y="175.5" width="48.0" height="68.5" fill="#0A0B0D" rx="3"/>
-<text x="626.0" y="170.5" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">4.0&cent;</text>
+<text x="626.0" y="170.5" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">4.0¢</text>
 <text x="626.0" y="262" text-anchor="middle" fill="#6B7280" font-size="10">70-80%</text>
 <rect x="678.0" y="141.3" width="48.0" height="102.7" fill="#E5E7EB" rx="3"/>
 <rect x="678.0" y="192.6" width="48.0" height="51.4" fill="#0A0B0D" rx="3"/>
-<text x="702.0" y="187.6" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">3.0&cent;</text>
+<text x="702.0" y="187.6" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">3.0¢</text>
 <text x="702.0" y="262" text-anchor="middle" fill="#6B7280" font-size="10">80-90%</text>
 <rect x="754.0" y="175.5" width="48.0" height="68.5" fill="#E5E7EB" rx="3"/>
 <rect x="754.0" y="192.6" width="48.0" height="51.4" fill="#0A0B0D" rx="3"/>
-<text x="778.0" y="187.6" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">3.0&cent;</text>
+<text x="778.0" y="187.6" text-anchor="middle" fill="#0A0B0D" font-size="10" font-weight="500">3.0¢</text>
 <text x="778.0" y="262" text-anchor="middle" fill="#6B7280" font-size="10">90-100%</text>
 <polyline fill="none" stroke="#FF5000" stroke-width="2.2" points="94.0,238.3 170.0,228.7 246.0,221.5 322.0,216.7 398.0,214.3 474.0,214.3 550.0,216.7 626.0,221.5 702.0,228.7 778.0,238.3"/>
 <text x="436.0" y="282" text-anchor="middle" fill="#6B7280" font-size="11">Contract Mid-Price Decile</text>
-</svg></div>
-          <details class="code-toggle">
-            <summary>Inspect Python code &amp; statistical output</summary>
-            <pre class="code-blk"><code>from rt_quant.backtest import kalshi_taker_fee
-
-res = json.load(open(&quot;../data/phase0_results.json&quot;))
-for b in res[&quot;universe&quot;][&quot;spread_by_bucket&quot;]:
-    p_mid = (int(b[&quot;bucket&quot;][:2]) + 5) / 100.0
-    print(f&quot;{b[&#x27;bucket&#x27;]} | Med spread: {b[&#x27;median_spread_c&#x27;]:4.1f}c | P75: {b[&#x27;p75_spread_c&#x27;]:4.1f}c | Fee: {kalshi_taker_fee(p_mid)*100:4.2f}c&quot;)</code></pre>
-            <pre class="out-blk"><code>00-10% | Med spread:  2.0c | P75:  4.0c
-10-20% | Med spread:  3.0c | P75:  6.0c
-20-30% | Med spread:  4.0c | P75:  6.0c
-30-40% | Med spread:  3.0c | P75:  5.0c
-40-50% | Med spread:  3.0c | P75:  5.0c
-...</code></pre>
-          </details>
-        </section>
-        <section class="section">
-          <div class="sec-kicker">03 &middot; Bivariate Calibration</div>
-          <h2>Reliability Curve, Logistic MLE & Movie-Clustered YES Bias</h2>
-          <p class="sec-desc">At <strong>T-7d (Pre-Embargo)</strong>, markets systematically overprice YES by <strong>&minus;6.06%</strong> (95% movie-clustered CI [&minus;9.88%, &minus;2.13%], p = 0.001) with strong Favorite-Longshot distortion (&alpha; = &minus;0.92, &beta; = 1.58). By <strong>T-3d</strong>, once critic reviews drop, aggregate bias vanishes (&minus;0.12%, p = 0.917).</p>
-          <div class="chart-box"><svg viewBox="0 0 840 345" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
+</svg>
+<details class="code-toggle"><summary>Python source · 3</summary><pre class="code-blk">panel = sections[1]
+print(panel[&#x27;stdout&#x27;])
+display(SVG(panel[&#x27;svg&#x27;]))</pre></details>
+<p>A trader buying immediately pays the ask. A small apparent advantage at the midpoint can disappear on entry.</p>
+</section><section class="section" id="s4">
+<h2>04 · Quoted probabilities and outcomes</h2>
+<p>Compare the YES win rate with the quoted probability at each date. On the diagonal they agree.</p>
+<pre class="out-blk">T-7d (Pre-Embargo)     | Brier=0.0830 | Y-P=-0.0606 (p=0.0010)
+T-3d (Embargo Window)  | Brier=0.0354 | Y-P=-0.0012 (p=0.9170)
+T-1d (Post-Embargo)    | Brier=0.0125 | Y-P=-0.0099 (p=0.0750)</pre>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 345" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
 <text x="52" y="20" fill="#0A0B0D" font-size="13" font-weight="600">Calibration Curve</text>
-<text x="492" y="20" fill="#0A0B0D" font-size="13" font-weight="600">YES Bias (Y &minus; P) &middot; 95% Movie-Clustered CI</text>
+<text x="492" y="20" fill="#0A0B0D" font-size="13" font-weight="600">YES Bias (Y − P) · 95% Movie-Clustered CI</text>
 <line x1="462" y1="10" x2="462" y2="331" stroke="#E5E7EB" stroke-width="1"/>
 <line x1="52" y1="297.0" x2="438" y2="297.0" stroke="#F1F3F5" stroke-width="1"/>
 <line x1="52.0" y1="42" x2="52.0" y2="297" stroke="#F1F3F5" stroke-width="1"/>
@@ -318,43 +353,34 @@ for b in res[&quot;universe&quot;][&quot;spread_by_bucket&quot;]:
 <line x1="532.5" y1="81.0" x2="532.5" y2="91.0" stroke="#FF5000" stroke-width="1.8"/>
 <line x1="680.1" y1="81.0" x2="680.1" y2="91.0" stroke="#FF5000" stroke-width="1.8"/>
 <circle cx="605.1" cy="86.0" r="5" fill="#FF5000" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="492" y="104" fill="#6B7280" font-size="10">Logit MLE: &alpha; = -0.92, &beta; = 1.58 &middot; 85 movies</text>
+<text x="492" y="104" fill="#6B7280" font-size="10">Logit MLE: α = -0.92, β = 1.58 · 85 movies</text>
 <text x="492" y="144" fill="#0A0B0D" font-size="11.5" font-weight="600">T-3d Embargo</text>
 <text x="816" y="144" text-anchor="end" fill="#374151" font-size="11" font-weight="600">-0.12% (p=0.917)</text>
 <line x1="676.9" y1="160.0" x2="761.4" y2="160.0" stroke="#374151" stroke-width="2.6"/>
 <line x1="676.9" y1="155.0" x2="676.9" y2="165.0" stroke="#374151" stroke-width="1.8"/>
 <line x1="761.4" y1="155.0" x2="761.4" y2="165.0" stroke="#374151" stroke-width="1.8"/>
 <circle cx="718.3" cy="160.0" r="5" fill="#374151" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="492" y="178" fill="#6B7280" font-size="10">Logit MLE: &alpha; = -0.05, &beta; = 1.40 &middot; 88 movies</text>
+<text x="492" y="178" fill="#6B7280" font-size="10">Logit MLE: α = -0.05, β = 1.40 · 88 movies</text>
 <text x="492" y="218" fill="#0A0B0D" font-size="11.5" font-weight="600">T-1d Post-Embargo</text>
 <text x="816" y="218" text-anchor="end" fill="#00C805" font-size="11" font-weight="600">-0.99% (p=0.075)</text>
 <line x1="677.6" y1="234.0" x2="722.3" y2="234.0" stroke="#00C805" stroke-width="2.6"/>
 <line x1="677.6" y1="229.0" x2="677.6" y2="239.0" stroke="#00C805" stroke-width="1.8"/>
 <line x1="722.3" y1="229.0" x2="722.3" y2="239.0" stroke="#00C805" stroke-width="1.8"/>
 <circle cx="701.8" cy="234.0" r="5" fill="#00C805" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="492" y="252" fill="#6B7280" font-size="10">Logit MLE: &alpha; = -0.98, &beta; = 1.72 &middot; 88 movies</text>
-<text x="654.0" y="335" text-anchor="middle" fill="#6B7280" font-size="10.5">Realized Y &minus; Implied P</text>
-</svg></div>
-          <details class="code-toggle">
-            <summary>Inspect Python code &amp; statistical output</summary>
-            <pre class="code-blk"><code>from rt_quant.backtest import fit_logistic_calibration, movie_clustered_bootstrap
-
-for hk in [&quot;h7&quot;, &quot;h3&quot;, &quot;h1&quot;]:
-    h = res[&quot;horizons&quot;][hk]
-    yb = h[&quot;yes_bias&quot;]
-    print(f&quot;{h[&#x27;label&#x27;]:&lt;22} | Brier={h[&#x27;brier&#x27;]:.4f} | Y-P={yb[&#x27;point&#x27;]:+.4f} CI=[{yb[&#x27;ci_low&#x27;]:+.4f}, {yb[&#x27;ci_high&#x27;]:+.4f}] (p={yb[&#x27;p_val&#x27;]:.4f})&quot;)</code></pre>
-            <pre class="out-blk"><code>T-7d (Pre-Embargo)     | Brier=0.0830 | Y-P=-0.0606 (p=0.0010)
-T-3d (Embargo Window)  | Brier=0.0354 | Y-P=-0.0012 (p=0.9170)
-T-1d (Post-Embargo)    | Brier=0.0125 | Y-P=-0.0099 (p=0.0750)</code></pre>
-          </details>
-        </section>
-        <section class="section">
-          <div class="sec-kicker">04 &middot; Bivariate Survival Integration</div>
-          <h2>Market-Implied RT Score (CDF Integration) vs. Actual Settlement</h2>
-          <p class="sec-desc">Integrating each movie's monotonic strike ladder via trapezoidal survival integration E[S] = &int; P(S &gt; s) ds shows Kalshi overestimates final RT scores by <strong>&minus;3.25 points</strong> at T-7d (t = &minus;2.04, p = 0.041; 56.9% overestimated) with <strong>0/176</strong> monotonicity violations.</p>
-          <div class="chart-box"><svg viewBox="0 0 840 355" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
+<text x="492" y="252" fill="#6B7280" font-size="10">Logit MLE: α = -0.98, β = 1.72 · 88 movies</text>
+<text x="654.0" y="335" text-anchor="middle" fill="#6B7280" font-size="10.5">Realized Y − Implied P</text>
+</svg>
+<details class="code-toggle"><summary>Python source · 4</summary><pre class="code-blk">panel = sections[2]
+print(panel[&#x27;stdout&#x27;])
+display(SVG(panel[&#x27;svg&#x27;]))</pre></details>
+<p>Points below the line mean YES won less often than its price suggested. Check how much evidence remains closer to settlement.</p>
+</section><section class="section" id="s5">
+<h2>05 · Scores implied by the strike ladder</h2>
+<p>Each strike gives the chance of clearing one score. Combine those chances to estimate the score the market expects.</p>
+<pre class="out-blk">T-7d Implied Score (N=51 movies): Mean(Actual - Implied) = -3.25 pts (p=0.0410) | Mono violations = 0/176</pre>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 355" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
 <text x="50" y="20" fill="#0A0B0D" font-size="13" font-weight="600">T-7d Implied vs. Actual RT Score (N=51)</text>
-<text x="452" y="20" fill="#0A0B0D" font-size="13" font-weight="600">Largest T-7d Score Misses (Actual &minus; Implied)</text>
+<text x="452" y="20" fill="#0A0B0D" font-size="13" font-weight="600">Largest T-7d Score Misses (Actual − Implied)</text>
 <line x1="426" y1="10" x2="426" y2="341" stroke="#E5E7EB" stroke-width="1"/>
 <polygon points="50.0,307.0 402.0,42.0 402.0,307.0" fill="#FF5000" opacity="0.045"/>
 <line x1="50" y1="307.0" x2="402" y2="307.0" stroke="#F1F3F5" stroke-width="1"/>
@@ -434,7 +460,7 @@ T-1d (Post-Embargo)    | Brier=0.0125 | Y-P=-0.0099 (p=0.0750)</code></pre>
 <circle cx="368.3" cy="47.3" r="4.2" fill="#00C805" opacity="0.85" stroke="#FFFFFF" stroke-width="1"/>
 <circle cx="356.7" cy="68.5" r="4.2" fill="#00C805" opacity="0.85" stroke="#FFFFFF" stroke-width="1"/>
 <text x="58" y="57" fill="#FF5000" font-size="11" font-weight="600">Mean -3.25 pts (p=0.041)</text>
-<text x="58" y="72" fill="#6B7280" font-size="10">MAE 8.8 pts &middot; 57% overestimated</text>
+<text x="58" y="72" fill="#6B7280" font-size="10">MAE 8.8 pts · 57% overestimated</text>
 <text x="226.0" y="345" text-anchor="middle" fill="#6B7280" font-size="10.5">Market-Implied Score (T-7d)</text>
 <text x="14" y="174.5" text-anchor="middle" fill="#6B7280" font-size="10.5" transform="rotate(-90 14 174.5)">Actual Final Score</text>
 <line x1="708.0" y1="40" x2="708.0" y2="319" stroke="#CBD5E1" stroke-width="1.2"/>
@@ -468,25 +494,22 @@ T-1d (Post-Embargo)    | Brier=0.0125 | Y-P=-0.0099 (p=0.0750)</code></pre>
 <text x="592" y="308.6" text-anchor="end" fill="#0A0B0D" font-size="10">Wildwood</text>
 <rect x="708.0" y="298.6" width="31.0" height="13" fill="#00C805" rx="2.5"/>
 <text x="744.0" y="308.6" text-anchor="start" fill="#00C805" font-size="10" font-weight="600">+12</text>
-<text x="708.0" y="345" text-anchor="middle" fill="#6B7280" font-size="10">Overestimated &larr; 0 &rarr; Underestimated</text>
-</svg></div>
-          <details class="code-toggle">
-            <summary>Inspect Python code &amp; statistical output</summary>
-            <pre class="code-blk"><code>from rt_quant.models import count_monotonicity_violations, implied_expected_score
-
-c7 = res[&quot;implied_cdf&quot;][&quot;h7&quot;]
-print(f&quot;T-7d Implied Score (N={c7[&#x27;n_movies&#x27;]} movies): Mean(Actual - Implied) = {c7[&#x27;mean_error&#x27;]:+.2f} pts (t={c7[&#x27;t_stat&#x27;]:.2f}, p={c7[&#x27;p_val&#x27;]:.4f})&quot;)
-print(f&quot;MAE = {c7[&#x27;mae&#x27;]:.2f} pts | Overestimated = {c7[&#x27;frac_market_overestimated&#x27;]*100:.1f}% | Mono violations = {c7[&#x27;mono_violations&#x27;]}/{c7[&#x27;mono_pairs&#x27;]}&quot;)</code></pre>
-            <pre class="out-blk"><code>T-7d Implied Score (N=51 movies): Mean(Actual - Implied) = -3.25 pts (p=0.0410) | Mono violations = 0/176</code></pre>
-          </details>
-        </section>
-        <section class="section">
-          <div class="sec-kicker">05 &middot; Bivariate Liquidity Segmentation</div>
-          <h2>Does Higher Volume Compress Mispricing or Amplify Hype?</h2>
-          <p class="sec-desc">Segmenting movies into volume quartiles tests whether liquid blockbusters are efficiently priced or suffer <em>more</em> retail hype inflation. Comparing Q1 (low volume) through Q4 (high volume) shows YES-bias persists even in high-attention releases.</p>
-          <div class="chart-box"><svg viewBox="0 0 840 295" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
-<text x="52" y="20" fill="#0A0B0D" font-size="13" font-weight="600">Bivariate: Movie Volume vs. T-7d YES Bias (Y &minus; P)</text>
-<text x="468" y="20" fill="#0A0B0D" font-size="13" font-weight="600">Movie Volume vs. Score Forecast Error (Actual &minus; Implied)</text>
+<text x="708.0" y="345" text-anchor="middle" fill="#6B7280" font-size="10">Overestimated ← 0 → Underestimated</text>
+</svg>
+<details class="code-toggle"><summary>Python source · 5</summary><pre class="code-blk">panel = sections[3]
+print(panel[&#x27;stdout&#x27;])
+display(SVG(panel[&#x27;svg&#x27;]))</pre></details>
+<p>A harder threshold should have a lower probability. Missing thresholds near the ends of the scale can shift the estimated score even when prices are in order.</p>
+</section><section class="section" id="s6">
+<h2>06 · Pricing errors by volume</h2>
+<p>The four groups run from the lowest trading volume to the highest. Compare the average outcome minus price in each group.</p>
+<pre class="out-blk">Q1 (Low)     | n=19 movies | Mean(Y - P) = -8.25%
+Q2           | n=22 movies | Mean(Y - P) = -4.83%
+Q3           | n=21 movies | Mean(Y - P) = -4.59%
+Q4 (High)    | n=23 movies | Mean(Y - P) = -7.30%</pre>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 295" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
+<text x="52" y="20" fill="#0A0B0D" font-size="13" font-weight="600">Bivariate: Movie Volume vs. T-7d YES Bias (Y − P)</text>
+<text x="468" y="20" fill="#0A0B0D" font-size="13" font-weight="600">Movie Volume vs. Score Forecast Error (Actual − Implied)</text>
 <line x1="436" y1="10" x2="436" y2="283" stroke="#E5E7EB" stroke-width="1"/>
 <line x1="54" y1="224.4" x2="412" y2="224.4" stroke="#F1F3F5" stroke-width="1"/>
 <text x="46" y="227.9" text-anchor="end" fill="#6B7280" font-size="9.5">-12%</text>
@@ -589,25 +612,22 @@ print(f&quot;MAE = {c7[&#x27;mae&#x27;]:.2f} pts | Overestimated = {c7[&#x27;fra
 <circle cx="762.5" cy="130.9" r="4.2" fill="#00C805" opacity="0.82" stroke="#FFFFFF" stroke-width="1"/>
 <text x="500" y="58" fill="#0A0B0D" font-size="10.5" font-weight="600">Pearson r = +0.09</text>
 <text x="654.0" y="285" text-anchor="middle" fill="#6B7280" font-size="10">Movie Total Contract Volume (log10)</text>
-</svg></div>
-          <details class="code-toggle">
-            <summary>Inspect Python code &amp; statistical output</summary>
-            <pre class="code-blk"><code># Compare T-7d YES-bias across movie volume quartiles and Pearson r vs. implied score error
-for vb in vol_bins:
-    print(f&quot;{vb[&#x27;label&#x27;]:&lt;12} | n={vb[&#x27;n_movies&#x27;]:&gt;2} movies | Mean(Y - P) = {vb[&#x27;mean_bias&#x27;]*100:+.2f}%&quot;)</code></pre>
-            <pre class="out-blk"><code>Q1 (Low)     | n=19 movies | Mean(Y - P) = -8.25%
-Q2           | n=22 movies | Mean(Y - P) = -4.83%
-Q3           | n=21 movies | Mean(Y - P) = -4.59%
-Q4 (High)    | n=23 movies | Mean(Y - P) = -7.30%</code></pre>
-          </details>
-        </section>
-        <section class="section">
-          <div class="sec-kicker">06 &middot; Multivariate Regression & Correlation</div>
-          <h2>Joint Drivers of T-7d Mispricing (Correlation Matrix + Clustered OLS)</h2>
-          <p class="sec-desc">Fitting a 5-factor multivariate OLS regression on contract-level excess return (Y &minus; P) at T-7d (N = 282 contracts across 84 movies, R&sup2; = 0.061) with movie-clustered bootstrap CIs isolates which features independently predict overpricing once controlling for all others.</p>
-          <div class="chart-box"><svg viewBox="0 0 840 345" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
+</svg>
+<details class="code-toggle"><summary>Python source · 6</summary><pre class="code-blk">panel = sections[4]
+print(panel[&#x27;stdout&#x27;])
+display(SVG(panel[&#x27;svg&#x27;]))</pre></details>
+<p>The gap does not shrink steadily as volume rises. Total volume includes later activity, so a trader could not have used these groups at entry.</p>
+</section><section class="section" id="s7">
+<h2>07 · What predicts a pricing error?</h2>
+<p>Read each coefficient as the change in pricing error associated with that input while the others stay fixed.</p>
+<pre class="out-blk">Implied Prob (P_mkt)     | beta=+0.0550 | CI=[+0.0225, +0.0820] | p=0.000
+Strike Threshold (K)     | beta=+0.0303 | CI=[-0.0182, +0.0788] | p=0.210
+Movie Volume (log10)     | beta=-0.0137 | CI=[-0.0506, +0.0260] | p=0.483
+Bid-Ask Spread           | beta=-0.0445 | CI=[-0.0846, +0.0081] | p=0.057
+Market Lifespan (d)      | beta=-0.0028 | CI=[-0.0374, +0.0387] | p=0.843</pre>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 345" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
 <text x="20" y="20" fill="#0A0B0D" font-size="13" font-weight="600">Feature Correlation Matrix (T-7d Contracts)</text>
-<text x="444" y="20" fill="#0A0B0D" font-size="13" font-weight="600">Multivariate OLS on (Y &minus; P) &middot; Standardized &beta; (R&sup2;=0.061)</text>
+<text x="444" y="20" fill="#0A0B0D" font-size="13" font-weight="600">Multivariate OLS on (Y − P) · Standardized β (R²=0.061)</text>
 <line x1="422" y1="10" x2="422" y2="333" stroke="#E5E7EB" stroke-width="1"/>
 <text x="84" y="68.0" text-anchor="end" fill="#0A0B0D" font-size="10">P_mkt</text>
 <text x="114.0" y="322.0" text-anchor="middle" fill="#6B7280" font-size="9.5">P_mkt</text>
@@ -724,92 +744,83 @@ Q4 (High)    | n=23 movies | Mean(Y - P) = -7.30%</code></pre>
 <line x1="632.0" y1="272.1" x2="695.2" y2="272.1" stroke="#FF5000" stroke-width="2.4"/>
 <circle cx="660.7" cy="272.1" r="4.5" fill="#FF5000" stroke="#FFFFFF" stroke-width="1.2"/>
 <text x="766" y="276.1" fill="#FF5000" font-size="10" font-weight="600">-0.003 (p=0.84)</text>
-<text x="662.0" y="335" text-anchor="middle" fill="#6B7280" font-size="10">Effect on (Y &minus; P) per +1 SD Predictor Change</text>
-</svg></div>
-          <details class="code-toggle">
-            <summary>Inspect Python code &amp; statistical output</summary>
-            <pre class="code-blk"><code># Multivariate OLS: (Y - P) ~ z(P_mkt) + z(Strike) + z(log10_Vol) + z(Spread) + z(Lifespan)
-# Standard errors &amp; 95% CIs computed via 600-draw movie-clustered block bootstrap
-for c in ols_coefs:
-    print(f&quot;{c[&#x27;name&#x27;]:&lt;24} | std_beta = {c[&#x27;point&#x27;]:+.4f} | 95% CI [{c[&#x27;ci_low&#x27;]:+.4f}, {c[&#x27;ci_high&#x27;]:+.4f}] | p = {c[&#x27;p_val&#x27;]:.3f}&quot;)</code></pre>
-            <pre class="out-blk"><code>Implied Prob (P_mkt)     | beta=+0.0550 | CI=[+0.0225, +0.0820] | p=0.000
-Strike Threshold (K)     | beta=+0.0303 | CI=[-0.0182, +0.0788] | p=0.210
-Movie Volume (log10)     | beta=-0.0137 | CI=[-0.0506, +0.0260] | p=0.483
-Bid-Ask Spread           | beta=-0.0445 | CI=[-0.0846, +0.0081] | p=0.057
-Market Lifespan (d)      | beta=-0.0028 | CI=[-0.0374, +0.0387] | p=0.843</code></pre>
-          </details>
-        </section>
-        <section class="section">
-          <div class="sec-kicker">07 &middot; Temporal Event Study</div>
-          <h2>Martingale Drift & Asymmetric Spike Mean-Reversion</h2>
-          <p class="sec-desc">Prices drift systematically downward by <strong>&minus;4.95%</strong> from T-7d to T-1d (p = 0.012). Conditioning on &ge;12&cent; 1-day jumps reveals sharp behavioral asymmetry: fading upward hype spikes (Buy NO) earns <strong>+10.2&cent; Mid / +2.5&cent; Net Taker</strong>, whereas fading downward crashes loses <strong>&minus;11.7&cent;</strong> net.</p>
-          <div class="chart-box"><svg viewBox="0 0 840 275" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
+<text x="662.0" y="335" text-anchor="middle" fill="#6B7280" font-size="10">Effect on (Y − P) per +1 SD Predictor Change</text>
+</svg>
+<details class="code-toggle"><summary>Python source · 7</summary><pre class="code-blk">panel = sections[5]
+print(panel[&#x27;stdout&#x27;])
+display(SVG(panel[&#x27;svg&#x27;]))</pre></details>
+<p>An interval spanning zero leaves the direction uncertain. The regression alone cannot explain why traders set those prices.</p>
+</section><section class="section" id="s8">
+<h2>08 · Price changes after large moves</h2>
+<p>Follow prices after a sudden move. A fade takes the opposite side in anticipation of a reversal.</p>
+<pre class="out-blk">Drift T-7d-&gt;T-1d: -4.95% (p=0.0120)
+Fade +12c Up-Spike: Mid=+10.22c (p=0.0090) | Taker=+2.51c
+Fade -12c Dn-Spike: Mid=-6.70c | Taker=-11.66c</pre>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 275" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
 <text x="0" y="20" fill="#0A0B0D" font-size="13" font-weight="600">Price Drift &amp; Asymmetric Spike Mean-Reversion (EV per Contract, 95% CI)</text>
 <line x1="326.5" y1="36" x2="326.5" y2="231" stroke="#F1F3F5" stroke-width="1"/>
-<text x="326.5" y="247" text-anchor="middle" fill="#6B7280" font-size="10">-15&cent;</text>
+<text x="326.5" y="247" text-anchor="middle" fill="#6B7280" font-size="10">-15¢</text>
 <line x1="381.0" y1="36" x2="381.0" y2="231" stroke="#F1F3F5" stroke-width="1"/>
-<text x="381.0" y="247" text-anchor="middle" fill="#6B7280" font-size="10">-10&cent;</text>
+<text x="381.0" y="247" text-anchor="middle" fill="#6B7280" font-size="10">-10¢</text>
 <line x1="435.4" y1="36" x2="435.4" y2="231" stroke="#F1F3F5" stroke-width="1"/>
-<text x="435.4" y="247" text-anchor="middle" fill="#6B7280" font-size="10">-5&cent;</text>
+<text x="435.4" y="247" text-anchor="middle" fill="#6B7280" font-size="10">-5¢</text>
 <line x1="489.8" y1="36" x2="489.8" y2="231" stroke="#F1F3F5" stroke-width="1"/>
-<text x="489.8" y="247" text-anchor="middle" fill="#6B7280" font-size="10">+0&cent;</text>
+<text x="489.8" y="247" text-anchor="middle" fill="#6B7280" font-size="10">+0¢</text>
 <line x1="544.2" y1="36" x2="544.2" y2="231" stroke="#F1F3F5" stroke-width="1"/>
-<text x="544.2" y="247" text-anchor="middle" fill="#6B7280" font-size="10">+5&cent;</text>
+<text x="544.2" y="247" text-anchor="middle" fill="#6B7280" font-size="10">+5¢</text>
 <line x1="598.6" y1="36" x2="598.6" y2="231" stroke="#F1F3F5" stroke-width="1"/>
-<text x="598.6" y="247" text-anchor="middle" fill="#6B7280" font-size="10">+10&cent;</text>
+<text x="598.6" y="247" text-anchor="middle" fill="#6B7280" font-size="10">+10¢</text>
 <line x1="653.0" y1="36" x2="653.0" y2="231" stroke="#F1F3F5" stroke-width="1"/>
-<text x="653.0" y="247" text-anchor="middle" fill="#6B7280" font-size="10">+15&cent;</text>
+<text x="653.0" y="247" text-anchor="middle" fill="#6B7280" font-size="10">+15¢</text>
 <line x1="489.8" y1="34" x2="489.8" y2="231" stroke="#0A0B0D" stroke-dasharray="3,3" stroke-width="1.2" opacity="0.5"/>
 <text x="266" y="64.9" text-anchor="end" fill="#0A0B0D" font-size="11">T-7d → T-1d Price Drift (Martingale)</text>
 <rect x="435.9" y="52.9" width="53.8" height="16" fill="#374151" opacity="0.18" rx="3"/>
 <line x1="392.1" y1="60.9" x2="478.5" y2="60.9" stroke="#374151" stroke-width="2.2"/>
 <circle cx="435.9" cy="60.9" r="4.2" fill="#374151" stroke="#FFFFFF" stroke-width="1.2"/>
-<text x="724" y="64.9" fill="#374151" font-size="10.5" font-weight="600">-4.9&cent; (p=0.012)</text>
+<text x="724" y="64.9" fill="#374151" font-size="10.5" font-weight="600">-4.9¢ (p=0.012)</text>
 <text x="266" y="102.7" text-anchor="end" fill="#0A0B0D" font-size="11">Fade +12c Up-Spike (Buy NO) · Mid</text>
 <rect x="489.8" y="90.7" width="111.3" height="16" fill="#00C805" opacity="0.18" rx="3"/>
 <line x1="517.6" y1="98.7" x2="684.8" y2="98.7" stroke="#00C805" stroke-width="2.2"/>
 <circle cx="601.0" cy="98.7" r="4.2" fill="#00C805" stroke="#FFFFFF" stroke-width="1.2"/>
-<text x="724" y="102.7" fill="#00C805" font-size="10.5" font-weight="600">+10.2&cent; (p=0.009)</text>
+<text x="724" y="102.7" fill="#00C805" font-size="10.5" font-weight="600">+10.2¢ (p=0.009)</text>
 <text x="266" y="140.5" text-anchor="end" fill="#0A0B0D" font-size="11">Fade +12c Up-Spike (Buy NO) · Taker</text>
 <rect x="489.8" y="128.5" width="27.4" height="16" fill="#00C805" opacity="0.18" rx="3"/>
 <line x1="439.1" y1="136.5" x2="603.5" y2="136.5" stroke="#00C805" stroke-width="2.2"/>
 <circle cx="517.1" cy="136.5" r="4.2" fill="#00C805" stroke="#FFFFFF" stroke-width="1.2"/>
-<text x="724" y="140.5" fill="#00C805" font-size="10.5" font-weight="600">+2.5&cent; (p=0.488)</text>
+<text x="724" y="140.5" fill="#00C805" font-size="10.5" font-weight="600">+2.5¢ (p=0.488)</text>
 <text x="266" y="178.3" text-anchor="end" fill="#0A0B0D" font-size="11">Fade -12c Down-Spike (Buy YES) · Mid</text>
 <rect x="416.9" y="166.3" width="72.9" height="16" fill="#FF5000" opacity="0.18" rx="3"/>
 <line x1="353.0" y1="174.3" x2="489.9" y2="174.3" stroke="#FF5000" stroke-width="2.2"/>
 <circle cx="416.9" cy="174.3" r="4.2" fill="#FF5000" stroke="#FFFFFF" stroke-width="1.2"/>
-<text x="724" y="178.3" fill="#FF5000" font-size="10.5" font-weight="600">-6.7&cent; (p=0.052)</text>
+<text x="724" y="178.3" fill="#FF5000" font-size="10.5" font-weight="600">-6.7¢ (p=0.052)</text>
 <text x="266" y="216.1" text-anchor="end" fill="#0A0B0D" font-size="11">Fade -12c Down-Spike (Buy YES) · Taker</text>
 <rect x="362.9" y="204.1" width="126.9" height="16" fill="#FF5000" opacity="0.18" rx="3"/>
 <line x1="299.8" y1="212.1" x2="429.9" y2="212.1" stroke="#FF5000" stroke-width="2.2"/>
 <circle cx="362.9" cy="212.1" r="4.2" fill="#FF5000" stroke="#FFFFFF" stroke-width="1.2"/>
-<text x="724" y="216.1" fill="#FF5000" font-size="10.5" font-weight="600">-11.7&cent; (p=0.001)</text>
+<text x="724" y="216.1" fill="#FF5000" font-size="10.5" font-weight="600">-11.7¢ (p=0.001)</text>
 <text x="495.0" y="267" text-anchor="middle" fill="#6B7280" font-size="10.5">Expected Value / Drift per Contract (cents)</text>
-</svg></div>
-          <details class="code-toggle">
-            <summary>Inspect Python code &amp; statistical output</summary>
-            <pre class="code-blk"><code>td = res[&quot;temporal_dynamics&quot;]
-print(f&quot;Drift T-7d-&gt;T-1d: {td[&#x27;drift_7d_to_1d&#x27;][&#x27;point&#x27;]*100:+.2f}% (p={td[&#x27;drift_7d_to_1d&#x27;][&#x27;p_val&#x27;]:.4f})&quot;)
-print(f&quot;Fade +12c Up-Spike (Buy NO):  Mid={td[&#x27;fade_up_spike_12c&#x27;][&#x27;mid&#x27;][&#x27;point&#x27;]*100:+.2f}c (p={td[&#x27;fade_up_spike_12c&#x27;][&#x27;mid&#x27;][&#x27;p_val&#x27;]:.4f}) | Taker={td[&#x27;fade_up_spike_12c&#x27;][&#x27;taker&#x27;][&#x27;point&#x27;]*100:+.2f}c&quot;)
-print(f&quot;Fade -12c Dn-Spike (Buy YES): Mid={td[&#x27;fade_down_spike_12c&#x27;][&#x27;mid&#x27;][&#x27;point&#x27;]*100:+.2f}c | Taker={td[&#x27;fade_down_spike_12c&#x27;][&#x27;taker&#x27;][&#x27;point&#x27;]*100:+.2f}c&quot;)</code></pre>
-            <pre class="out-blk"><code>Drift T-7d-&gt;T-1d: -4.95% (p=0.0120)
-Fade +12c Up-Spike: Mid=+10.22c (p=0.0090) | Taker=+2.51c
-Fade -12c Dn-Spike: Mid=-6.70c | Taker=-11.66c</code></pre>
-          </details>
-        </section>
-        <section class="section">
-          <div class="sec-kicker">08 &middot; Strategy Evaluation</div>
-          <h2>Movie-Level Baseline Strategy ROI (Gross Mid vs. Net Taker)</h2>
-          <p class="sec-desc">Allocating exactly $1.00 risk per movie across qualifying strikes, <strong>S2 (Fade Longshot YES)</strong> returns <strong>+9.4% net taker</strong> (p = 0.009) and <strong>S3 (Fade Mid-Range YES)</strong> returns <strong>+31.0% net taker</strong> (p = 0.046). Buying favorites (S4) yields zero edge.</p>
-          <div class="chart-box"><svg viewBox="0 0 840 310" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
+</svg>
+<details class="code-toggle"><summary>Python source · 8</summary><pre class="code-blk">panel = sections[6]
+print(panel[&#x27;stdout&#x27;])
+display(SVG(panel[&#x27;svg&#x27;]))</pre></details>
+<p>Compare midpoint and immediate purchase results. Much of the apparent reversal after an upward jump goes to trading costs.</p>
+</section><section class="section" id="s9">
+<h2>09 · Returns after trading costs</h2>
+<p>Compare the return per dollar risked across the six rules. Taker means buying immediately at the available offer.</p>
+<pre class="out-blk">S1: Systematic Buy NO (All Strikes, T-7d)                | n=78 | Mid= +5.63% | Tkr= -3.88% (p=0.643)
+S2: Fade Longshot YES (p in 0.05-0.30, T-7d)             | n=48 | Mid=+13.35% | Tkr= +9.37% (p=0.009)
+S3: Fade Mid-Range YES (p in 0.30-0.70, T-7d)            | n=45 | Mid=+50.87% | Tkr=+30.95% (p=0.046)
+S4: Buy Favorite YES (p in 0.75-0.95, T-7d)              | n=41 | Mid= -0.34% | Tkr= -2.89% (p=0.675)
+S5: Post-Embargo Fade Longshot YES (p in 0.05-0.30, T-3d) | n=37 | Mid=+10.86% | Tkr= +6.21% (p=0.105)
+S6: Post-Embargo Buy Favorite YES (p in 0.75-0.95, T-3d) | n=35 | Mid= +0.93% | Tkr= -1.73% (p=0.859)</pre>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
 <text x="0" y="20" fill="#0A0B0D" font-size="13" font-weight="600">Movie-Level Mean ROI ($1 Risked / Movie)</text>
 <rect x="300" y="11" width="10" height="10" fill="#CBD5E1" rx="2"/>
 <text x="315" y="20" fill="#6B7280" font-size="11">Gross Mid</text>
 <rect x="385" y="11" width="10" height="10" fill="#00C805" rx="2"/>
 <text x="400" y="20" fill="#6B7280" font-size="11">Net Taker (+EV)</text>
 <rect x="505" y="11" width="10" height="10" fill="#FF5000" rx="2"/>
-<text x="520" y="20" fill="#6B7280" font-size="11">Net Taker (&minus;EV)</text>
+<text x="520" y="20" fill="#6B7280" font-size="11">Net Taker (−EV)</text>
 <line x1="302.1" y1="44" x2="302.1" y2="268" stroke="#F1F3F5" stroke-width="1"/>
 <text x="302.1" y="284" text-anchor="middle" fill="#6B7280" font-size="10">-10%</text>
 <line x1="362.8" y1="44" x2="362.8" y2="268" stroke="#F1F3F5" stroke-width="1"/>
@@ -855,28 +866,21 @@ Fade -12c Dn-Spike: Mid=-6.70c | Taker=-11.66c</code></pre>
 <rect x="352.3" y="250.3" width="10.5" height="9" fill="#FF5000" rx="2"/>
 <text x="732" y="247.8" fill="#6B7280" font-size="10">Mid +0.9%</text>
 <text x="732" y="259.8" fill="#FF5000" font-size="10.5" font-weight="600">Tkr -1.7%</text>
-<text x="505.0" y="302" text-anchor="middle" fill="#6B7280" font-size="10.5">Mean Return per Movie (%) &middot; * p &lt; 0.05 (Movie-Clustered Bootstrap, Net of Fees)</text>
-</svg></div>
-          <details class="code-toggle">
-            <summary>Inspect Python code &amp; statistical output</summary>
-            <pre class="code-blk"><code>from rt_quant.backtest import contract_roi
-
-for s in res[&quot;strategies&quot;]:
-    print(f&quot;{s[&#x27;name&#x27;]:&lt;56} | n={s[&#x27;n_movies&#x27;]:&gt;2} | Mid={s[&#x27;mean_roi_mid&#x27;]*100:+6.2f}% | Tkr={s[&#x27;mean_roi_taker&#x27;]*100:+6.2f}% (p={s[&#x27;boot_taker&#x27;][&#x27;p_val&#x27;]:.3f})&quot;)</code></pre>
-            <pre class="out-blk"><code>S1: Systematic Buy NO (All Strikes, T-7d)                | n=78 | Mid= +5.63% | Tkr= -3.88% (p=0.643)
-S2: Fade Longshot YES (p in 0.05-0.30, T-7d)             | n=48 | Mid=+13.35% | Tkr= +9.37% (p=0.009)
-S3: Fade Mid-Range YES (p in 0.30-0.70, T-7d)            | n=45 | Mid=+50.87% | Tkr=+30.95% (p=0.046)
-S4: Buy Favorite YES (p in 0.75-0.95, T-7d)              | n=41 | Mid= -0.34% | Tkr= -2.89% (p=0.675)
-S5: Post-Embargo Fade Longshot YES (p in 0.05-0.30, T-3d) | n=37 | Mid=+10.86% | Tkr= +6.21% (p=0.105)
-S6: Post-Embargo Buy Favorite YES (p in 0.75-0.95, T-3d) | n=35 | Mid= +0.93% | Tkr= -1.73% (p=0.859)</code></pre>
-          </details>
-        </section>
-        <section class="section">
-          <div class="sec-kicker">09 &middot; Portfolio Compounding</div>
-          <h2>Chronological Cumulative PnL ($1 Risked / Movie)</h2>
-          <p class="sec-desc">Compounding $1 risked per movie from Apr 2024 to Dec 2026 shows steady positive drift on Pre-Embargo short-YES rules (S3, S2) even after crossing empirical spreads and paying Kalshi taker fees (dashed lines).</p>
-          <div class="chart-box"><svg viewBox="0 0 840 335" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
-<text x="54" y="18" fill="#0A0B0D" font-size="13" font-weight="600">Cumulative Movie-Level PnL ($1 Risked / Movie) &middot; Solid = Mid, Dashed = Net Taker</text>
+<text x="505.0" y="302" text-anchor="middle" fill="#6B7280" font-size="10.5">Mean Return per Movie (%) · * p &lt; 0.05 (Movie-Clustered Bootstrap, Net of Fees)</text>
+</svg>
+<details class="code-toggle"><summary>Python source · 9</summary><pre class="code-blk">panel = sections[7]
+print(panel[&#x27;stdout&#x27;])
+display(SVG(panel[&#x27;svg&#x27;]))</pre></details>
+<p>The middle price range looks better than buying every NO. Selecting that range after comparing the rules makes this an exploratory result.</p>
+</section><section class="section" id="s10">
+<h2>10 · Cumulative profit per dollar at risk</h2>
+<p>Each film adds its profit or loss on a fixed $1 stake. A rising line means accumulated gains.</p>
+<pre class="out-blk">S2: Fade Longshot YES (p in 0.05-0.3 | Cum Mid=$ +6.41 | Cum Tkr=$ +4.50
+S3: Fade Mid-Range YES (p in 0.30-0. | Cum Mid=$+22.89 | Cum Tkr=$+13.93
+S4: Buy Favorite YES (p in 0.75-0.95 | Cum Mid=$ -0.14 | Cum Tkr=$ -1.18
+S5: Post-Embargo Fade Longshot YES ( | Cum Mid=$ +4.02 | Cum Tkr=$ +2.30</pre>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 335" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
+<text x="54" y="18" fill="#0A0B0D" font-size="13" font-weight="600">Cumulative Movie-Level PnL ($1 Risked / Movie) · Solid = Mid, Dashed = Net Taker</text>
 <line x1="54" y1="265.6" x2="816" y2="265.6" stroke="#0A0B0D" stroke-dasharray="3,3" stroke-width="1.1" opacity="0.45"/>
 <line x1="54" y1="293.0" x2="816" y2="293.0" stroke="#F1F3F5" stroke-width="1"/>
 <text x="46" y="296.5" text-anchor="end" fill="#6B7280" font-size="10">$-3</text>
@@ -906,24 +910,20 @@ S6: Post-Embargo Buy Favorite YES (p in 0.75-0.95, T-3d) | n=35 | Mid= +0.93% | 
 <polyline fill="none" stroke="#FF5000" stroke-dasharray="4,3" stroke-width="1.5" opacity="0.75" points="54.0,265.1 73.0,264.8 92.1,262.5 111.2,262.4 130.2,261.9 149.2,260.9 168.3,269.1 187.3,268.6 206.4,267.8 225.5,266.6 244.5,264.8 263.6,273.0 282.6,272.5 301.6,271.8 320.7,270.2 339.8,268.5 358.8,268.4 377.8,264.9 396.9,264.2 415.9,263.9 435.0,262.8 454.1,262.6 473.1,261.0 492.1,260.1 511.2,259.2 530.2,258.5 549.3,266.8 568.4,275.1 587.4,279.0 606.4,278.1 625.5,277.3 644.6,275.9 663.6,274.9 682.6,273.6 701.7,272.5 720.8,280.7 739.8,279.4 758.9,278.9 777.9,278.2 796.9,276.3 816.0,275.3"/>
 <line x1="439" y1="48.5" x2="455" y2="48.5" stroke="#FF5000" stroke-width="2.4"/>
 <text x="461" y="52" fill="#0A0B0D" font-size="10.5">S4 Buy Favorite YES <tspan fill="#6B7280">(Mid $-0.1 / Tkr $-1.2)</tspan></text>
-<text x="435.0" y="327" text-anchor="middle" fill="#6B7280" font-size="10.5">Chronological Resolved Movies (Apr 2024 &rarr; Dec 2026)</text>
-</svg></div>
-          <details class="code-toggle">
-            <summary>Inspect Python code &amp; statistical output</summary>
-            <pre class="code-blk"><code>for s in res[&quot;strategies&quot;]:
-    if s[&quot;name&quot;].startswith((&quot;S2&quot;, &quot;S3&quot;, &quot;S4&quot;, &quot;S5&quot;)):
-        print(f&quot;{s[&#x27;name&#x27;][:36]:&lt;36} | Cum Mid PnL = ${s[&#x27;cum_pnl_mid&#x27;]:+6.2f} | Cum Taker PnL = ${s[&#x27;cum_pnl_taker&#x27;]:+6.2f}&quot;)</code></pre>
-            <pre class="out-blk"><code>S2: Fade Longshot YES (p in 0.05-0.3 | Cum Mid=$ +6.41 | Cum Tkr=$ +4.50
-S3: Fade Mid-Range YES (p in 0.30-0. | Cum Mid=$+22.89 | Cum Tkr=$+13.93
-S4: Buy Favorite YES (p in 0.75-0.95 | Cum Mid=$ -0.14 | Cum Tkr=$ -1.18
-S5: Post-Embargo Fade Longshot YES ( | Cum Mid=$ +4.02 | Cum Tkr=$ +2.30</code></pre>
-          </details>
-        </section>
-        <section class="section">
-          <div class="sec-kicker">10 &middot; Regime Purity Split</div>
-          <h2>Pre-Embargo Regime Purity: Standard Wide Releases vs. Festival Premieres</h2>
-          <p class="sec-desc">Splitting finalized Kalshi markets by <code>is_festival_premiere</code> exposes a structural Regime A/B boundary: <strong>Festival / Early-Screening releases</strong> (<code>fest=1</code>, n=19 at T-14d, n=21 at T-7d) already have public critic reviews at T-14d/T-7d, and Kalshi actually <strong>under-prices</strong> them by <strong>+3.56 pts</strong> (T-14d) and <strong>+3.71 pts</strong> (T-7d; only <strong>33.3%</strong> over-optimistic, 66.7% beat Kalshi, Y&minus;P = &minus;0.5%). Blind retail over-optimism lives strictly inside <strong>Standard Wide Releases</strong> (<code>fest=0</code>, n=59/62; Y&minus;P = &minus;10.5% at T-14d, &minus;8.1% at T-7d).</p>
-          <div class="chart-box"><svg viewBox="0 0 840 315" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
+<text x="435.0" y="327" text-anchor="middle" fill="#6B7280" font-size="10.5">Chronological Resolved Movies (Apr 2024 → Dec 2026)</text>
+</svg>
+<details class="code-toggle"><summary>Python source · 10</summary><pre class="code-blk">panel = sections[8]
+print(panel[&#x27;stdout&#x27;])
+display(SVG(panel[&#x27;svg&#x27;]))</pre></details>
+<p>The ending value is a sum of dollar profits. Equal stakes mean that earlier gains do not increase later bets.</p>
+</section><section class="section" id="s11">
+<h2>11 · Festival and wide releases</h2>
+<p>Separate films shown at festivals from other releases. Compare both the score difference and the contract pricing gap.</p>
+<pre class="out-blk">T-14d | Standard Wide (fest=0)     | n=59 | Act=63.39% | Kal=63.28% | Act-Kal=+0.11 pts | OverOpt= 52.5% | Y-P=-10.51%
+T-14d | Festival / Early (fest=1)  | n=19 | Act=78.21% | Kal=74.65% | Act-Kal=+3.56 pts | OverOpt= 47.4% | Y-P= -4.88%
+T- 7d | Standard Wide (fest=0)     | n=62 | Act=63.69% | Kal=62.57% | Act-Kal=+1.12 pts | OverOpt= 50.0% | Y-P= -8.14%
+T- 7d | Festival / Early (fest=1)  | n=21 | Act=79.86% | Kal=76.15% | Act-Kal=+3.71 pts | OverOpt= 33.3% | Y-P= -0.51%</pre>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 315" width="100%" style="background:#FFFFFF;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;">
 <text x="50" y="20" fill="#0A0B0D" font-size="12.8" font-weight="600">Mean Actual RT vs. Kalshi Implied Score (%)</text>
 <text x="468" y="20" fill="#0A0B0D" font-size="12.8" font-weight="600">% Over-Optimistic (Actual &lt; Kalshi) &amp; Score Bias</text>
 <line x1="436" y1="10" x2="436" y2="303" stroke="#E5E7EB" stroke-width="1"/>
@@ -984,54 +984,25 @@ S5: Post-Embargo Fade Longshot YES ( | Cum Mid=$ +4.02 | Cum Tkr=$ +2.30</code><
 <text x="527.8" y="104.3" text-anchor="middle" fill="#FF5000" font-size="9.5" font-weight="600">52.5%</text>
 <text x="527.8" y="115.3" text-anchor="middle" fill="#6B7280" font-size="8.3">(+0.11 pts)</text>
 <text x="527.8" y="276" text-anchor="middle" fill="#0A0B0D" font-size="9.2" font-weight="600">T-14d Wide</text>
-<text x="527.8" y="289" text-anchor="middle" fill="#6B7280" font-size="8.5">Y&minus;P -10.5%</text>
+<text x="527.8" y="289" text-anchor="middle" fill="#6B7280" font-size="8.5">Y−P -10.5%</text>
 <rect x="591.2" y="133.2" width="40" height="127.8" fill="#00C805" opacity="0.86" rx="3"/>
 <text x="611.2" y="118.2" text-anchor="middle" fill="#00C805" font-size="9.5" font-weight="600">47.4%</text>
 <text x="611.2" y="129.2" text-anchor="middle" fill="#6B7280" font-size="8.3">(+3.56 pts)</text>
 <text x="611.2" y="276" text-anchor="middle" fill="#0A0B0D" font-size="9.2" font-weight="600">T-14d Fest</text>
-<text x="611.2" y="289" text-anchor="middle" fill="#6B7280" font-size="8.5">Y&minus;P -4.9%</text>
+<text x="611.2" y="289" text-anchor="middle" fill="#6B7280" font-size="8.5">Y−P -4.9%</text>
 <rect x="674.8" y="126.1" width="40" height="134.9" fill="#FF5000" opacity="0.86" rx="3"/>
 <text x="694.8" y="111.1" text-anchor="middle" fill="#FF5000" font-size="9.5" font-weight="600">50.0%</text>
 <text x="694.8" y="122.1" text-anchor="middle" fill="#6B7280" font-size="8.3">(+1.12 pts)</text>
 <text x="694.8" y="276" text-anchor="middle" fill="#0A0B0D" font-size="9.2" font-weight="600">T-7d Wide</text>
-<text x="694.8" y="289" text-anchor="middle" fill="#6B7280" font-size="8.5">Y&minus;P -8.1%</text>
+<text x="694.8" y="289" text-anchor="middle" fill="#6B7280" font-size="8.5">Y−P -8.1%</text>
 <rect x="758.2" y="171.1" width="40" height="89.9" fill="#00C805" opacity="0.86" rx="3"/>
 <text x="778.2" y="156.1" text-anchor="middle" fill="#00C805" font-size="9.5" font-weight="600">33.3%</text>
 <text x="778.2" y="167.1" text-anchor="middle" fill="#6B7280" font-size="8.3">(+3.71 pts)</text>
 <text x="778.2" y="276" text-anchor="middle" fill="#0A0B0D" font-size="9.2" font-weight="600">T-7d Fest</text>
-<text x="778.2" y="289" text-anchor="middle" fill="#6B7280" font-size="8.5">Y&minus;P -0.5%</text>
-</svg></div>
-          <details class="code-toggle">
-            <summary>Inspect Python code &amp; statistical output</summary>
-            <pre class="code-blk"><code>import duckdb
-from rt_quant.models import market_ladder_to_beta
-
-con = duckdb.connect()
-snaps = con.execute(&quot;SELECT * FROM read_parquet(&#x27;../data/pit_store/market_snapshots.parquet&#x27;)&quot;).df()
-oos_m = con.execute(&quot;SELECT movie_id, is_festival_premiere FROM read_parquet(&#x27;../data/pit_store/oos_movies.parquet&#x27;)&quot;).df()
-fest_map = dict(zip(oos_m[&quot;movie_id&quot;], oos_m[&quot;is_festival_premiere&quot;]))
-
-for h in (14, 7):
-    sh = snaps[(snaps[&quot;horizon_days&quot;] == h) &amp; (snaps[&quot;movie_id&quot;].isin(fest_map))]
-    rows_h = []
-    for mid, grp in sh.groupby(&quot;movie_id&quot;):
-        imp = market_ladder_to_beta(list(zip(grp[&quot;strike&quot;].astype(float), grp[&quot;mid_price&quot;].astype(float)))).mean_score
-        act = float(grp[&quot;actual_score&quot;].iloc[0])
-        rows_h.append({&quot;fest&quot;: int(fest_map[mid]), &quot;act&quot;: act, &quot;imp&quot;: imp, &quot;err&quot;: act - imp,
-                       &quot;over&quot;: float(act &lt; imp), &quot;yp&quot;: float((grp[&quot;outcome_yes&quot;] - grp[&quot;mid_price&quot;]).mean())})
-    for f_val, lbl in [(0, &quot;Standard Wide (fest=0)&quot;), (1, &quot;Festival / Early (fest=1)&quot;)]:
-        sub = [x for x in rows_h if x[&quot;fest&quot;] == f_val]
-        print(f&quot;T-{h:2d}d | {lbl:&lt;26} | n={len(sub):2d} | Act={sum(x[&#x27;act&#x27;] for x in sub)/len(sub):5.2f}% | &quot;
-              f&quot;Kal={sum(x[&#x27;imp&#x27;] for x in sub)/len(sub):5.2f}% | Act-Kal={sum(x[&#x27;err&#x27;] for x in sub)/len(sub):+5.2f} pts | &quot;
-              f&quot;OverOpt={sum(x[&#x27;over&#x27;] for x in sub)/len(sub)*100:5.1f}% | Y-P={sum(x[&#x27;yp&#x27;] for x in sub)/len(sub)*100:+6.2f}%&quot;)</code></pre>
-            <pre class="out-blk"><code>T-14d | Standard Wide (fest=0)     | n=59 | Act=63.39% | Kal=63.28% | Act-Kal=+0.11 pts | OverOpt= 52.5% | Y-P=-10.51%
-T-14d | Festival / Early (fest=1)  | n=19 | Act=78.21% | Kal=74.65% | Act-Kal=+3.56 pts | OverOpt= 47.4% | Y-P= -4.88%
-T- 7d | Standard Wide (fest=0)     | n=62 | Act=63.69% | Kal=62.57% | Act-Kal=+1.12 pts | OverOpt= 50.0% | Y-P= -8.14%
-T- 7d | Festival / Early (fest=1)  | n=21 | Act=79.86% | Kal=76.15% | Act-Kal=+3.71 pts | OverOpt= 33.3% | Y-P= -0.51%</code></pre>
-          </details>
-        </section>
-  <div class="verdict">
-    <h3>Phase 0 Go / No-Go Verdict: Proceed to Phase 1</h3>
-    <p>Univariate, bivariate, and multivariate diagnostics all point to a structural pre-embargo YES overpricing anomaly that survives empirical spreads, Kalshi taker fees, and movie-clustered bootstrapping. Next: train a strictly point-in-time <strong>Regime A Distributional Prior</strong> (10k+ historical films + Wikimedia pageviews) and <strong>Regime B Early-Review Updater</strong>.</p>
-  </div>
-</div></body></html>
+<text x="778.2" y="289" text-anchor="middle" fill="#6B7280" font-size="8.5">Y−P -0.5%</text>
+</svg>
+<details class="code-toggle"><summary>Python source · 11</summary><pre class="code-blk">panel = sections[9]
+print(panel[&#x27;stdout&#x27;])
+display(SVG(panel[&#x27;svg&#x27;]))</pre></details>
+<p>A score measures the film as a whole. A contract pays only when a particular threshold is crossed, so the two errors can have different signs.</p>
+</section><footer>Run 428bbf3add7b4988 · <a href="notebooks/phase0_rt_market_audit.ipynb">Download notebook</a></footer></main></body></html>

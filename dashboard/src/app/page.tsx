@@ -1,182 +1,138 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle } from "lucide-react";
 import { TopNav, type ActiveTab } from "../components/TopNav";
-import { KovaultOverview } from "../components/KovaultOverview";
-import { LiveScannerView } from "../components/LiveScannerView";
-import { PaperLedgerView } from "../components/PaperLedgerView";
-import { HistoricalTradesView } from "../components/HistoricalTradesView";
-import type { HistoricalTrade, OverviewResponse, ResearchSummary } from "../lib/types";
+import { AccountDesk } from "../components/AccountDesk";
+import { AccountScanner, AccountLedger, Archive } from "../components/AccountRecords";
+import { latestDecisions, strategies, timestamp, type FourReport, type Strategy } from "../lib/fourAccounts";
+import { StudyPanel, type Study } from "../components/StudyPanel";
+import { ReadingGuide } from "../components/ReadingGuide";
+
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
-  const [overview, setOverview] = useState<OverviewResponse | null>(null);
-  const [historicalTrades, setHistoricalTrades] = useState<HistoricalTrade[]>([]);
-  const [research, setResearch] = useState<ResearchSummary | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isScanning, setIsScanning] = useState(false);
-  const [isSettling, setIsSettling] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [strategy, setStrategy] = useState<Strategy>("A2");
+  const [study, setStudy] = useState<Study>("early");
+  const [report, setReport] = useState<FourReport | null>(null);
+  const [error, setError] = useState("");
+  const [starting, setStarting] = useState(false);
+  const [archive, setArchive] = useState(false);
+  const running = report?.scan_status.state === "running";
 
-  const loadData = useCallback(async () => {
+  const refresh = useCallback(async (signal?: AbortSignal) => {
     try {
-      setError(null);
-      const [ovRes, histRes, resRes] = await Promise.all([
-        fetch("/api/overview", { cache: "no-store" }),
-        fetch("/api/historical-trades", { cache: "no-store" }),
-        fetch("/api/research", { cache: "no-store" }),
-      ]);
-      if (!ovRes.ok) throw new Error(`API returned ${ovRes.status}`);
-      const ovData: OverviewResponse = await ovRes.json();
-      setOverview(ovData);
-      if (histRes.ok) {
-        const hData = await histRes.json();
-        setHistoricalTrades(hData.trades || []);
+      const res = await fetch("/api/four", { cache: "no-store", signal });
+      const data = await res.json().catch(() => { throw new Error("Cannot reach the paper account service."); });
+      if (!res.ok) throw new Error(data.error || "Account report unavailable.");
+      if (!data.paper_only || strategies.some(key => !data.accounts?.[key])) {
+        throw new Error("The four paper accounts are unavailable.");
       }
-      if (resRes.ok) {
-        const rData: ResearchSummary = await resRes.json();
-        setResearch(rData);
+      if (!signal?.aborted) {
+        setReport(data);
+        setError("");
       }
     } catch (e) {
-      setError(
-        e instanceof Error
-          ? `${e.message}. Make sure scripts/run_api_server.py is running on port 8010.`
-          : "Could not reach the local RT-Quant API."
-      );
-    } finally {
-      setLoading(false);
+      if (!signal?.aborted) setError(e instanceof Error ? e.message : "Cannot load the paper accounts.");
     }
   }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
-
-  const showToast = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(null), 4500);
-  };
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    async function poll() {
+      if (!document.hidden) await refresh(controller.signal);
+      if (!controller.signal.aborted) timer = setTimeout(poll, running ? 2000 : 30000);
+    }
+    void poll();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [refresh, running]);
 
   const handleRunScan = async () => {
-    setIsScanning(true);
+    if (running || starting || !report || error) return;
+    setStarting(true);
     try {
-      const res = await fetch("/api/scan", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Scan failed");
-      await loadData();
-      showToast(
-        `Scanned ${data.n_events} films (${data.n_signals} S3 signals, ${data.n_orders_logged} new orders).`
-      );
+      const response = await fetch("/api/four/scan", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+      });
+      if (!response.ok) {
+        const failure = await response.json();
+        throw new Error(failure.error || "The paper scan could not start.");
+      }
+      await refresh();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : "Live scan failed.");
+      setError(e instanceof Error ? e.message : "Scan interrupted. Refresh the account status.");
     } finally {
-      setIsScanning(false);
+      setStarting(false);
     }
   };
 
-  const handleCheckSettlements = async () => {
-    setIsSettling(true);
-    try {
-      const res = await fetch("/api/settle", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Settlement check failed");
-      await loadData();
-      const n = data.settled_orders?.length || 0;
-      showToast(
-        n > 0
-          ? `Settled ${n} finalized order${n === 1 ? "" : "s"}.`
-          : "No open orders have finalized yet."
-      );
-    } catch (e) {
-      showToast(e instanceof Error ? e.message : "Settlement check failed.");
-    } finally {
-      setIsSettling(false);
-    }
+  const navigate = (tab: ActiveTab) => {
+    setActiveTab(tab);
+    setArchive(false);
+    window.scrollTo(0, 0);
   };
-
+  const snapshot = report?.last_scan?.ts;
+  const decisions = report ? latestDecisions(report, strategy) : [];
+  const trades = report?.trades.filter(t => t.strategy === strategy) ?? [];
   return (
-    <div className="min-h-screen bg-[var(--chrome)] text-[var(--ink)]">
+    <div className="desk-frame bg-[var(--chrome)] text-[var(--ink)]">
       <TopNav
         activeTab={activeTab}
-        onTabChange={setActiveTab}
-        lastScannedAt={overview?.portfolio.last_scan?.scanned_at || null}
-        openOrdersCount={overview?.portfolio.open_orders || 0}
-        upcomingCount={overview?.upcoming_events.length || 0}
-        isScanning={isScanning}
+        onTabChange={navigate}
+        lastScannedAt={snapshot ? new Date(snapshot * 1000).toISOString() : null}
+        openOrdersCount={report?.accounts[strategy].open_trades ?? 0}
+        upcomingCount={decisions.length}
+        isScanning={starting || running}
+        scanUnavailable={!report || Boolean(error) || archive || activeTab === "history"}
         onRunScan={handleRunScan}
       />
 
-      {toast && (
-        <div
-          className="fixed bottom-5 right-5 z-50 rounded-full px-4 py-2.5 text-[13px] font-semibold shadow-lg"
-          style={{ backgroundColor: "var(--lime)", color: "#0a1806" }}
-        >
-          {toast}
-        </div>
-      )}
-
       <div className="mx-auto max-w-[1400px] px-2 pb-6 sm:px-4">
-        <main className="min-h-[calc(100vh-5rem)] rounded-2xl bg-[var(--canvas)] px-4 py-6 sm:px-6 lg:px-8">
-          {loading ? (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="h-[340px] animate-pulse rounded-2xl bg-[var(--surface)] lg:col-span-6" />
-              <div className="h-[340px] animate-pulse rounded-2xl bg-[var(--surface)] lg:col-span-6" />
-            </div>
-          ) : error ? (
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8">
-              <div className="flex items-start gap-3">
-                <AlertCircle className="mt-0.5 h-5 w-5 text-[var(--negative)]" />
-                <div>
-                  <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                    API server unavailable
-                  </h2>
-                  <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">{error}</p>
-                  <button
-                    type="button"
-                    onClick={loadData}
-                    className="mt-4 rounded-lg bg-[#0d0f12] px-4 py-2 text-[13px] font-medium text-white"
-                  >
-                    Retry connection
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : overview ? (
+        <main className="min-h-[calc(100vh-8rem)] rounded-lg bg-[var(--canvas)] p-3 sm:p-5 lg:p-6">
+          {activeTab === "history" ? (
+            <StudyPanel selected={study} onChange={setStudy} />
+          ) : (
             <>
-              {activeTab === "overview" && (
-                <KovaultOverview
-                  portfolio={overview.portfolio}
-                  sleeves={overview.sleeves}
-                  upcomingEvents={overview.upcoming_events}
-                  paperOrders={overview.paper_orders}
-                  isSettling={isSettling}
-                  onCheckSettlements={handleCheckSettlements}
-                  onNavigate={setActiveTab}
-                />
-              )}
-
-              {activeTab === "scanner" && (
-                <LiveScannerView events={overview.upcoming_events} />
-              )}
-
-              {activeTab === "ledger" && (
-                <PaperLedgerView
-                  orders={overview.paper_orders}
-                  upcomingEvents={overview.upcoming_events}
-                />
-              )}
-
-              {activeTab === "history" && (
-                <HistoricalTradesView
-                  trades={historicalTrades}
-                  historicalSummary={overview.historical_summary}
-                  research={research}
-                />
+              {activeTab !== "overview" && <div className="record-head">
+                <h1>{activeTab==="scanner"?"Market scanner":"Paper ledger"}</h1>
+                <div className="account-tabs" role="group" aria-label="Paper account">
+                  {strategies.map(s=><button key={s} aria-pressed={!archive && strategy===s}
+                    onClick={()=>{setStrategy(s);setArchive(false)}}>{s}</button>)}
+                  {activeTab==="ledger" && <button aria-pressed={archive} onClick={()=>setArchive(true)}>Archive</button>}
+                </div>
+              </div>}
+              {activeTab === "ledger" && archive ? <Archive /> : (
+                <>
+                  {error && <div role="alert" className="my-4 text-sm text-[var(--negative)]">
+                    {report && "Showing the last saved report. "}{error}{" "}
+                    <button type="button" className="underline" onClick={() => void refresh()}>Refresh report</button>
+                  </div>}
+                  {!report && !error && <p role="status">Loading paper accounts…</p>}
+                  {report && <>
+                    <div className="text-xs text-[var(--ink-secondary)] [&:not(:empty)]:mb-3" role="status">
+                      {running || starting ? "Checking settlements and scanning all four paper accounts… " : ""}
+                      {activeTab !== "overview" && !snapshot && "No scans yet"}
+                      {report.last_scan?.meta?.warnings?.map(warning => (
+                        <p key={warning} className="mt-2 text-[var(--negative)]">{warning}</p>
+                      ))}
+                      {report.scan_status.state === "error" && <p className="mt-2 text-[var(--negative)]">
+                        The last attempt failed. {report.scan_status.error} Earlier results may be stale.
+                      </p>}
+                    </div>
+                    {activeTab === "overview" && <AccountDesk report={report} strategy={strategy}
+                      trades={trades} select={setStrategy} navigate={navigate} />}
+                    {activeTab === "scanner" && <AccountScanner key={strategy} strategy={strategy}
+                      decisions={decisions} trades={trades} />}
+                    {activeTab === "ledger" && <AccountLedger key={strategy} strategy={strategy} trades={trades} />}
+                  </>}
+                  {activeTab !== "overview" && report && <div className="record-footer"><span>Last scan {timestamp(snapshot ?? null)} · {report.cadence}</span><ReadingGuide key={activeTab} tab={activeTab}/></div>}
+                </>
               )}
             </>
-          ) : null}
+          )}
         </main>
       </div>
     </div>

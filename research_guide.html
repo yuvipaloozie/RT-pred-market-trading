@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start here · RT Markets</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#15191e;font:16px/1.6 "Segoe UI",system-ui,sans-serif}main{max-width:950px;margin:auto;padding:26px clamp(18px,5vw,56px) 72px}nav,article{display:flex;justify-content:space-between;gap:16px;align-items:center}nav{border-bottom:1px solid #e5e7eb;padding-bottom:16px;font-size:14px}a{color:#164ec4;text-underline-offset:4px}a:hover{color:#006803}h1,h2{line-height:1.16;letter-spacing:-.035em}h1{font-size:clamp(34px,5vw,52px);max-width:720px;margin:24px 0 16px}h2{margin:45px 0 12px;font-size:27px}p{margin:6px 0 15px;max-width:75ch}article{align-items:baseline;justify-content:start;border-bottom:1px solid #e5e7eb;padding:16px 0}article p,figcaption{font-size:15px;color:#505967;margin:4px 0}article span,.tag{font-size:13px;color:#007b04;letter-spacing:.07em;font-weight:700}article span{min-width:54px}article a{font-weight:600;text-decoration:none}article a:hover{text-decoration:underline}.tag{margin:38px 0 0;text-transform:uppercase}aside{margin:24px 0;border-left:3px solid #00c805;padding:12px 18px;background:#f8f9fa}summary{cursor:pointer;font-weight:600}details{padding:13px 0;border-bottom:1px solid #e5e7eb}figure{margin:20px 0 32px}img{width:100%;height:auto}dt{font-weight:600}dd{margin:3px 0 15px}small{color:#525965}a:focus-visible,summary:focus-visible{outline:3px solid #2563eb;outline-offset:4px}
+</style></head>
+<body><main>
+<nav><strong>RT Markets</strong><a href="#charts">Chart guide</a><a href="phase6_independent_validation.html">Latest test ↗</a></nav>
+<p class="tag">A reader’s guide</p>
+<h1>Are movie fans paying too much for YES?</h1>
+<p>Imagine a market asking whether a movie will score above 70 on Rotten Tomatoes. The score is the percentage of critics with a positive review. Exactly 70 means NO wins. The winning contract pays $1.</p>
+<aside>Say you pay 42¢ for NO. You gain 58¢ if you win and lose 42¢ if you lose, before fees. If you win half the time, that averages 8¢ per trade before fees. The research asks whether we can spot that opportunity in advance.</aside>
+<p>Open the reports in order or jump straight to the latest comparison. In each report, read the question above a chart and the explanation below it. Open “Python source” only if you want to see the calculation.</p>
+<h2>Follow the research</h2>
+<p>The numbers in the files are project phases. Two short detours explore other markets. Phases 4 and 5 built the <a href="http://127.0.0.1:3000">local paper dashboard</a> and its checks, so the reports go from Phase 3 to Phase 6.</p>
+<article><span>01</span><div><a href="phase0_rt_market_audit.html">Look for overpricing in movies</a><p>Start with the quoted YES price. Compare it with how often YES won. One movie can have several score thresholds, so count movies as well as contracts.</p></div></article>
+<article><span>02</span><div><a href="phase0_5_cross_vertical_screener.html">Check other markets</a><p>Does the same pattern appear outside film? Check how many weeks each category covers before comparing it with others.</p></div></article>
+<article><span>03</span><div><a href="phase0_5b_companion_verticals_eda.html">Subtract the cost of trading</a><p>See what happens to an apparent advantage when someone has to pay the available asking price and a fee.</p></div></article>
+<article><span>04</span><div><a href="phase1_2_distributional_model.html">Forecast a range of possible scores</a><p>A film expected to score 70 could be a close call or a wild card. The spread of possible scores changes the chance of clearing each threshold.</p></div></article>
+<article><span>05</span><div><a href="phase2b_baserate_v2_research.html">Test what the film itself tells us</a><p>Compare forecasts from past films with market expectations. This is where the noisy starting estimate, called the base rate, comes from.</p></div></article>
+<article><span>06</span><div><a href="phase3_trading_validation_stress_tests.html">Turn forecasts into trades</a><p>Compare buying one or two thresholds. Read this as an earlier experiment. The account rules and information cutoffs changed later.</p></div></article>
+<article><span>07</span><div><a href="phase6_independent_validation.html">Replay decisions in time order</a><p>Start at the top for the direct pricing test. The later sections trace how it grew out of the sizing, entry and model comparisons. This is the current $10,000 replay.</p></div></article>
+<h2>What the numbers mean</h2>
+<dl>
+<dt>Price and probability</dt><dd>A 60¢ YES midpoint suggests a 60% chance. It is halfway between the highest bid and the lowest asking price. The spread is the distance between those two offers.</dd>
+<dt>Overpricing and the sign of the gap</dt><dd>Early reports subtract price from payout. A negative number means YES was expensive. The latest model subtracts payout from price, so a positive number means the same thing.</dd>
+<dt>T−21 and T−14</dt><dd>These dates count back from market close. T−21 freezes article information. The new strategy starts checking prices a week later, at T−14, and stops at T−5.</dd>
+<dt>Forecast accuracy and profit</dt><dd>A Brier score averages squared probability errors. Smaller is better. Profit also depends on which contracts the rule chooses, the price paid and how much cash it risks.</dd>
+<dt>Drawdown</dt><dd>If the settled balance falls from $12,000 to $10,800, the drawdown is 10%. An open position can lose value before the chart records the loss.</dd>
+<dt>Uncertainty</dt><dd>We resample weeks to see how sensitive a result is to the weeks in the study. An interval that crosses zero leaves the direction uncertain. Comparing many rules also increases the chance that one looks good by luck.</dd>
+</dl>
+<h2 id="charts">Read the plots</h2>
+<p>Choose a question to see the figures. The earlier experiments used different samples. Compare rules within a chart before comparing across reports.</p>
+<div id="figures"></div>
+<small>All account results are historical simulations. The daily replay assumes fills at the quote. Historical review counts could not be verified.</small>
+<script>
+const groups=[
+["Where did the idea come from?",[
+["phase0_term_structure","Compare how often YES won with its price at each date. The sample can change as the closing date approaches."],
+["phase0_nonlinear_split","The original study separated movies by the score implied by the market. A pattern in one group may depend on the chosen cutoff."],
+["phase0_stress_tests","The earlier stress tests ask how much a few big wins or higher trading costs could change the story."]]],
+["What changed when we recovered more films?",[
+["dynamic_coverage","January through September 2026 were missing from the earlier replay. The left panel counts films. The right compares profits before and after the recovery."],
+["dynamic_entries","Each row counts first entries. Two strikes on one film still count as one film."],
+["dynamic_equity","Follow settled balances above and losses from each previous high below. The leveraged rule can risk twice as much per film."],
+["dynamic_comparisons","Dots to the right of zero favor the first rule. Compare that advantage with the length of the uncertainty interval."]]],
+["Should the film model decide how much to bet?",[
+["overlay_results","Light, Half and Steps reduce some A2 stakes. Compare profit on the left with the largest decline on the right."],
+["overlay_quality","Lower error is better on the left. On the right, a point below the diagonal means YES won less often than forecast."]]],
+["Did earlier film information help?",[
+["early_accuracy","Compare the same contracts with and without the earlier film features. The forecast closest to zero bias can still miss individual outcomes."],
+["early_returns","A2 shares a 3% budget across up to two NO strikes. The other rules can wait or skip a movie. Read the two panels together."]]]]
+for(const [title,charts] of groups){
+ const section=document.createElement("details"),heading=document.createElement("summary")
+ heading.textContent=title
+ section.append(heading)
+ for(const [key,caption] of charts){
+  const fig=document.createElement("figure"),link=document.createElement("a"),img=document.createElement("img"),text=document.createElement("figcaption")
+  link.href=img.src="assets/"+key+".png"
+  img.alt=text.textContent=caption
+  link.append(img)
+  fig.append(link,text)
+  section.append(fig)
+ }
+ document.getElementById("figures").append(section)
+}
+</script></main></body></html>
