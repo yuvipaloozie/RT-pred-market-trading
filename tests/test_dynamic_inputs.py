@@ -1,5 +1,6 @@
 """Check live parity and chronology without mutating any study artifact."""
 import unittest
+from pathlib import Path
 
 import duckdb
 import numpy as np
@@ -8,12 +9,15 @@ import pandas as pd
 from scripts.dynamic_inputs import STORE, drift, predict
 
 
+FIXTURE = Path(__file__).parent / "fixtures/replay"
+
+
 class TestDynamicInputs(unittest.TestCase):
     def test_backfill_retains_prior_scans_and_early_forecasts(self):
         before = STORE.parent/"backfill/before/dynamic_pure.parquet"
         after = STORE/"dynamic_pure.parquet"
-        if not (before.exists() and after.exists()):
-            self.skipTest("Local archive not installed")
+        if not before.exists() and not after.exists():
+            before, after = FIXTURE / "before.parquet", FIXTURE / "dynamic_pure.parquet"
         keys = ["ticker","entry_ts"]
         old = duckdb.read_parquet(str(before)).df().set_index(keys).sort_index()
         new = duckdb.read_parquet(str(after)).df().set_index(keys).sort_index()
@@ -44,14 +48,13 @@ class TestDynamicInputs(unittest.TestCase):
         pd.testing.assert_frame_equal(before[cols], after[cols])
 
     def test_anchor_parity(self):
-        target = STORE/"dynamic_pure.parquet"
-        if not target.exists():
-            self.skipTest("Local dynamic inputs absent")
+        store = STORE if (STORE / "dynamic_pure.parquet").exists() else FIXTURE
+        target = store / "dynamic_pure.parquet"
         frame = duckdb.read_parquet(str(target)).df()
         self.assertFalse(frame.duplicated(["ticker","entry_ts"]).any())
         self.assertFalse(frame.rt_verified.any())
         for h in (14,10,7,5):
-            fixed = duckdb.read_parquet(str(STORE/f"phase6_{h}_pure.parquet")).df().set_index("ticker")
+            fixed = duckdb.read_parquet(str(store/f"phase6_{h}_pure.parquet")).df().set_index("ticker")
             dynamic = frame[frame.horizon_days==h].set_index("ticker")
             self.assertTrue(set(fixed.index) <= set(dynamic.index))
             cols = ["entry_ts","snapshot_ts","yes_bid","yes_ask","label_ts","outcome_yes"]

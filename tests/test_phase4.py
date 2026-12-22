@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import duckdb
 import pandas as pd
 
 from rt_quant.execution.paper_ledger import (
@@ -527,10 +529,36 @@ class TestPhase4LiveSafetyAndPortfolios(unittest.TestCase):
             self.assertEqual(len(s3_2x), 2)
             self.assertLessEqual(float(s3_2x["stake_usd"].sum()), 30.01)
 
+    def synthetic_store(self) -> Path:
+        """Twelve films with three strikes, six on either side of the cutoff."""
+        root = Path(self.tmpdir.name)
+        store = root / "pit_store"
+        store.mkdir()
+        movies, markets, bars = [], [], []
+        for i in range(12):
+            event = f"FILM{i}"
+            close = datetime(2024, 1, 15, tzinfo=timezone.utc) + timedelta(days=30*i)
+            score = 45 + (i * 7) % 35
+            movies.append(dict(movie_id="kalshi:"+event, is_festival_premiere=0))
+            for strike in (40, 60, 80):
+                ticker = f"{event}-{strike}"
+                markets.append(dict(ticker=ticker, event_ticker=event, expiration_value=score,
+                                    result="yes" if score > strike else "no",
+                                    settlement_ts=(close + timedelta(hours=1)).isoformat()))
+                candles = [dict(ts=int(close.timestamp()) - h*86400, bid=1-strike/100,
+                                ask=1.02-strike/100) for h in (14, 10, 7, 5)]
+                bars.append(dict(ticker=ticker, event_ticker=event, close_time=close.isoformat(),
+                                 title=f"Film {i}", floor_strike=strike, strike_type="greater", candles=candles))
+        duckdb.from_df(pd.DataFrame(movies)).write_parquet(str(store / "movies.parquet"))
+        (root / "kalshi_rt_markets.json").write_text(json.dumps(markets))
+        (root / "kalshi_rt_candles.jsonl").write_text("\n".join(map(json.dumps, bars)))
+        return store
+
     def test_live_s3_calibrator_uses_oof_not_insample_and_enforces_causality(self) -> None:
         store_dir = Path("data/pit_store")
-        if not (store_dir / "movies.parquet").exists() or not (store_dir.parent / "kalshi_rt_markets.json").exists():
-            self.skipTest("data/pit_store parquet files not present")
+        synthetic = not (store_dir / "movies.parquet").exists()
+        if synthetic:
+            store_dir = self.synthetic_store()
 
         cache_path = Path(self.tmpdir.name) / "test_model.pkl"
         scorer = S3LiveScorer(store_dir=store_dir, cache_path=cache_path)
@@ -558,6 +586,8 @@ class TestPhase4LiveSafetyAndPortfolios(unittest.TestCase):
         bundle_early = scorer.load_or_train(force_retrain=True, as_of_ts=early_ts)
         self.assertLess(bundle_early.n_cal_contracts, bundle_full.n_cal_contracts)
         self.assertEqual(bundle_early.cal_as_of_ts, early_ts)
+        if synthetic:
+            self.assertEqual((bundle_early.n_cal_contracts, bundle_full.n_cal_contracts), (18, 36))
 
 
 if __name__ == "__main__":

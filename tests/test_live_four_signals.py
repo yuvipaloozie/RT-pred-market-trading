@@ -1,5 +1,8 @@
 """Signals are stateless. These checks never fetch data or place orders."""
 import unittest
+from pathlib import Path
+
+import duckdb
 from unittest.mock import patch
 
 import numpy as np
@@ -28,12 +31,32 @@ class FourSignalTests(unittest.TestCase):
         with patch.object(live, "_revision", side_effect=AssertionError("Unexpected network")):
             self.assertIsNone(live.resolve_article("Not a Movie 999999",1799999999,allow_fetch=False))
 
-    @unittest.skipUnless(live.early.PANEL.exists(), "Local historical data unavailable")
     def test_frozen_replay(self):
+        if live.early.PANEL.exists():
+            self.check_replay()
+            return
+
+        # Replace only archive reads. Refit the actual estimators from prior films.
+        root = Path(__file__).parent / "fixtures/replay"
+        def table(name):
+            return duckdb.read_parquet(str(root / (name + ".parquet"))).df()
+
+        meta = live.early.read(root / "features.json")
+        self.assertEqual(meta["run"], live.early.read(Path("data/early.json"))["run_id"])
+        frozen = table("panel"), table("training"), meta["run"]
+        history = table("history"), meta["wiki"], meta["production"]
+        live._film_fit.cache_clear()
+        self.addCleanup(live._film_fit.cache_clear)
+        with patch.object(live, "_frozen", return_value=frozen), patch.object(live, "_history", return_value=history):
+            self.check_replay()
+
+    def check_replay(self):
         panel, training, _ = live._frozen()
         t = training[training.horizon_days==10].iloc[-1]
         group = panel[(panel.event_id==t.event_id)&(panel.entry_ts==t.entry_ts)]
         fixed = training[(training.event_id==t.event_id)&(training.entry_ts==t.entry_ts)]
+        self.assertGreaterEqual(training.loc[training.label_ts < t.entry_ts, "event_id"].nunique(), live.early.MIN_FILMS)
+        self.assertFalse(group.empty)
         feature = live.early.read(live.early.FEATURES)[t.movie_id]["21"]
         actual = live._ridge(training,t.entry_ts,list(fixed.itertuples()),feature)
         np.testing.assert_allclose(actual[["Price","T21"]],fixed[["Price","T21"]],atol=1e-12,rtol=0)
