@@ -270,6 +270,21 @@ def current(rid):
     add_overlays(book, add_analysis)
     from dynamic_panels import add_dynamic
     add_dynamic(book, add_analysis)
+    from tearsheet_panels import add_tearsheets
+    first = 1 + sum(c.source.startswith("## ") for c in book.cells)
+    book.cells[0].source += f"\n\n[Jump to the three $10,000 tearsheets and the YES comparison](#s{first})."
+    add_tearsheets(book, add_analysis)
+    from risk_panels import add_risk
+    book.cells[0].source += f"\n\n[Compare YES and NO forecasts, sizing and stress tests](#s{first+4})."
+    add_risk(book, add_analysis)
+    from exit_panels import add_exits
+    first_exit = 1 + sum(c.source.startswith("## ") for c in book.cells)
+    book.cells[0].source += f"\n\n[Compare early sales with holding to settlement](#s{first_exit})."
+    add_exits(book, add_analysis)
+    first_stop = 1 + sum(c.source.startswith("## ") for c in book.cells)
+    book.cells[0].source += f"\n\n[Final check · downside stops and portfolio limits](#s{first_stop})."
+    from stop_panels import add_stop_panels
+    add_stop_panels(book, add_analysis)
     from four_panels import add_four
     add_four(book, add_analysis)
     from sizing_panels import add_sizing

@@ -1,8 +1,7 @@
-import { useState } from "react";
 import { ArrowUpRight, Layers, Radar, Ticket as TicketIcon } from "lucide-react";
 import { CartesianGrid, LineChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ReadingGuide } from "./ReadingGuide";
-import { depthWarning, rules, strategies, latestDecisions, type FourReport, type Strategy, type Ticket } from "../lib/fourAccounts";
+import { depthWarning, labels, rules, strategies, latestDecisions, type PaperReport, type Strategy, type Ticket } from "../lib/paperAccounts";
 import { fmtSignedUsd, fmtUsd } from "../lib/format";
 import type { ActiveTab } from "./TopNav";
 
@@ -12,7 +11,7 @@ function Money({value}: {value: number}) {
 }
 
 export function AccountDesk({ report, strategy, trades, select, navigate }: {
-  report: FourReport; strategy: Strategy; trades: Ticket[];
+  report: PaperReport; strategy: Strategy; trades: Ticket[];
   select: (strategy: Strategy) => void; navigate: (tab: ActiveTab) => void;
 }) {
   const account = report.accounts[strategy];
@@ -20,38 +19,23 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
   const held = trades.filter(t => t.status === "open");
   const thin = held.filter(t => t.depth && t.qty > t.depth).length;
   const unknown = held.filter(t => !t.depth).length;
-  const settled = trades.filter(t => t.status === "settled").sort((a, b) => a.settlement_ts! - b.settlement_ts!);
-  const points = [{ date: "Start", equity: account.capital, ts: 0 }];
-  for (const t of settled) {
-    const previous = points[points.length - 1];
-    const ts = t.settlement_ts!;
-    const equity = previous.equity + (t.pnl ?? 0);
-    if (ts === previous.ts) previous.equity = equity;
-    else points.push({ date: new Date(ts * 1000).toLocaleDateString(), equity, ts });
-  }
-
-  const films = decisions.filter(d => d.meta?.markets.length).sort((a,b) =>
-    Number(held.some(t=>t.event_id===b.event_id))-Number(held.some(t=>t.event_id===a.event_id)));
-  const [view,setView] = useState("");
-  const film = films.find(d=>d.event_id===view) ?? films[0];
-  const equity = view==="equity" || !film || (!view && settled.length>0);
-  const quotes = film?.meta?.markets.map(m=>({date:m.strike+"%",equity:Math.round(100*m.mid_price)}));
+  const points = account.history.map((point,i)=>({
+    date: new Date(point.ts*1000).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}),
+    ...Object.fromEntries(strategies.map(k=>[k,report.accounts[k].history[i]?.equity])),
+  }));
+  const palette = ["var(--ink)", "#059669", "#3b82f6"];
   const peak = Math.max(1,...held.map(t=>t.qty));
   const pct = account.equity ? account.locked/account.equity*100 : 0;
-  const cards = strategies.filter(k=>k!==strategy);
-  const labels = {A2:"Primary", Price:"Price model","S3-NO":"Film model",T21:"21-day model"};
   const totals = [
-    ["Available",fmtUsd(account.cash),100-pct],
+    ["Cash",fmtUsd(account.cash),account.equity ? account.cash/account.equity*100 : 0],
     ["Fees",fmtUsd(account.fees),account.fees/Math.max(1,trades.reduce((n,t)=>n+t.stake,0))*100],
-    ["Settled",account.settled_trades+" / "+trades.length,account.settled_trades/Math.max(1,trades.length)*100]
+    ["Closed",account.settled_trades+" / "+trades.length,account.settled_trades/Math.max(1,trades.length)*100]
   ] as const;
   return <div className="paper">
     <section className="balance">
       <div className="row">
-        <h1>Paper equity</h1>
-        <select aria-label="Paper account" value={strategy} onChange={e=>select(e.target.value as Strategy)}>
-          {strategies.map(k=><option key={k} value={k}>{k==="A2"?"A2 · Primary":k}</option>)}
-        </select>
+        <h1>{labels[strategy]}</h1>
+        <span className="text-xs text-[var(--ink-secondary)]">Equity · last scan</span>
       </div>
       <div className="money-line">
         <strong><Money value={account.equity}/></strong>
@@ -59,36 +43,45 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
         <span className={account.net_pnl<0?"red":""}>{fmtSignedUsd(account.net_pnl)}</span>
       </div>
       <div className="row market">
-        <span>{equity?"Settled equity":"YES midpoint by strike"}</span>
-        <select aria-label="Chart" value={equity?"equity":film.event_id} onChange={e=>setView(e.target.value)}>
-          <option value="equity">Equity</option>
-          {films.map(d=><option key={d.event_id} value={d.event_id}>{d.title}</option>)}
-        </select>
+        <span>Realized {fmtSignedUsd(account.realized_pnl)}</span>
+        <span>Open {fmtSignedUsd(account.unrealized_pnl)}</span>
       </div>
       <div style={{height:170}}>
+        {!points.length?<p>Run the first paper scan to start tracking equity.</p>:
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={equity?points:quotes} margin={{top:10,right:0,left:14,bottom:0}}>
+          <LineChart data={points} margin={{top:10,right:0,left:14,bottom:0}}>
             <CartesianGrid stroke="var(--border)" />
-            <XAxis dataKey="date" tickLine={false} minTickGap={12} fontSize={12} stroke="var(--ink-secondary)" />
-            <YAxis orientation="right" domain={equity?["auto","auto"]:[0,100]} width={equity?74:40}
-              tickFormatter={n=>equity?fmtUsd(n,0):n+"¢"} axisLine={false} tickLine={false} fontSize={12} stroke="var(--ink-secondary)" />
-            <Tooltip contentStyle={{background:"var(--surface)",borderRadius:8}} formatter={n=>equity?[fmtUsd(Number(n)),"Equity"]:[n+"¢","YES"]}/>
-            <Line type={equity?"stepAfter":"linear"} dataKey="equity" stroke="var(--ink)" strokeWidth={1.8}
-              dot={{r:2,fill:"var(--ink)"}} isAnimationActive={false}/>
+            <XAxis dataKey="date" tickLine={false} minTickGap={30} fontSize={11} stroke="var(--ink-secondary)" />
+            <YAxis orientation="right" domain={[(v:number)=>Math.min(9999, Math.floor(v-1)),(v:number)=>Math.max(10001,Math.ceil(v+1))]}
+              width={74} tickFormatter={n=>fmtUsd(n,0)} axisLine={false} tickLine={false} fontSize={12} stroke="var(--ink-secondary)" />
+            <Tooltip contentStyle={{background:"var(--surface)",borderRadius:8}} formatter={n=>fmtUsd(Number(n))}/>
+            {strategies.map((k,i)=><Line key={k} type="linear" dataKey={k} name={labels[k]} stroke={palette[i]}
+                strokeWidth={k===strategy?2.5:1.5} strokeDasharray={i===1?"5 3":undefined}
+                dot={points.length<15?{r:2,fill:palette[i]}:false} isAnimationActive={false}/>)}
           </LineChart>
-        </ResponsiveContainer>
+        </ResponsiveContainer>}
       </div>
+      <div className="equity-key">{strategies.map((k,i)=><button key={k} onClick={()=>select(k)}>
+        <i style={{background:palette[i]}}/>{labels[k]}</button>)}</div>
     </section>
     <section className="compare">
-      <div className="row"><h2>Compare accounts</h2><button className="action" onClick={()=>navigate("history")}>Backtest <ArrowUpRight size={16}/></button></div>
-      <div className="choices">
-        {cards.map(k=>{
+      <div className="row"><h2>Paper accounts</h2><button className="action" onClick={()=>navigate("history")}>Backtest <ArrowUpRight size={16}/></button></div>
+      <div className="choices" role="group" aria-label="Select paper account">
+        {strategies.map(k=>{
           const a=report.accounts[k];
-          return <button key={k} title={rules[k]} onClick={()=>select(k)}>
-            <span className="row"><b>{k}</b><ArrowUpRight size={19}/></span>
+          return <button key={k} title={rules[k]} aria-pressed={strategy===k} onClick={()=>select(k)}>
+            <span className="row"><b>{labels[k]}</b></span>
+            <small>{k==="A2"?"Hold to settle":k==="S3-NO"?"½ Kelly · 60% stop":"Flat · 60% stop"}</small>
             <strong><Money value={a.equity}/></strong>
             <span className="row"><span>{a.open_trades} open</span><b>{fmtSignedUsd(a.net_pnl)}</b></span>
           </button>;
+        })}
+      </div>
+      <div className="stop-summary">
+        {strategies.map(k=>{
+          const a=report.accounts[k];
+          return <span key={k}>{k==="A2"?"No stops":a.pending_stops+" pending · "+a.stopped_trades+" sold"}
+          {a.stale_marks>0 && <b className="block text-[var(--warning)]">{a.stale_marks} stale</b>}</span>;
         })}
       </div>
     </section>
@@ -127,16 +120,16 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
         {held.slice(0,6).map(t=><div className="order" key={t.ticker}>
           <span className="ticket"><TicketIcon size={19}/></span>
           <div><b>{t.title}</b><small>NO ≤ {t.strike}% · {t.qty} contracts</small></div>
-          <div><b>{fmtUsd(t.stake)}</b><small className={depthWarning(t)?"warn":""} title={depthWarning(t)}>
-            {depthWarning(t)?(t.depth?t.depth+" quoted":"Unknown"):"In depth"}</small></div>
+          <div><b>{fmtSignedUsd(t.unrealized_pnl)}</b><small className={t.trigger_ts || t.mark_stale?"warn":""} title={depthWarning(t)}>
+            {t.trigger_ts?"Stop pending":!t.mark_ts || t.mark==null?"No bid":t.mark_stale?"Stale bid":"Bid "+Math.round(t.mark*100)+"¢"}</small></div>
         </div>)}
         <p>{held.length>6 && "6 of "+held.length+" · "}Full paper fills assumed · fees included</p>
       </div>
     </section>
     <footer>
-      <div><b>{strategy} · {labels[strategy]}</b> {rules[strategy]} {account.settled_films>0 && (account.film_wins+"/"+account.settled_films+" films profitable · "+account.max_dd_pct.toFixed(2)+"% drawdown")}</div>
+      <div><b>{labels[strategy]}</b> {rules[strategy]} {account.settled_films>0 && (account.film_wins+"/"+account.settled_films+" films profitable · "+account.max_dd_pct.toFixed(2)+"% drawdown")}</div>
       <ReadingGuide tab="overview"/>
-      <span>{report.last_scan?new Date(report.last_scan.ts*1000).toLocaleString():"No scans"} · {report.cadence}</span>
+      <span>Since {report.started_ts?new Date(report.started_ts*1000).toLocaleDateString():"first scan"} · {report.cadence} · Stops checked at scan time</span>
     </footer>
   </div>;
 }

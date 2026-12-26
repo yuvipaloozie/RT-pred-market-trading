@@ -43,3 +43,4 @@ Thumbs.db
 .ipynb_checkpoints/
 data/four_paper.sqlite3*
 data/live_four/
+data/prospective_paper.sqlite3*

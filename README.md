@@ -1,16 +1,67 @@
 # Rotten Tomatoes Prediction Market Quant Strategy
 
-## Current paper desk
+## Prospective paper comparison
 
-Open the [local dashboard](http://127.0.0.1:3000). A2 is primary. Price, S3-NO and T21 each have their own $10,000 account, as does A2. They share public KXRT quotes and can enter a film once per strategy between 14 and 5 days before close. Each eligible NO costs 35–92¢, with a spread of at most 6¢. A2 splits up to 3% of equity across the two qualifying strikes closest to 50¢. Price and T21 screen A2 with price history and, for T21, a dated film article. S3-NO chooses and sizes its own strikes.
+Open the [local dashboard](http://127.0.0.1:3000). The three independent simulated accounts start at $10,000 each. No exchange credentials or real orders are involved.
 
-The scanner requires an explicit zero critic count on a matching Rotten Tomatoes page. Festival metadata is optional and can be missing. Quotes are observations. Paper fills assume sufficient size even when displayed depth is smaller. Fees count toward locked cash. Equity shows realized results and carries open positions at cost until a confirmed binary settlement.
+| Account | Entry and allocation | Exit |
+| --- | --- | --- |
+| A2 Control | Up to two NO strikes closest to 50¢, flat 3% film budget | Settlement |
+| A2 Protected | Same signals and budget as the control | 60% decline per strike |
+| S3-NO Protected | Rank NO by expected profit per dollar after fees, require 3¢ of edge, use half Kelly capped at 3% per film | 60% decline per strike |
 
-Run from the project root with the research environment. Use `python scripts/four_scanner.py report` to read balances, `preview` to inspect current signals, or `scan` to record decisions and settlements. The local Codex schedule runs `daily` at 10:05 am Eastern while the device is available. It skips a UTC date already scanned. Manual refresh can add new eligible films. Missed observations are never backdated. The API reads `data/four_paper.sqlite3` at `GET /api/four`. The refresh button uses `POST /api/four/scan`. Back up this local database separately. No real orders are submitted.
+The scanner uses the first eligible observation from 14 through 5 days before close, a 35–92¢ NO ask and at most 6¢ spread. The live gate requires an explicit zero critic count on a matching Rotten Tomatoes page and rejects known festivals. The existing live safeguard skips a film when its implied score has moved at least eight points from the first in-window observation. Positions share each film budget. There is no borrowing or extra 10% portfolio cap. Order sizes include entry fees and assume sufficient depth. A film can enter only once per account.
 
-See [execution and strategy stress tests](FOUR_STRESS.md). To rebuild the current notebook after the early study, run `python scripts/four_stress.py`, `python scripts/four_shuffle.py`, then `python scripts/publish_research.py`. Earlier paper cohorts are separate and keep their original settings.
+A positive NO bid at or below 40% of entry triggers a protected sale. The next distinct scan with a later positive bid before close executes it, including a selling fee. This can be worse than the trigger. No profit target applies. Unfilled positions await a confirmed settlement. Bid marks show open P&L. Realized proceeds can fund later entries. The paper cadence depends on actual scans. The historical study generally had daily quotes.
+
+Use **Scan Kalshi** to record observations. No schedule is installed. Missed dates are never backfilled. First successful scan starts the history. Failed scans do not fabricate outcomes. The CLI also supports `python scripts/three_scanner.py report`, `preview`, `scan` and `daily`. The last command skips an already scanned UTC date. S3 uses the existing local frozen training archives, which are excluded from Git. Without them, S3 abstains and the scanner reports a warning.
+
+The API serves `GET /api/prospective` and `POST /api/prospective/scan`. Back up `data/prospective_paper.sqlite3` locally. The original four-account ledger remains separate at `data/four_paper.sqlite3` with read-only dashboard access through `GET /api/four`. Prior performance stays out of the new comparison.
+
+The research cutoff is pinned by [the exit study](data/exit_study.json), [the final downside sweep](data/final_stops.json) and [the matched sizing study](data/stop_caps.json). The historical comparisons informed the choice of rules. Only subsequent observations belong in this prospective evaluation. See also the [earlier four-account stress tests](FOUR_STRESS.md).
 
 **[Start here · Seven reports and a visual guide](research_guide.html)** · [Current study](phase6_independent_validation.html) · [Local dashboard](http://127.0.0.1:3000)
+
+## Matched $10,000 accounts
+
+Open [Notebook 6](phase6_independent_validation.html#s15) or Backtest → Tearsheets. Each account starts with $10,000. A2 buys NO near 50¢. S3-NO uses the reconstructed forecast for NO and S3-2 can also buy YES. The two-sided comparison is historical only.
+
+- Per film combines strikes and counts a movie once.
+- Calendar includes idle days and values open contracts at the last observed midpoint each UTC day. The bid path excludes exit costs and assumes sufficient depth.
+- Frequency assigns eventual profit to the first scan, including skips. Busy periods had more than seven other film listings over the prior 28 complete days. This historical split never controls trades.
+
+After rebuilding the dynamic and early studies with the local archive, run the following from the repository root with the project environment active.
+
+```sh
+python scripts/daily_marks.py
+python scripts/edge_frequency.py
+python scripts/tearsheets.py
+python scripts/sizing_grid.py
+python scripts/side_calibration.py
+python scripts/common_stress.py
+python scripts/size_fill_stress.py
+python scripts/read_risk.py
+python scripts/exit_study.py
+python scripts/read_exits.py
+python scripts/final_stops.py
+python scripts/stop_caps.py
+python scripts/publish_research.py
+python scripts/check_phase6.py
+```
+
+[Calibration and risk](phase6_independent_validation.html#s19) compares 57 threshold accounts, 432 sizing combinations, 19 shared stress scenarios and 60 sizing and fill combinations. The same studies appear in Backtest under Calibration & risk. Forecasts use the first qualifying observation per strike. Account returns reflect portfolio selection, whole contracts, rounded fees and skipped opportunities. These retrospective sweeps share a sample and need forward validation.
+
+The dashboard reads the published reports without raw quotes. Rebuild after changing a hashed input.
+
+### Selling before settlement
+
+[Notebook 6, sections 24–28](phase6_independent_validation.html#s24) and Backtest → Exits compare 26 sale rules with holding. Entry dates, strikes, sides and prices stay fixed. Recycled sizing releases proceeds for later entries and changes quantities using the original budgets. The frozen control holds quantities fixed.
+
+Price triggers use the next positive bid before close. Scheduled exits can use the first bid at or after the planned time. Most observations are a day apart. Actual depth and intraday execution remain unknown. S3 probability updates end at T−5. Fees apply at entry and sale. Unfilled contracts settle once. The 60% decline rule led this historical sweep, but no profit improvement survived adjustment across all 78 comparisons.
+
+To reconcile all 81 standard account paths against orders and payouts and export six CSVs, run `python scripts/audit_exits.py exit_study.zip` with the local candle archive.
+
+[Final downside check](phase6_independent_validation.html#s29) extends the relative triggers through a 90% decline. The notebook compares nine settings and settlement under six execution assumptions, then fixes the trigger at 60% across 14 pairs of portfolio settings. In the results, 100 denotes holding. The 10% portfolio limit can change entry timing and eligibility. The 96 adjusted comparisons count each strategy and exit rule once across both exit sweeps. Sizing comparisons are descriptive. Live rules remain unchanged.
 
 ## Does earlier film information help predict YES overpricing?
 
@@ -189,13 +240,14 @@ RT-pred-market-trading/
 ## Running tests & live dashboard
 
 ```bash
-# Run the full unit test suite (28 tests)
-PYTHONPATH=src python -m unittest discover -s tests -v
+# Run offline tests
+PYTHONPATH=src python -m pytest tests -q
 
-# Run a live Kalshi scan + start API (port 8010) and Next.js dashboard (port 3000)
-python scripts/run_paper_scanner.py
+# Start the local API
 python scripts/run_api_server.py --port 8010
-cd dashboard && npm run dev
+
+# In another terminal, start the dashboard
+cd dashboard && npm ci && npm run dev
 ```
 
 Full citations, BibTeX entries, official DOIs, and the open-access MPRA working paper PDF for *Bürgi, Deng & Whelan (2025)* are in [literature/README.md](literature/README.md).

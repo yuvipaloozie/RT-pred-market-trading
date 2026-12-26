@@ -1,9 +1,13 @@
 """Lightweight zero-dependency HTTP JSON API serving PaperLedger and PIT historical trades.
 
 Endpoints:
+  GET  /api/exits
+  GET  /api/risk
+  GET  /api/tearsheets
   GET  /api/health
   GET  /api/four
-  POST /api/four/scan
+  GET  /api/prospective
+  POST /api/prospective/scan
   GET  /api/forward
   GET  /api/research
   GET  /api/variants
@@ -43,28 +47,34 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts"))
 import four_ledger
 
-_FOUR_LOCK = threading.Lock()
-_FOUR_JOB = dict(state="idle", error=None, started_at=None, finished_at=None)
+import prospective_ledger
+
+_PAPER_LOCK = threading.Lock()
+_PAPER_JOB = dict(state="idle", error=None, started_at=None, finished_at=None)
 
 
-def _run_four():
+def _run_prospective():
     error = None
     try:
-        from four_scanner import scan
+        from three_scanner import scan
         scan()
+    except OSError as exc:
+        error = f"Live data unavailable ({type(exc).__name__}). Check connectivity and retry."
     except Exception as exc:
         error = str(exc) or type(exc).__name__
-    with _FOUR_LOCK:
-        _FOUR_JOB.update(state="error" if error else "success", error=error,
-                         finished_at=int(time.time()))
+    with _PAPER_LOCK:
+        _PAPER_JOB.update(state="error" if error else "success", error=error,
+                          finished_at=int(time.time()))
 
 
-def _four_status(start=False):
-    with _FOUR_LOCK:
-        if start and _FOUR_JOB["state"] != "running":
-            _FOUR_JOB.update(state="running", error=None, started_at=int(time.time()),finished_at=None)
-            threading.Thread(target=_run_four, name="four-paper-scan").start()
-        return _FOUR_JOB.copy()
+def _paper_status(start=False):
+    with _PAPER_LOCK:
+        if start and _PAPER_JOB["state"] != "running":
+            _PAPER_JOB.update(state="running", error=None, started_at=int(time.time()), finished_at=None)
+            threading.Thread(target=_run_prospective, name="prospective-paper-scan").start()
+        return _PAPER_JOB.copy()
+
+
 FORWARD_PATH = ROOT / "data" / "phase6_forward.json"
 PHASE6_PATH = ROOT / "data" / "phase6.json"
 VARIANTS_PATH = ROOT / "data" / "variants.json"
@@ -470,10 +480,24 @@ class RTQuantAPIHandler(BaseHTTPRequestHandler):
         try:
             if parsed.path == "/api/health":
                 self._send_json({"ok": True, "ledger": str(LEDGER_PATH), "phase": 6})
+            elif parsed.path in ("/api/tearsheets", "/api/risk", "/api/exits"):
+                if parsed.path == "/api/exits":
+                    from read_exits import load
+                elif parsed.path == "/api/risk":
+                    from read_risk import load
+                else:
+                    from read_tearsheets import load
+                try:
+                    self._send_json(load(ROOT))
+                except (OSError, KeyError, ValueError) as exc:
+                    self._send_json({"error": str(exc)}, status=409)
+            elif parsed.path == "/api/prospective":
+                status = _paper_status()
+                self._send_json(dict(prospective_ledger.snapshot(), scan_status=status, primary="A2",
+                                     paper_only=True, cadence="On demand"))
             elif parsed.path == "/api/four":
-                status = _four_status()
-                self._send_json(dict(four_ledger.snapshot(), scan_status=status,primary="A2",
-                                     paper_only=True,cadence="Daily at 10:05 am ET and on demand"))
+                self._send_json(dict(four_ledger.snapshot(), scan_status=dict(state="idle",error=None),
+                                     primary="A2", paper_only=True, cadence="Archived"))
             elif parsed.path == "/api/scan-status":
                 self._send_json(_scan_status())
             elif parsed.path == "/api/forward":
@@ -516,8 +540,11 @@ class RTQuantAPIHandler(BaseHTTPRequestHandler):
             if origin and urllib.parse.urlparse(origin).hostname not in {"localhost", "127.0.0.1", "::1"}:
                 self._send_json({"error": "Local dashboard requests only."}, status=403)
                 return
+            if parsed.path == "/api/prospective/scan":
+                self._send_json(_paper_status(start=True), status=202)
+                return
             if parsed.path == "/api/four/scan":
-                self._send_json(_four_status(start=True), status=202)
+                self._send_json({"error": "Archived cohort. Use the prospective scanner."}, status=410)
                 return
             if parsed.path == "/api/scan" and parsed.query == "async=1":
                 self._send_json(_scan_status(start=True), status=202)
@@ -537,6 +564,7 @@ class RTQuantAPIHandler(BaseHTTPRequestHandler):
 
 
 def serve(host: str = "127.0.0.1", port: int = 8010) -> None:
+    prospective_ledger.initialize()
     # Pre-warm candle index in background
     threading.Thread(target=_load_candle_index, daemon=True).start()
     httpd = ThreadingHTTPServer((host, port), RTQuantAPIHandler)

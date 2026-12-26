@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { TopNav, type ActiveTab } from "../components/TopNav";
 import { AccountDesk } from "../components/AccountDesk";
 import { AccountScanner, AccountLedger, Archive } from "../components/AccountRecords";
-import { latestDecisions, strategies, timestamp, type FourReport, type Strategy } from "../lib/fourAccounts";
+import { labels, latestDecisions, strategies, timestamp, type PaperReport, type Strategy } from "../lib/paperAccounts";
 import { StudyPanel, type Study } from "../components/StudyPanel";
 import { ReadingGuide } from "../components/ReadingGuide";
 
@@ -12,8 +12,8 @@ import { ReadingGuide } from "../components/ReadingGuide";
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
   const [strategy, setStrategy] = useState<Strategy>("A2");
-  const [study, setStudy] = useState<Study>("early");
-  const [report, setReport] = useState<FourReport | null>(null);
+  const [study, setStudy] = useState<Study>("tearsheets");
+  const [report, setReport] = useState<PaperReport | null>(null);
   const [error, setError] = useState("");
   const [starting, setStarting] = useState(false);
   const [archive, setArchive] = useState(false);
@@ -21,11 +21,11 @@ export default function DashboardPage() {
 
   const refresh = useCallback(async (signal?: AbortSignal) => {
     try {
-      const res = await fetch("/api/four", { cache: "no-store", signal });
+      const res = await fetch("/api/prospective", { cache: "no-store", signal });
       const data = await res.json().catch(() => { throw new Error("Cannot reach the paper account service."); });
       if (!res.ok) throw new Error(data.error || "Account report unavailable.");
       if (!data.paper_only || strategies.some(key => !data.accounts?.[key])) {
-        throw new Error("The four paper accounts are unavailable.");
+        throw new Error("The three paper accounts are unavailable.");
       }
       if (!signal?.aborted) {
         setReport(data);
@@ -54,7 +54,7 @@ export default function DashboardPage() {
     if (running || starting || !report || error) return;
     setStarting(true);
     try {
-      const response = await fetch("/api/four/scan", {
+      const response = await fetch("/api/prospective/scan", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
       });
       if (!response.ok) {
@@ -100,7 +100,7 @@ export default function DashboardPage() {
                 <h1>{activeTab==="scanner"?"Market scanner":"Paper ledger"}</h1>
                 <div className="account-tabs" role="group" aria-label="Paper account">
                   {strategies.map(s=><button key={s} aria-pressed={!archive && strategy===s}
-                    onClick={()=>{setStrategy(s);setArchive(false)}}>{s}</button>)}
+                    onClick={()=>{setStrategy(s);setArchive(false)}}>{labels[s]}</button>)}
                   {activeTab==="ledger" && <button aria-pressed={archive} onClick={()=>setArchive(true)}>Archive</button>}
                 </div>
               </div>}
@@ -113,7 +113,7 @@ export default function DashboardPage() {
                   {!report && !error && <p role="status">Loading paper accounts…</p>}
                   {report && <>
                     <div className="text-xs text-[var(--ink-secondary)] [&:not(:empty)]:mb-3" role="status">
-                      {running || starting ? "Checking settlements and scanning all four paper accounts… " : ""}
+                      {running || starting ? "Checking positions, stops and new entries for all three accounts… " : ""}
                       {activeTab !== "overview" && !snapshot && "No scans yet"}
                       {report.last_scan?.meta?.warnings?.map(warning => (
                         <p key={warning} className="mt-2 text-[var(--negative)]">{warning}</p>
@@ -125,8 +125,8 @@ export default function DashboardPage() {
                     {activeTab === "overview" && <AccountDesk report={report} strategy={strategy}
                       trades={trades} select={setStrategy} navigate={navigate} />}
                     {activeTab === "scanner" && <AccountScanner key={strategy} strategy={strategy}
-                      decisions={decisions} trades={trades} />}
-                    {activeTab === "ledger" && <AccountLedger key={strategy} strategy={strategy} trades={trades} />}
+                      report={report} decisions={decisions} trades={trades} />}
+                    {activeTab === "ledger" && <AccountLedger key={strategy} strategy={strategy} trades={trades} report={report} />}
                   </>}
                   {activeTab !== "overview" && report && <div className="record-footer"><span>Last scan {timestamp(snapshot ?? null)} · {report.cadence}</span><ReadingGuide key={activeTab} tab={activeTab}/></div>}
                 </>

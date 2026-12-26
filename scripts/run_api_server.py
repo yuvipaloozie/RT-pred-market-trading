@@ -1,4 +1,4 @@
-"""Launch the RT-Quant Phase 4 JSON API server (default: http://127.0.0.1:8010)."""
+"""Launch the RT-Quant paper JSON API server (default: http://127.0.0.1:8010)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from rt_quant.app.api_server import serve
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Start RT-Quant Phase 4 JSON API server.")
+    parser = argparse.ArgumentParser(description="Start RT-Quant paper JSON API server.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8010)
     args = parser.parse_args()

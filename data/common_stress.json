@@ -1,0 +1,819 @@
+{
+  "early_run": "5faa84842570b919",
+  "dynamic_run": "0d1468846de73d91",
+  "seed": 82146,
+  "draws": 10000,
+  "opportunities": 118,
+  "capital": 10000,
+  "scenarios": {
+    "base": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 5886.91,
+        "return_pct": 58.8691,
+        "max_dd_pct": 11.732674921115049,
+        "contracts": 68786,
+        "fees": 1077.33,
+        "mid_dd_pct": 13.423531957272195
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 4187.7,
+        "return_pct": 41.877,
+        "max_dd_pct": 10.982942089336468,
+        "contracts": 47378,
+        "fees": 717.68,
+        "mid_dd_pct": 11.801987662593948
+      },
+      "S3-2": {
+        "films": 91,
+        "n_trades": 143,
+        "net_pnl": 3069.02,
+        "return_pct": 30.6902,
+        "max_dd_pct": 16.47259019958754,
+        "contracts": 46871,
+        "fees": 705.48,
+        "mid_dd_pct": 17.651611704992998
+      }
+    },
+    "slip_1c": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 4903.35,
+        "return_pct": 49.0335,
+        "max_dd_pct": 12.401876226547168,
+        "contracts": 65496,
+        "fees": 1019.89,
+        "mid_dd_pct": 13.737870615499915
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 3544.46,
+        "return_pct": 35.4446,
+        "max_dd_pct": 11.011993589577223,
+        "contracts": 45560,
+        "fees": 683.15,
+        "mid_dd_pct": 11.88350897719631
+      },
+      "S3-2": {
+        "films": 91,
+        "n_trades": 143,
+        "net_pnl": 2482.65,
+        "return_pct": 24.8265,
+        "max_dd_pct": 17.15939762788404,
+        "contracts": 45101,
+        "fees": 671.64,
+        "mid_dd_pct": 18.20173238555349
+      }
+    },
+    "slip_2c": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 4008.96,
+        "return_pct": 40.0896,
+        "max_dd_pct": 13.032344093276944,
+        "contracts": 62459,
+        "fees": 965.84,
+        "mid_dd_pct": 14.633502542935995
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 2953.44,
+        "return_pct": 29.5344,
+        "max_dd_pct": 11.038077236018482,
+        "contracts": 43860,
+        "fees": 650.08,
+        "mid_dd_pct": 12.049187221810854
+      },
+      "S3-2": {
+        "films": 91,
+        "n_trades": 143,
+        "net_pnl": 1939.0,
+        "return_pct": 19.39,
+        "max_dd_pct": 17.824532359720358,
+        "contracts": 43436,
+        "fees": 639.11,
+        "mid_dd_pct": 18.79111509836291
+      }
+    },
+    "slip_3c": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 3199.87,
+        "return_pct": 31.9987,
+        "max_dd_pct": 13.629924332744508,
+        "contracts": 59675,
+        "fees": 915.24,
+        "mid_dd_pct": 15.705217260327842
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 2406.38,
+        "return_pct": 24.0638,
+        "max_dd_pct": 11.056937716321626,
+        "contracts": 42281,
+        "fees": 618.85,
+        "mid_dd_pct": 12.70989147080308
+      },
+      "S3-2": {
+        "films": 91,
+        "n_trades": 143,
+        "net_pnl": 1433.57,
+        "return_pct": 14.3357,
+        "max_dd_pct": 18.456535667431666,
+        "contracts": 41894,
+        "fees": 608.47,
+        "mid_dd_pct": 19.499805467726816
+      }
+    },
+    "slip_5c": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 1790.37,
+        "return_pct": 17.9037,
+        "max_dd_pct": 15.962170688534096,
+        "contracts": 54723,
+        "fees": 822.97,
+        "mid_dd_pct": 17.849646457113344
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 1427.45,
+        "return_pct": 14.2745,
+        "max_dd_pct": 12.352150561373081,
+        "contracts": 39411,
+        "fees": 560.16,
+        "mid_dd_pct": 14.18455340429544
+      },
+      "S3-2": {
+        "films": 91,
+        "n_trades": 143,
+        "net_pnl": 534.67,
+        "return_pct": 5.3467,
+        "max_dd_pct": 19.64779292159498,
+        "contracts": 39083,
+        "fees": 550.7,
+        "mid_dd_pct": 20.836120063091112
+      }
+    },
+    "depth_100": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 1503.12,
+        "return_pct": 15.0312,
+        "max_dd_pct": 4.216814827895698,
+        "contracts": 17600,
+        "fees": 270.88,
+        "mid_dd_pct": 4.664196214778582
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 1084.48,
+        "return_pct": 10.8448,
+        "max_dd_pct": 3.94902091509493,
+        "contracts": 13800,
+        "fees": 207.52,
+        "mid_dd_pct": 4.519146764227589
+      },
+      "S3-2": {
+        "films": 91,
+        "n_trades": 143,
+        "net_pnl": 679.91,
+        "return_pct": 6.7991,
+        "max_dd_pct": 8.043426904549143,
+        "contracts": 14300,
+        "fees": 213.09,
+        "mid_dd_pct": 8.282556577817434
+      }
+    },
+    "depth_250": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 3640.06,
+        "return_pct": 36.4006,
+        "max_dd_pct": 9.416005324702528,
+        "contracts": 43218,
+        "fees": 667.78,
+        "mid_dd_pct": 10.377996645928267
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 2701.55,
+        "return_pct": 27.0155,
+        "max_dd_pct": 8.480711102003177,
+        "contracts": 33512,
+        "fees": 505.33,
+        "mid_dd_pct": 9.761067115826084
+      },
+      "S3-2": {
+        "films": 91,
+        "n_trades": 143,
+        "net_pnl": 1825.35,
+        "return_pct": 18.2535,
+        "max_dd_pct": 16.121385999965845,
+        "contracts": 34215,
+        "fees": 511.96,
+        "mid_dd_pct": 16.72559903014169
+      }
+    },
+    "depth_100_slip_2c": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 1155.28,
+        "return_pct": 11.5528,
+        "max_dd_pct": 4.84088262171366,
+        "contracts": 17600,
+        "fees": 266.72,
+        "mid_dd_pct": 5.478046590034924
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 812.72,
+        "return_pct": 8.1272,
+        "max_dd_pct": 4.650765452049984,
+        "contracts": 13800,
+        "fees": 203.28,
+        "mid_dd_pct": 5.333156255327653
+      },
+      "S3-2": {
+        "films": 91,
+        "n_trades": 143,
+        "net_pnl": 398.58,
+        "return_pct": 3.9858,
+        "max_dd_pct": 8.889683907666226,
+        "contracts": 14300,
+        "fees": 208.42,
+        "mid_dd_pct": 9.243377706444234
+      }
+    },
+    "depth_100_slip_5c": {
+      "A2": {
+        "films": 108,
+        "n_trades": 176,
+        "net_pnl": 635.38,
+        "return_pct": 6.3538,
+        "max_dd_pct": 6.194279136604046,
+        "contracts": 17600,
+        "fees": 258.62,
+        "mid_dd_pct": 7.072859969034118
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 406.63,
+        "return_pct": 4.0663,
+        "max_dd_pct": 5.798414322152468,
+        "contracts": 13800,
+        "fees": 195.37,
+        "mid_dd_pct": 6.607011980436594
+      },
+      "S3-2": {
+        "films": 91,
+        "n_trades": 143,
+        "net_pnl": -21.8,
+        "return_pct": -0.218,
+        "max_dd_pct": 10.189928201151929,
+        "contracts": 14300,
+        "fees": 199.8,
+        "mid_dd_pct": 10.721173421729569
+      }
+    },
+    "spread_4c": {
+      "A2": {
+        "films": 105,
+        "n_trades": 164,
+        "net_pnl": 5086.23,
+        "return_pct": 50.8623,
+        "max_dd_pct": 14.23104247268884,
+        "contracts": 64163,
+        "fees": 984.1,
+        "mid_dd_pct": 16.286149450554433
+      },
+      "S3-NO": {
+        "films": 87,
+        "n_trades": 131,
+        "net_pnl": 4349.76,
+        "return_pct": 43.4976,
+        "max_dd_pct": 11.126080394056723,
+        "contracts": 46555,
+        "fees": 693.12,
+        "mid_dd_pct": 12.048699714854283
+      },
+      "S3-2": {
+        "films": 89,
+        "n_trades": 136,
+        "net_pnl": 3224.05,
+        "return_pct": 32.2405,
+        "max_dd_pct": 17.696034340993403,
+        "contracts": 46054,
+        "fees": 680.95,
+        "mid_dd_pct": 18.877021762047995
+      }
+    },
+    "spread_2c": {
+      "A2": {
+        "films": 94,
+        "n_trades": 137,
+        "net_pnl": 4386.38,
+        "return_pct": 43.8638,
+        "max_dd_pct": 12.699664020121253,
+        "contracts": 55399,
+        "fees": 834.17,
+        "mid_dd_pct": 13.955154010837612
+      },
+      "S3-NO": {
+        "films": 78,
+        "n_trades": 107,
+        "net_pnl": 3153.81,
+        "return_pct": 31.5381,
+        "max_dd_pct": 10.837709034269492,
+        "contracts": 38788,
+        "fees": 574.63,
+        "mid_dd_pct": 12.258405396805516
+      },
+      "S3-2": {
+        "films": 80,
+        "n_trades": 112,
+        "net_pnl": 2077.6,
+        "return_pct": 20.776,
+        "max_dd_pct": 17.609798189545813,
+        "contracts": 38392,
+        "fees": 564.88,
+        "mid_dd_pct": 18.92240431737715
+      }
+    },
+    "window_10_5": {
+      "A2": {
+        "films": 91,
+        "n_trades": 151,
+        "net_pnl": 4540.23,
+        "return_pct": 45.4023,
+        "max_dd_pct": 7.1636147937429,
+        "contracts": 57149,
+        "fees": 887.16,
+        "mid_dd_pct": 9.347827389902841
+      },
+      "S3-NO": {
+        "films": 69,
+        "n_trades": 111,
+        "net_pnl": 1871.09,
+        "return_pct": 18.7109,
+        "max_dd_pct": 8.939906120161618,
+        "contracts": 37113,
+        "fees": 568.37,
+        "mid_dd_pct": 8.519523815345986
+      },
+      "S3-2": {
+        "films": 72,
+        "n_trades": 115,
+        "net_pnl": 1222.69,
+        "return_pct": 12.2269,
+        "max_dd_pct": 13.914916699207103,
+        "contracts": 37884,
+        "fees": 576.89,
+        "mid_dd_pct": 13.517873226636024
+      }
+    },
+    "window_14_7": {
+      "A2": {
+        "films": 104,
+        "n_trades": 171,
+        "net_pnl": 6622.65,
+        "return_pct": 66.2265,
+        "max_dd_pct": 11.734777542203783,
+        "contracts": 69165,
+        "fees": 1086.11,
+        "mid_dd_pct": 13.424740636191078
+      },
+      "S3-NO": {
+        "films": 84,
+        "n_trades": 131,
+        "net_pnl": 4648.68,
+        "return_pct": 46.4868,
+        "max_dd_pct": 10.989356979121679,
+        "contracts": 46639,
+        "fees": 706.04,
+        "mid_dd_pct": 11.808677444469474
+      },
+      "S3-2": {
+        "films": 87,
+        "n_trades": 138,
+        "net_pnl": 3614.18,
+        "return_pct": 36.1418,
+        "max_dd_pct": 16.47274764503532,
+        "contracts": 46777,
+        "fees": 701.87,
+        "mid_dd_pct": 17.652516130531637
+      }
+    },
+    "price_40_85": {
+      "A2": {
+        "films": 102,
+        "n_trades": 162,
+        "net_pnl": 3233.67,
+        "return_pct": 32.3367,
+        "max_dd_pct": 17.238611328116928,
+        "contracts": 57751,
+        "fees": 926.8,
+        "mid_dd_pct": 18.146656154269436
+      },
+      "S3-NO": {
+        "films": 85,
+        "n_trades": 127,
+        "net_pnl": 1055.5,
+        "return_pct": 10.555,
+        "max_dd_pct": 13.003701927618051,
+        "contracts": 39387,
+        "fees": 614.59,
+        "mid_dd_pct": 14.075934448184068
+      },
+      "S3-2": {
+        "films": 87,
+        "n_trades": 132,
+        "net_pnl": 262.83,
+        "return_pct": 2.6283,
+        "max_dd_pct": 19.249206210810065,
+        "contracts": 39236,
+        "fees": 607.78,
+        "mid_dd_pct": 20.171410445171713
+      }
+    },
+    "price_45_75": {
+      "A2": {
+        "films": 94,
+        "n_trades": 137,
+        "net_pnl": 1426.44,
+        "return_pct": 14.2644,
+        "max_dd_pct": 21.980296847706512,
+        "contracts": 48761,
+        "fees": 808.87,
+        "mid_dd_pct": 23.650011468030463
+      },
+      "S3-NO": {
+        "films": 77,
+        "n_trades": 110,
+        "net_pnl": -335.31,
+        "return_pct": -3.3531,
+        "max_dd_pct": 17.681235039504276,
+        "contracts": 33253,
+        "fees": 545.88,
+        "mid_dd_pct": 18.496317659685
+      },
+      "S3-2": {
+        "films": 79,
+        "n_trades": 112,
+        "net_pnl": -1031.7,
+        "return_pct": -10.317,
+        "max_dd_pct": 23.610780507033457,
+        "contracts": 33064,
+        "fees": 541.51,
+        "mid_dd_pct": 24.369242787960143
+      }
+    },
+    "matched": {
+      "A2": {
+        "films": 89,
+        "n_trades": 147,
+        "net_pnl": 6146.13,
+        "return_pct": 61.4613,
+        "max_dd_pct": 11.731465526262548,
+        "contracts": 56751,
+        "fees": 894.36,
+        "mid_dd_pct": 13.420730773345724
+      },
+      "S3-NO": {
+        "films": 89,
+        "n_trades": 138,
+        "net_pnl": 4187.7,
+        "return_pct": 41.877,
+        "max_dd_pct": 10.982942089336468,
+        "contracts": 47378,
+        "fees": 717.68,
+        "mid_dd_pct": 11.801987662593948
+      },
+      "S3-2": {
+        "films": 89,
+        "n_trades": 139,
+        "net_pnl": 3085.86,
+        "return_pct": 30.8586,
+        "max_dd_pct": 16.16784311984922,
+        "contracts": 46054,
+        "fees": 695.74,
+        "mid_dd_pct": 17.651611704992998
+      }
+    },
+    "drop_best_1": {
+      "A2": {
+        "films": 107,
+        "n_trades": 175,
+        "net_pnl": 5205.57,
+        "return_pct": 52.0557,
+        "max_dd_pct": 11.732674921115049,
+        "contracts": 67585,
+        "fees": 1057.31,
+        "mid_dd_pct": 13.423531957272195
+      },
+      "S3-NO": {
+        "films": 88,
+        "n_trades": 136,
+        "net_pnl": 3513.46,
+        "return_pct": 35.1346,
+        "max_dd_pct": 11.34996584631505,
+        "contracts": 45350,
+        "fees": 685.54,
+        "mid_dd_pct": 12.226578018982536
+      },
+      "S3-2": {
+        "films": 90,
+        "n_trades": 141,
+        "net_pnl": 2446.32,
+        "return_pct": 24.4632,
+        "max_dd_pct": 16.811156649357713,
+        "contracts": 44873,
+        "fees": 674.04,
+        "mid_dd_pct": 18.04282791924978
+      }
+    },
+    "drop_best_3": {
+      "A2": {
+        "films": 105,
+        "n_trades": 171,
+        "net_pnl": 3971.57,
+        "return_pct": 39.7157,
+        "max_dd_pct": 12.839417876134682,
+        "contracts": 64939,
+        "fees": 1014.33,
+        "mid_dd_pct": 13.836516156367074
+      },
+      "S3-NO": {
+        "films": 86,
+        "n_trades": 132,
+        "net_pnl": 2490.73,
+        "return_pct": 24.9073,
+        "max_dd_pct": 12.956598292978931,
+        "contracts": 42898,
+        "fees": 645.73,
+        "mid_dd_pct": 14.557569037687868
+      },
+      "S3-2": {
+        "films": 88,
+        "n_trades": 137,
+        "net_pnl": 1509.77,
+        "return_pct": 15.0977,
+        "max_dd_pct": 20.0031169382382,
+        "contracts": 42510,
+        "fees": 635.84,
+        "mid_dd_pct": 21.191380786659085
+      }
+    },
+    "drop_best_5": {
+      "A2": {
+        "films": 103,
+        "n_trades": 168,
+        "net_pnl": 2866.62,
+        "return_pct": 28.6662,
+        "max_dd_pct": 16.262751061268453,
+        "contracts": 59809,
+        "fees": 931.4,
+        "mid_dd_pct": 17.221340559992694
+      },
+      "S3-NO": {
+        "films": 84,
+        "n_trades": 129,
+        "net_pnl": 1522.0,
+        "return_pct": 15.22,
+        "max_dd_pct": 13.960026280300148,
+        "contracts": 39545,
+        "fees": 592.79,
+        "mid_dd_pct": 15.058477901914957
+      },
+      "S3-2": {
+        "films": 86,
+        "n_trades": 134,
+        "net_pnl": 618.18,
+        "return_pct": 6.1818,
+        "max_dd_pct": 20.711642864552715,
+        "contracts": 39247,
+        "fees": 584.46,
+        "mid_dd_pct": 21.724143846632217
+      }
+    }
+  },
+  "paired": {
+    "base": [
+      {
+        "strategy": "S3-NO",
+        "control": "A2",
+        "films": 118,
+        "blocks": 33,
+        "mean": -14.400084745762713,
+        "ci": [
+          -33.04573184697856,
+          4.619427619414482
+        ],
+        "p": 0.16818318168183183,
+        "p_holm": 0.16818318168183183
+      },
+      {
+        "strategy": "S3-2",
+        "control": "A2",
+        "films": 118,
+        "blocks": 33,
+        "mean": -23.880423728813557,
+        "ci": [
+          -40.059162038703874,
+          -5.499575678349351
+        ],
+        "p": 0.022397760223977603,
+        "p_holm": 0.06719328067193281
+      },
+      {
+        "strategy": "S3-2",
+        "control": "S3-NO",
+        "films": 118,
+        "blocks": 33,
+        "mean": -9.480338983050848,
+        "ci": [
+          -24.7486614552893,
+          -0.49604231366459633
+        ],
+        "p": 0.0316968303169683,
+        "p_holm": 0.06719328067193281
+      }
+    ],
+    "slip_2c": [
+      {
+        "strategy": "S3-NO",
+        "control": "A2",
+        "films": 118,
+        "blocks": 33,
+        "mean": -8.945084745762712,
+        "ci": [
+          -25.574940480986143,
+          7.829533652858608
+        ],
+        "p": 0.31956804319568044,
+        "p_holm": 0.31956804319568044
+      },
+      {
+        "strategy": "S3-2",
+        "control": "A2",
+        "films": 118,
+        "blocks": 33,
+        "mean": -17.542033898305085,
+        "ci": [
+          -31.87386197339246,
+          -1.2778186915887877
+        ],
+        "p": 0.045795420457954206,
+        "p_holm": 0.13738626137386262
+      },
+      {
+        "strategy": "S3-2",
+        "control": "S3-NO",
+        "films": 118,
+        "blocks": 33,
+        "mean": -8.596949152542374,
+        "ci": [
+          -22.742671591217135,
+          -0.37583238665971874
+        ],
+        "p": 0.048595140485951406,
+        "p_holm": 0.13738626137386262
+      }
+    ],
+    "matched": [
+      {
+        "strategy": "S3-NO",
+        "control": "A2",
+        "films": 89,
+        "blocks": 24,
+        "mean": -22.004831460674158,
+        "ci": [
+          -47.31408103002585,
+          2.668490256946144
+        ],
+        "p": 0.11398860113988601,
+        "p_holm": 0.11398860113988601
+      },
+      {
+        "strategy": "S3-2",
+        "control": "A2",
+        "films": 89,
+        "blocks": 24,
+        "mean": -34.385056179775276,
+        "ci": [
+          -55.65875,
+          -12.093092083854827
+        ],
+        "p": 0.011898810118988102,
+        "p_holm": 0.03569643035696431
+      },
+      {
+        "strategy": "S3-2",
+        "control": "S3-NO",
+        "films": 89,
+        "blocks": 24,
+        "mean": -12.380224719101125,
+        "ci": [
+          -31.864620786516852,
+          -0.5914864864864865
+        ],
+        "p": 0.043995600439956005,
+        "p_holm": 0.08799120087991201
+      }
+    ]
+  },
+  "diagnostics": {
+    "A2": {
+      "blocks": 33,
+      "mean_per_opportunity": 49.88906779661017,
+      "ci95": [
+        8.320747749292636,
+        89.79056539755733
+      ],
+      "p": 0.033896610338966106,
+      "random_mean": 3611.371342,
+      "varying_films": 68,
+      "random_range95": [
+        2213.28425,
+        5021.73625
+      ],
+      "random_p": 0.000999900009999,
+      "best_film": 644.96,
+      "top5_pnl": 2772.41,
+      "p_holm": 0.10168983101689832,
+      "random_p_holm": 0.0029997000299970002
+    },
+    "S3-NO": {
+      "blocks": 33,
+      "mean_per_opportunity": 35.48898305084746,
+      "ci95": [
+        1.2436975885826786,
+        69.53986299871299
+      ],
+      "p": 0.062493750624937505,
+      "random_mean": 2953.749375,
+      "varying_films": 57,
+      "random_range95": [
+        1528.0915000000002,
+        4395.866999999999
+      ],
+      "random_p": 0.04739526047395261,
+      "best_film": 553.9,
+      "top5_pnl": 2442.44,
+      "p_holm": 0.12498750124987501,
+      "random_p_holm": 0.07179282071792821
+    },
+    "S3-2": {
+      "blocks": 33,
+      "mean_per_opportunity": 26.00864406779661,
+      "ci95": [
+        -12.261927156381487,
+        64.22148067697228
+      ],
+      "p": 0.20617938206179381,
+      "random_mean": 1873.542604,
+      "varying_films": 60,
+      "random_range95": [
+        592.9952500000002,
+        3175.7999999999997
+      ],
+      "random_p": 0.035896410358964105,
+      "best_film": 553.9,
+      "top5_pnl": 2366.67,
+      "p_holm": 0.20617938206179381,
+      "random_p_holm": 0.07179282071792821
+    }
+  },
+  "method": "Frozen forecasts. All scenarios resize after settlements. Matched and removed winners are hindsight diagnostics. Exclude each account's own top films by base P&L. Positive drawdowns are magnitudes. Bootstraps and two-sided sign flips cluster realized dollars by 28-day close blocks with skips at zero. Holm across three strategies per family. Strike shuffles preserve dates, sides and leg budgets, waive the ML filter, avoid repeated strikes and do not compound. Random p is the upper-tail share including a plus-one correction.",
+  "hashes": {
+    "data/pit_store/dynamic_pure.parquet": "75b9b961be61ed034e36a9812377a4bb2d9bf3868d4e85fa1a2f4938c202b829",
+    "data/early.json": "9da2f6211dcd8b3d5f76278a08a643ba2acb6a9967e5b2501b1da5d5c252e7d0",
+    "data/dynamic.json": "257e256d6e276c5029b6e174f1a76b917f1e811ac208875477e7194bfa5fa80e",
+    "src/rt_quant/backtest/phase6.py": "2a8ee6f517baecb5382a9d1b14bd58a2642eb66e804fcd7854fc1c7820ee36df",
+    "scripts/common_stress.py": "63396b4b4bec3ce1330e79de01770666a6625ad6af42918fc3fa2bbeb5d2e1f4",
+    "scripts/four_stress.py": "b3c58b67da6545e0261b0b357e6ed034d5a0d7e12d02730039865beb463a9dcf",
+    "scripts/sizing_grid.py": "89a0c53a038d27d46f3e54f52165171ac67522d009da429c7514c842a5e402bc",
+    "scripts/daily_marks.py": "303252e48f1314d81b8a671c2e9962895afdbb43ec5f154840dfa2364a9a537a",
+    "scripts/dynamic_replay.py": "6b85f215742d5c1dfb4ad07dd5751d546adebcffd5201044a8ff4b743fab1f45",
+    "scripts/veto_study.py": "5ef30da5a19418f6620043be3f060638238866233ba7a1f32e8d7992ae7288b2"
+  },
+  "run_id": "49b22b7e8cf46000"
+}

@@ -172,15 +172,42 @@ def check_dynamic(rid):
     pngs = [o["data"]["image/png"] for c in book["cells"] for o in c.get("outputs",[])
             if "image/png" in o.get("data",{})]
     for i,name in enumerate(("early_accuracy","early_returns","overlay_results","overlay_quality","dynamic_equity","dynamic_coverage",
-                             "dynamic_entries","dynamic_comparisons")):
+                             "dynamic_entries","dynamic_comparisons","tear_events","tear_calendar",
+                             "tear_frequency","tear_sides","risk_calibration","risk_thresholds",
+                             "risk_sizing","risk_stress","risk_fills","exit_rules",
+                             "exit_stops","exit_cash","exit_stress","exit_evidence",
+                             "stop_range","stop_limits")):
         assert Path(f"assets/{name}.png").read_bytes() == base64.b64decode(pngs[i])
+    if __package__:
+        from .read_tearsheets import load
+    else:
+        from read_tearsheets import load
+    report = load(".")
+    assert report["run_id"] in Path("phase6_independent_validation.html").read_text(encoding="utf8")
+    if __package__:
+        from . import read_risk
+    else:
+        import read_risk
+    assert read_risk.load(".")["run_id"] in Path("phase6_independent_validation.html").read_text(encoding="utf8")
+    if __package__:
+        from . import read_exits
+    else:
+        import read_exits
+    assert read_exits.load(".")["run_id"] in Path("phase6_independent_validation.html").read_text(encoding="utf8")
+    if __package__:
+        from . import final_stops, stop_caps
+    else:
+        import final_stops, stop_caps
+    html = Path("phase6_independent_validation.html").read_text(encoding="utf8")
+    for study in (final_stops, stop_caps):
+        assert study.load(".")["run_id"] in html
     audit = data["coverage"]
     assert audit["after_films"] == data["opportunities"]
     assert len(audit["months"]) == 9
     for month in audit["months"]:
         assert month["before"] <= month["after"] <= month["quoted"] <= month["events"]
         assert month["entered"] <= month["after"]
-    print(data["run_id"], overlay["run_id"],early["run_id"],len(portfolios),"daily ledgers and 8 figures reconciled")
+    print(data["run_id"], overlay["run_id"],early["run_id"],len(portfolios),"daily ledgers and 24 figures reconciled")
 
 
 def check():

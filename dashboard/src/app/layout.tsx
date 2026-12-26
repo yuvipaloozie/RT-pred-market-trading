@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "RT Quant · Paper Trading Ledger",
   description:
-    "Live Kalshi Rotten Tomatoes S3 Regime A scanner, paper trading ledger, and historical strike price movement.",
+    "Compare three independent Kalshi Rotten Tomatoes paper accounts, scan live quotes and review historical research.",
 };
 
 const themeInitScript = `

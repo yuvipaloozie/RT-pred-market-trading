@@ -1,14 +1,21 @@
-export const strategies = ["A2", "Price", "S3-NO", "T21"] as const;
+export const strategies = ["A2", "A2-Protected", "S3-NO"] as const;
 export type Strategy = typeof strategies[number];
 
+export const labels: Record<Strategy, string> = {
+  A2: "A2 Control",
+  "A2-Protected": "A2 Protected",
+  "S3-NO": "S3-NO Protected",
+};
 export const rules: Record<Strategy, string> = {
-  A2: "Split up to 3% of equity across the two eligible NO contracts nearest 50¢.",
-  Price: "Use market prices to screen A2 contracts for overpriced YES quotes.",
-  "S3-NO": "Rank NO contracts by expected return after fees and size them by estimated edge.",
-  T21: "Add film records from 21 days before close to the price model.",
+  A2: "Buy up to two NO contracts nearest 50¢ within a 3% film budget. Hold to settlement.",
+  "A2-Protected": "Use the same flat A2 budget and sell each strike after a 60% decline.",
+  "S3-NO": "Rank NO contracts by expected return after fees. Use half Kelly up to 3% per film with a 60% stop.",
 };
 
 export type Account = {
+  realized_pnl: number; unrealized_pnl: number; stopped_trades: number;
+  pending_stops: number; stale_marks: number;
+  history: {scan_id: string; ts: number; equity: number; cash: number; net_pnl: number}[];
   strategy: Strategy; capital: number; cash: number; equity: number; locked: number;
   net_pnl: number; return_pct: number; max_dd_pct: number; films: number;
   open_films: number; settled_films: number; film_wins: number; n_trades: number;
@@ -21,7 +28,10 @@ export type Ticket = {
   scan_id: string; entry_ts: number; quote_ts: number; ticker: string;
   strike: number; side: "NO"; price: number; depth: number | null;
   prob: number | null; edge: number | null; fraction: number; qty: number;
-  fee: number; stake: number; status: "open" | "settled"; result: "yes" | "no" | null;
+  fee: number; stake: number; status: "open" | "settled" | "stopped"; result: "yes" | "no" | null;
+  mark_stale: boolean; mark: number | null; mark_ts: number | null; trigger_ts: number | null; trigger_price: number | null;
+  exit_ts: number | null; exit_price: number | null; exit_fee: number | null;
+  unrealized_pnl: number | null;
   settlement_ts: number | null; payout: number | null; pnl: number | null; win: 0 | 1 | null;
 };
 
@@ -35,8 +45,8 @@ export type Decision = {
   };
 };
 
-export type FourReport = {
-  primary: "A2"; paper_only: true; cadence: string; accounts: Record<Strategy, Account>;
+export type PaperReport = {
+  started_ts: number | null; primary: "A2"; paper_only: true; cadence: string; accounts: Record<Strategy, Account>;
   trades: Ticket[]; decisions: Decision[];
   last_scan: {scan_id: string; ts: number; decisions: Decision[]; meta?: {warnings?: string[]}} | null;
   scans: number;
@@ -53,7 +63,7 @@ export function depthWarning(t: Ticket) {
   return t.qty > t.depth ? `Only ${t.depth} quoted at entry` : "";
 }
 
-export function latestDecisions(report: FourReport, strategy: Strategy) {
+export function latestDecisions(report: PaperReport, strategy: Strategy) {
   if (!report.last_scan) return [];
   return report.last_scan.decisions.filter(d => d.strategy === strategy);
 }
