@@ -1,32 +1,39 @@
 import type { ActiveTab } from "./TopNav";
 
-const introductions = {
-  overview: "This desk simulates trades. Scan Kalshi refreshes three independent $10,000 accounts on demand. Only a scan can update prices, trigger stops or book trades.",
-  scanner: "Choose a film to compare its score thresholds. A signal is an estimate. Check the paper ledger for actual simulated fills.",
-  ledger: "Each row is one simulated order. Choose a trade to see its order details. Pending stops await a later bid.",
-  history: "An out-of-sample backtest replays earlier markets using forecasts made from preceding data. These studies assume fills and can overstate what a trader could earn.",
+const notes = {
+  overview: [
+    ["Account value", "Cash plus the latest bids for open positions. A missing bid leaves the previous mark in place, or the entry price if no bid exists."],
+    ["Order size", "Green shows how much of each paper order the entry quote covered. Stripes show the excess or a missing quote size."],
+    ["Allocation", "Each account starts with $10,000 and risks up to 3% per film. The two strikes share that budget."],
+    ["Monitoring", "Scan Kalshi checks all accounts for entries, stops and settlements. Between scans, open positions keep their last recorded values."],
+  ],
+  scanner: [
+    ["Market score", "The quoted prices imply a possible final critic score. This estimate differs from the chance of winning a specific contract."],
+    ["Entry rules", "The scanner checks films 14 to 5 days before close. It requires zero verified critic reviews and a NO price of 35 to 92¢."],
+    ["Quotes", "The bid is the best price a buyer offers. The ask is the lowest price a seller accepts. The midpoint lies halfway between them."],
+    ["Size", "Available shows how many NO contracts the quote offered at the scan. Held counts open contracts in the selected account."],
+  ],
+  ledger: [
+    ["Open profit or loss", "The last NO bid values each open position. The cost includes the entry fee. Closed results include any exit fee."],
+    ["Stops", "A 50¢ purchase triggers at a bid of 20¢ or less. A protected account sells at the next positive bid on a later scan before close."],
+    ["Settlement", "The control holds every position until the exchange confirms the result. Each winning contract pays $1."],
+    ["Order size", "A simulated order can exceed the quantity available at entry. Select a row to compare the two."],
+  ],
+  history: [
+    ["Historical tests", "A backtest replays past markets. It assumes orders could fill. The three paper accounts track new observations separately."],
+    ["Risk", "Drawdown measures the fall from a previous peak. Sharpe compares average excess return with the variability of returns."],
+    ["Timing", "T−7 means seven days before close. Daily valuations include open positions. Settlement accounting holds them at cost."],
+    ["Sizing", "Kelly uses the estimated win probability and payout to size a trade. Half Kelly uses half that amount before limits."],
+    ["Forecast quality", "Lower Brier scores and log loss mean smaller probability errors. AUC measures ranking. Chance ranking scores 0.5."],
+    ["Uncertainty", "An interval that includes zero leaves the difference uncertain. Adjusted p-values account for multiple comparisons."],
+  ],
 };
 
 export function ReadingGuide({ tab }: { tab: ActiveTab }) {
-  return (
-    <details className="my-3 text-sm text-[var(--ink-secondary)]">
-      <summary className="w-fit font-medium text-[var(--ink)]">How to read this view</summary>
-      <p className="mt-3">{introductions[tab]}</p>
-      <div className="my-3 grid gap-3 leading-relaxed md:grid-cols-2">
-        <p><strong>YES and NO.</strong> For a 70% threshold, YES wins above 70% and NO wins at 70% or below. A winning contract pays $1. At 60¢, a win earns 40¢ and a loss costs 60¢ before fees.</p>
-        <p><strong>Price and edge.</strong> The midpoint sits halfway between the best bid and ask. Edge is the estimated win probability minus purchase price and fees. A taker accepts the current quote. A maker waits for another trader.</p>
-        {tab === "history" ? <>
-          <p><strong>Timing and risk.</strong> T−7 means seven days before market close. Daily marks include changes in the value of open positions. Settlement equity recognizes gains and losses when contracts settle. Max DD is the largest percentage drop from a previous equity high.</p>
-          <p><strong>Forecast scores.</strong> Lower Brier score and log loss indicate more accurate probabilities. AUC measures how well forecasts rank winners ahead of losers. An AUC of 0.5 is chance ranking.</p>
-          <p><strong>Evidence.</strong> A difference interval that includes zero leaves the advantage uncertain. Adjusted p-values account for testing several rules. Size and consistency matter alongside statistical significance.</p>
-          <p><strong>Trade size.</strong> A Kelly stake uses estimated win probability and payoff to set the amount at risk. A cap limits the combined stake on a film even when the strategy buys two thresholds.</p>
-        </> : <>
-          <p><strong>Before reviews.</strong> The scanner checks for published critic reviews. Missing or uncertain review data can block a film. Early prices may change before a trade could fill.</p>
-          <p><strong>Paper accounts.</strong> Each film gets up to 3% of its account across two NO strikes. All three scan from 14 to 5 days before close, at 35–92¢. Open positions use the latest NO bid. Missing quotes retain the last bid or the entry price if there is no bid yet.</p>
-          <p><strong>Exits.</strong> A2 Control holds to settlement. Both protected accounts trigger when the NO bid drops at least 60% below entry. A 50¢ purchase triggers at 20¢. The next available bid on a later scan can be lower. No take-profit applies.</p>
-          <p><strong>Capital.</strong> Simulated fills include fees. Sale proceeds can fund later entries. Each paper balance is separate from previous tests and real funds.</p>
-        </>}
-      </div>
-    </details>
-  );
+  return <details className="reading-guide">
+    <summary>How to read this view</summary>
+    <p>For a film with a 70% threshold, YES wins above 70%. NO wins at 70% or below.
+      A winning 60¢ contract earns 40¢ before fees. A losing one costs 60¢.</p>
+    <dl>{notes[tab].map(([term, meaning])=><div key={term}><dt>{term}</dt><dd>{meaning}</dd></div>)}</dl>
+  </details>;
 }

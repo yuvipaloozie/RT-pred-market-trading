@@ -44,7 +44,7 @@ function Back(){
 
 function badge(d:Decision){
   if(d.status==="filled") return ["good","New order"];
-  if(d.status==="duplicate") return ["good","Entered"];
+  if(d.status==="duplicate") return ["good","Prior entry"];
   const reason=d.ledger_reason || d.reason;
   if(reason==="outside_window" || reason.startsWith("Outside")) return ["neutral","Outside window"];
   if(reason==="Reviews published" || (reason==="review_gate" && (d.meta?.reviews??0)>0)) return ["bad","Reviewed"];
@@ -89,16 +89,16 @@ export function AccountScanner({strategy,decisions,trades,report}:{strategy:Stra
   const meta=film?.meta;
   const outcome=film?.ledger_reason || film?.reason;
   return <section className="records">
-    <Toolbar options={{all:"All",filled:"New",duplicate:"Entered",skipped:"Skipped"}} items={decisions}
+    <Toolbar options={{all:"All",filled:"New orders",duplicate:"Prior entries",skipped:"Skipped"}} items={decisions}
       filter={filter} change={setFilter} query={query} search={setQuery} placeholder="Search films"/>
-    {!film?<p>No matching films</p>:<div className="record-split">
+    {!film?<p>No films match this filter.</p>:<div className="record-split">
       <div className="book-list">
-        <div className="film-row book-label"><span>Film</span><span>Close</span><span>Forecast</span><span>Decision</span></div>
+        <div className="film-row book-label"><span>Film</span><span>Close</span><span title="Final critic score implied by the market">Market %</span><span>Decision</span></div>
         {rows.map(d=>{
           const [color,label]=badge(d);
           return <button key={d.event_id} className="film-row" aria-pressed={film===d}
             onClick={()=>{select(d.event_id);showRecord()}}>
-            <span><b>{d.title}</b><small>{d.meta?.markets.length??0} strikes
+            <span><b>{d.title}</b><small>{d.meta?.markets.length??0} {d.meta?.markets.length===1?"strike":"strikes"}
               {d.meta?.rt_checked && d.meta.reviews!=null && " · "+d.meta.reviews+" reviews"}</small></span>
             <span title={timestamp(d.close_ts)}>{day(d.close_ts)}</span>
             <span>{d.meta?.implied_mean?.toFixed(1)??"—"}{d.meta?.implied_mean!=null?"%":""}</span>
@@ -112,8 +112,9 @@ export function AccountScanner({strategy,decisions,trades,report}:{strategy:Stra
         <p>{reasons[outcome]??outcome}{film.reason!==outcome && film.reason!=="Eligible" && " · "+film.reason}
           {" · "}{meta?.rt_checked && meta.reviews!=null ? (meta.rt_url?.startsWith("https://")?<a href={meta.rt_url} target="_blank" rel="noreferrer">{meta.reviews} critic reviews</a>:meta.reviews+" critic reviews"):"Reviews unverified"}</p>
         <FilmComparison report={report} film={film.event_id}/>
-        <table className="ladder">
-          <thead><tr><th>YES &gt;</th><th>Bid</th><th>Ask</th><th>Mid</th><th>NO bid</th><th>NO ask</th><th>Depth</th><th>Held</th></tr></thead>
+        <p className="quote-guide">YES wins above the threshold. Buy NO at the ask and sell at the bid.</p>
+        <table className="ladder" aria-label={film.title+" quotes by critic score"}>
+          <thead><tr><th>YES &gt;</th><th>YES bid</th><th>YES ask</th><th>YES mid</th><th>NO bid</th><th>NO ask</th><th title="NO quantity at the ask">Available</th><th>Held</th></tr></thead>
           <tbody>{meta?.markets.map(m=>{
             const order=trades.find(t=>t.ticker===m.ticker && t.status==="open");
             return <tr key={m.ticker} className={order?"owned":""}>
@@ -124,7 +125,7 @@ export function AccountScanner({strategy,decisions,trades,report}:{strategy:Stra
           })}</tbody>
         </table>
         {!meta?.markets.length && <p>No quotes recorded</p>}
-        <p>{film.event_id} · Closes {timestamp(film.close_ts)} · Forecast {meta?.implied_mean?.toFixed(1) ?? "—"}{meta?.implied_mean!=null && "%"}</p>
+        <p>{film.event_id} · Closes {timestamp(film.close_ts)} · Market estimate {meta?.implied_mean?.toFixed(1) ?? "—"}{meta?.implied_mean!=null && "%"}</p>
         <small>{labels[strategy]} · {rules[strategy]}</small>
       </aside>
     </div>}
@@ -142,12 +143,12 @@ export function AccountLedger({strategy,trades,report}:{strategy:Strategy;trades
     <Toolbar options={{all:"All",open:"Open",stopped:"Stopped",settled:"Settled"}} items={trades} filter={filter} change={setFilter}
       query={query} search={setQuery} placeholder="Search film or contract"/>
     <p>{labels[strategy]} · {report.accounts[strategy].open_trades} open · {report.accounts[strategy].pending_stops} stops pending · {report.accounts[strategy].stopped_trades} stopped · Realized {fmtSignedUsd(report.accounts[strategy].realized_pnl)} · Open P&L {fmtSignedUsd(report.accounts[strategy].unrealized_pnl)}</p>
-    {!t?<p>No matching orders</p>:<>
+    {!t?<p>No positions match this filter.</p>:<>
       <div className="book-list">
         <div className="trade-row book-label">{["Film","Position","Entry","Qty","Bid / exit","Fees","Cost","Close","Status","P&L"].map(k=><span key={k}>{k}</span>)}</div>
         {rows.map(r=><button key={r.ticker} className="trade-row" aria-pressed={t===r}
           onClick={()=>{select(r.ticker);showRecord()}}>
-          <span><b>{r.title}</b><small>{r.ticker} · {day(r.entry_ts)}</small></span>
+          <span><b>{r.title}</b><small>{r.ticker} · {day(r.entry_ts)}</small>{depthWarning(r) && <small className="quote-warning">{r.depth ? r.qty+" bought · "+r.depth+" quoted" : "Entry size unknown"}</small>}</span>
           <span className="tag no">NO ≤ {r.strike}%</span>
           <span>{fmtCents(r.price,0)}</span><span>{r.qty}</span>
           <span className={r.status==="open"&&r.mark_stale?"tag caution":""}>{r.status==="settled"?"—":r.status==="open"&&!r.mark_ts?"No bid":fmtCents(r.status==="open"?r.mark:r.exit_price,0)}</span>
@@ -156,16 +157,16 @@ export function AccountLedger({strategy,trades,report}:{strategy:Strategy;trades
           {profit(r)}
         </button>)}
       </div>
-      <p>Cost includes entry fees. Open P&L uses the last NO bid. A triggered sale waits for a later scan.</p>
+      <p>Cost includes entry fees. Open profit uses the latest NO bid when available.</p>
       <aside id="record-info" tabIndex={-1}><Back/>
         <h2>{t.title} · NO ≤ {t.strike}%</h2>
         <FilmComparison report={report} film={t.event_id}/>
-        {depthWarning(t) && <p>{depthWarning(t)}</p>}
+        {depthWarning(t) && <p className="quote-warning">{depthWarning(t)}</p>}
         <dl>{[
           ["Entered",timestamp(t.entry_ts)],["Market close",timestamp(t.close_ts)],["Quote time",timestamp(t.quote_ts)],
-          ["Entry fee",fmtUsd(t.fee)],["Entry depth",t.depth||"Unknown"],["Target stake",fmtPct(t.fraction,2)],
+          ["Entry fee",fmtUsd(t.fee)],["Available at entry",t.depth||"Unknown"],["Target stake",fmtPct(t.fraction,2)],
           [strategy!=="S3-NO"?"NO midpoint":"Model NO",fmtPct(t.prob,1)],
-          ["Edge after fees",strategy!=="S3-NO"?"No model":fmtSignedCents(t.edge)],
+          ...(strategy==="S3-NO"?[["Estimated edge after fees",fmtSignedCents(t.edge)]]:[]),
           ["Stop level",strategy==="A2"?"Hold":fmtCents(t.price*0.4)],
           ...(t.status==="open"?[[!t.mark_ts?"At entry · no bid":t.mark_stale?"Last bid · stale":"Last bid",fmtCents(t.mark,0)],["Marked",timestamp(t.mark_ts)]]:[]),
           ...(t.trigger_ts?[["Stop triggered",timestamp(t.trigger_ts)],["Trigger bid",fmtCents(t.trigger_price,0)]]:[]),
@@ -204,7 +205,7 @@ export function Archive() {
   }, []);
   return <>
     <h1 className="text-xl font-semibold">Earlier paper archive</h1>
-    <p className="my-3 text-sm text-[var(--ink-secondary)]">Read-only history. These accounts are excluded from the current three-account comparison.</p>
+    <p className="my-3 text-sm text-[var(--ink-secondary)]">Archive balances stay separate from the three current accounts.</p>
     {legacy?<section className="records">
       <h2>Previous four accounts · Last scan {timestamp(legacy.last_scan?.ts??null)}</h2>
       <p>{Object.entries(legacy.accounts).map(([key,a])=>key+" "+fmtUsd(a.equity)+" · "+a.open_trades+" open").join("   /   ")}</p>

@@ -19,23 +19,33 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
   const held = trades.filter(t => t.status === "open");
   const thin = held.filter(t => t.depth && t.qty > t.depth).length;
   const unknown = held.filter(t => !t.depth).length;
-  const points = account.history.map((point,i)=>({
-    date: new Date(point.ts*1000).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}),
-    ...Object.fromEntries(strategies.map(k=>[k,report.accounts[k].history[i]?.equity])),
+  // Align values by scan even if an account missed a snapshot.
+  const scans = new Map<string, {ts: number; values: Partial<Record<Strategy,number>>}>();
+  for (const k of strategies) {
+    for (const point of report.accounts[k].history) {
+      const row = scans.get(point.scan_id) ?? {ts:point.ts, values:{} as Partial<Record<Strategy,number>>};
+      row.values[k] = point.equity;
+      scans.set(point.scan_id, row);
+    }
+  }
+  const points = [...scans.values()].sort((a,b)=>a.ts-b.ts).map(({ts,values})=>({
+    date: new Date(ts*1000).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}),
+    ...values,
   }));
-  const palette = ["var(--ink)", "#059669", "#3b82f6"];
-  const peak = Math.max(1,...held.map(t=>t.qty));
+  const overlap = points.length > 0 && points.every(p=>strategies.every(k=>p[k]===p[strategy]));
+  const lines = strategies.map((k,i)=>({k,i})).sort((a,b)=>Number(a.k===strategy)-Number(b.k===strategy));
+  const palette = ["var(--ink)", "var(--plot-green)", "var(--plot-blue)"];
   const pct = account.equity ? account.locked/account.equity*100 : 0;
   const totals = [
-    ["Cash",fmtUsd(account.cash),account.equity ? account.cash/account.equity*100 : 0],
-    ["Fees",fmtUsd(account.fees),account.fees/Math.max(1,trades.reduce((n,t)=>n+t.stake,0))*100],
-    ["Closed",account.settled_trades+" / "+trades.length,account.settled_trades/Math.max(1,trades.length)*100]
+    ["Cash",fmtUsd(account.cash),"Available to trade"],
+    ["Fees",fmtUsd(account.fees),"Entries and sales"],
+    ["Closed",account.settled_trades+" / "+trades.length,"Sold or settled"]
   ] as const;
   return <div className="paper">
     <section className="balance">
       <div className="row">
         <h1>{labels[strategy]}</h1>
-        <span className="text-xs text-[var(--ink-secondary)]">Equity · last scan</span>
+        <span className="text-xs text-[var(--ink-secondary)]">Paper balance</span>
       </div>
       <div className="money-line">
         <strong><Money value={account.equity}/></strong>
@@ -43,8 +53,8 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
         <span className={account.net_pnl<0?"red":""}>{fmtSignedUsd(account.net_pnl)}</span>
       </div>
       <div className="row market">
-        <span>Realized {fmtSignedUsd(account.realized_pnl)}</span>
-        <span>Open {fmtSignedUsd(account.unrealized_pnl)}</span>
+        <span>Closed P&L {fmtSignedUsd(account.realized_pnl)}</span>
+        <span>Open P&L {fmtSignedUsd(account.unrealized_pnl)}</span>
       </div>
       <div style={{height:170}}>
         {!points.length?<p>Run the first paper scan to start tracking equity.</p>:
@@ -55,14 +65,15 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
             <YAxis orientation="right" domain={[(v:number)=>Math.min(9999, Math.floor(v-1)),(v:number)=>Math.max(10001,Math.ceil(v+1))]}
               width={74} tickFormatter={n=>fmtUsd(n,0)} axisLine={false} tickLine={false} fontSize={12} stroke="var(--ink-secondary)" />
             <Tooltip contentStyle={{background:"var(--surface)",borderRadius:8}} formatter={n=>fmtUsd(Number(n))}/>
-            {strategies.map((k,i)=><Line key={k} type="linear" dataKey={k} name={labels[k]} stroke={palette[i]}
+            {lines.map(({k,i})=><Line key={k} type="linear" dataKey={k} name={labels[k]} stroke={palette[i]}
                 strokeWidth={k===strategy?2.5:1.5} strokeDasharray={i===1?"5 3":undefined}
                 dot={points.length<15?{r:2,fill:palette[i]}:false} isAnimationActive={false}/>)}
           </LineChart>
         </ResponsiveContainer>}
       </div>
-      <div className="equity-key">{strategies.map((k,i)=><button key={k} onClick={()=>select(k)}>
-        <i style={{background:palette[i]}}/>{labels[k]}</button>)}</div>
+      {!overlap && <div className="equity-key">{strategies.map((k,i)=><button key={k} aria-pressed={strategy===k} onClick={()=>select(k)}>
+        <i style={{background:palette[i]}}/>{labels[k]}</button>)}</div>}
+      {overlap && <p className="mt-2 text-xs text-[var(--ink-secondary)]">All three accounts overlap.</p>}
     </section>
     <section className="compare">
       <div className="row"><h2>Paper accounts</h2><button className="action" onClick={()=>navigate("history")}>Backtest <ArrowUpRight size={16}/></button></div>
@@ -71,33 +82,37 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
           const a=report.accounts[k];
           return <button key={k} title={rules[k]} aria-pressed={strategy===k} onClick={()=>select(k)}>
             <span className="row"><b>{labels[k]}</b></span>
-            <small>{k==="A2"?"Hold to settle":k==="S3-NO"?"½ Kelly · 60% stop":"Flat · 60% stop"}</small>
+            <small>{k==="A2"?"Hold to settlement":k==="S3-NO"?"½ Kelly · 60% stop":"3% per film · 60% stop"}</small>
             <strong><Money value={a.equity}/></strong>
             <span className="row"><span>{a.open_trades} open</span><b>{fmtSignedUsd(a.net_pnl)}</b></span>
           </button>;
         })}
       </div>
-      <div className="stop-summary">
+      {strategies.some(k=>{
+        const a = report.accounts[k];
+        return a.pending_stops || a.stopped_trades || a.stale_marks;
+      }) && <div className="stop-summary">
         {strategies.map(k=>{
           const a=report.accounts[k];
           return <span key={k}>{k==="A2"?"No stops":a.pending_stops+" pending · "+a.stopped_trades+" sold"}
           {a.stale_marks>0 && <b className="block text-[var(--warning)]">{a.stale_marks} stale</b>}</span>;
         })}
-      </div>
+      </div>}
     </section>
     <section className="depth">
-      <div className="row"><h2>Order size</h2><span>{thin} above depth{unknown>0 && " · "+unknown+" unknown"}</span></div>
-      {held.length ? <div className="bars">{held.map(t=>
-        <div key={t.ticker} title={t.title+" · "+t.qty+" contracts · "+(t.depth||"Unknown")+" quoted"}>
-          <small>{t.qty}</small>
-          <div className="column" style={{height:120*t.qty/peak}}>
-            <div style={{height:Math.min(100,(t.depth??0)/t.qty*100)+"%"}}/>
+      <div className="row"><h2>Entry liquidity</h2><span>{thin>0 && thin+" above quote"}{thin>0 && unknown>0 && " · "}{unknown>0 && unknown+" unknown"}</span></div>
+      {held.length ? <div className="fill-list">{held.map(t=>
+        <div key={t.ticker} title={depthWarning(t)}>
+          <div className="row">
+            <b>{t.title} · {t.strike}%</b>
+            <span>{t.qty.toLocaleString()} bought · {t.depth?t.depth.toLocaleString()+" quoted":"size unknown"}</span>
           </div>
-          <small>{t.ticker.split("-").slice(-2).join(" ")}</small>
-        </div>)}</div>:<p>No open orders</p>}
-      <div className="legend"><i/>Within quote<i/>Above or unknown</div>
-      <div className="totals">{totals.map(([key,value,ratio])=><div key={key}>{key}<strong>{value}</strong>
-        <div className="meter" style={{backgroundImage:"linear-gradient(to right,var(--lime) "+ratio+"%,var(--border) "+ratio+"%)"}}/>
+          <div className="fill-track" aria-hidden="true">
+            <div style={{width:Math.min(100,(t.depth??0)/t.qty*100)+"%"}}/>
+          </div>
+        </div>)}</div>:<p>No open positions</p>}
+      <div className="totals">{totals.map(([key,value,description])=><div key={key}>{key}<strong>{value}</strong>
+        <small>{description}</small>
       </div>)}</div>
     </section>
     <section className="activity">
@@ -123,13 +138,13 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
           <div><b>{fmtSignedUsd(t.unrealized_pnl)}</b><small className={t.trigger_ts || t.mark_stale?"warn":""} title={depthWarning(t)}>
             {t.trigger_ts?"Stop pending":!t.mark_ts || t.mark==null?"No bid":t.mark_stale?"Stale bid":"Bid "+Math.round(t.mark*100)+"¢"}</small></div>
         </div>)}
-        <p>{held.length>6 && "6 of "+held.length+" · "}Full paper fills assumed · fees included</p>
+        <p>{held.length>6 && "6 of "+held.length+" · "}Paper orders assume full fills.</p>
       </div>
     </section>
     <footer>
-      <div><b>{labels[strategy]}</b> {rules[strategy]} {account.settled_films>0 && (account.film_wins+"/"+account.settled_films+" films profitable · "+account.max_dd_pct.toFixed(2)+"% drawdown")}</div>
+      <div>{rules[strategy]} {account.settled_films>0 && (account.film_wins+"/"+account.settled_films+" films profitable · "+account.max_dd_pct.toFixed(2)+"% drawdown")}</div>
       <ReadingGuide tab="overview"/>
-      <span>Since {report.started_ts?new Date(report.started_ts*1000).toLocaleDateString():"first scan"} · {report.cadence} · Stops checked at scan time</span>
+      <span>Since {report.started_ts?new Date(report.started_ts*1000).toLocaleDateString():"first scan"} · Stops update only on a scan</span>
     </footer>
   </div>;
 }

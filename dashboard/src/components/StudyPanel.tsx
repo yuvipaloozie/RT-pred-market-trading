@@ -30,16 +30,27 @@ export type Study = keyof typeof studies;
 
 export function StudyPanel({ selected, onChange }: { selected: Study; onChange: (study: Study) => void }) {
   const [version, setVersion] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const main = ["tearsheets", "exits", "risk"] as const;
+  const earlier = ["early", "overlays", "dynamic", "sizing", "veto", "variants", "research"] as const;
+  const labels: Record<Study, string> = {
+    tearsheets: "Performance", exits: "Exits", risk: "Calibration & risk",
+    early: "YES pricing", overlays: "ML sizing", dynamic: "Daily entry",
+    sizing: "Fixed sizing", veto: "Model veto", variants: "NO rules", research: "Trade history",
+  };
+  const button = (key: Study) => (
+    <button key={key} type="button" title={studies[key]} aria-pressed={selected===key}
+      onClick={()=>onChange(key)}>{labels[key]}</button>
+  );
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-2 border-b border-[var(--border)] pb-1">
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Backtest study">
-          {(["tearsheets","exits","risk","early","overlays","dynamic","sizing","veto","variants","research"] as const).map((key,i)=>
-            <button key={key} type="button" title={studies[key]} aria-pressed={selected===key}
-              className="rounded-md px-2.5 py-2 text-[13px] font-medium hover:bg-[var(--surface-hover)] aria-pressed:bg-[var(--ink)] aria-pressed:text-[var(--surface)]"
-              onClick={()=>onChange(key)}>
-              {["Tearsheets","Exits","Calibration & risk","YES pricing","ML sizing","Daily entry","Fixed sizing","Veto","NO rules","Phase 6"][i]}
-            </button>)}
+        <div className="study-tabs flex flex-wrap gap-1" role="group" aria-label="Backtest study">
+          {main.map(button)}
+          <button type="button" aria-controls="earlier" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+            Earlier studies{!expanded && earlier.some(k=>k===selected) && " · "+labels[selected]} {expanded?"−":"+"}
+          </button>
+          <div id="earlier" className="basis-full" hidden={!expanded}>{earlier.map(button)}</div>
         </div>
         <ReadingGuide tab="history" />
       </div>

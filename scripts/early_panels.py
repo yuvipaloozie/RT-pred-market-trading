@@ -1,28 +1,20 @@
 """The direct pricing experiment opens the beginner's report."""
 import base64
-import json
 from pathlib import Path
 
 import nbformat as nb
 
 
 def add_early(book, add_analysis):
-    study = json.loads(Path("data/early.json").read_text(encoding="utf8"))
-    rows = {r["strategy"]: r for r in study["results"]}
     env = {}
-    book.metadata["hero_metrics"] = [
-        ["Films studied",str(study["opportunities"]),"Both early snapshots"],
-        ["A2 balance",f"${rows['A2']['ending_equity']:,.2f}","Simple NO rule"],
-        ["Price only",f"${rows['Price']['ending_equity']:,.2f}","Ending balance"],
-        ["21 days out",f"${rows['T21']['ending_equity']:,.2f}","Ending balance"]]
 
     def explain(text):
         book.cells.append(nb.v4.new_markdown_cell(text))
 
     add_analysis(book,"What do we know before the market scan?",
-        """A YES contract pays $1 if the movie scores above a particular threshold, called a strike. A NO contract pays $1 otherwise. We want to know how often YES sells for more than its chances justify.
+        """YES pays $1 if the critic score exceeds the threshold, or strike. Otherwise NO pays $1.
 
-We saved two views of each movie’s Wikipedia article, as it stood 30 and 21 days before market close. T−30 and T−21 describe the information date. Trading starts later. We measure article and production-section length, editing activity, production problems and the source material. A long article alone tells us little about how good a movie will be.""",
+We read each film’s Wikipedia page as it appeared 30 and 21 days before close (T−30 and T−21). We measured page and production section length, edits, production issues and source material. Trading starts later.""",
         """
 import json, os
 from pathlib import Path
@@ -39,7 +31,7 @@ m = early['metrics']
 print(f"First scored A2 entry   {pd.to_datetime(m['first_ts'],unit='s',utc=True).date()}")
 print(f"Training range   {m['min_train']} to {m['max_train']} previously settled films")
 """,env)
-    explain("Each film has two dated records. Several strikes and daily scans can belong to the same film, so the training process gives each earlier film one vote. The first 20 films follow A2 while we wait for enough results. After that, each forecast can use only earlier settlements. The archive check corrected links to the wrong versions of Nosferatu and I Know What You Did Last Summer for this experiment. The earlier comparisons retain their original inputs.")
+    explain("Each film gets one vote in training, even with multiple scans or strikes. We use A2 for the first 20 films. Later forecasts use only prior settlements. We corrected the Wikipedia versions for Nosferatu and I Know What You Did Last Summer only in this test.")
 
     add_analysis(book,"Can we predict the pricing error directly?",
         """Suppose the midpoint between the best offers for YES is 60¢. In a group of similar contracts, YES wins 50% of the time. The average pricing error is then +10¢. A single settlement can only pay $1 or $0, so one film cannot tell us its true probability.
@@ -82,7 +74,7 @@ for ax,values,title in [(a,summary.net_pnl,'Profit after fees ($)'),(b,summary.m
     ax.invert_yaxis()
     ax.grid(axis='x')
 """,env)
-    explain("A2 earned the most. T21 had the smallest drop in settled account value, but also bought fewer films. The lines of evidence answer different questions. A more accurate probability estimate can still turn away profitable trades. Open positions can lose value between settlements, which these drawdowns cannot show.")
+    explain("A2 earned the most. T21 had the smallest drop in settled account value, but also bought fewer films. A more accurate probability estimate can still turn away profitable trades. Open positions can lose value between settlements, which these drawdowns cannot show.")
 
     add_analysis(book,"How much did the first 20 films matter?",
         """The new strategies inherited the same initial trades. Subtract their profit to see what each rule earned while its forecasts were active. The second table compares strategies film by film. A skipped film contributes zero. We repeatedly sample whole closing weeks to see how much the average difference moves. An interval crossing zero means the data allow either rule to lead.""",
@@ -95,7 +87,7 @@ print('Difference per film ($)       Mean      95% interval      Adjusted p')
 for x in early['comparisons']:
     print(f"{x['strategy']:5} minus {x['control']:7}    {x['mean']:+8.2f}    [{x['ci'][0]:+6.2f}, {x['ci'][1]:+6.2f}]        {x['p_adj']:.3f}")
 """,env)
-    explain("T30 earned little after the initial trades. The adjusted p-value accounts for the seven comparisons in this table. It does not account for every experiment in the project. The intervals describe one comparison at a time. We reused historical films to develop the strategies, so we still need new outcomes. The next section asks a different question. Can we keep A2’s choices and use the forecast only to change the amount at risk?")
+    explain("T30 earned little after the initial trades. The adjusted p-value accounts for the seven comparisons in this table. It does not account for every experiment in the project. The intervals describe one comparison at a time. We reused historical films to develop the strategies, so we still need new outcomes. Next we keep A2’s picks and change only the stake.")
     images = [o["data"]["image/png"] for cell in book.cells for o in cell.get("outputs",[])
               if "image/png" in o.get("data",{})]
     for name,png in zip(("accuracy","returns"),images,strict=True):

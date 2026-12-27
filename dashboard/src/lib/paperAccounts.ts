@@ -7,9 +7,9 @@ export const labels: Record<Strategy, string> = {
   "S3-NO": "S3-NO Protected",
 };
 export const rules: Record<Strategy, string> = {
-  A2: "Buy up to two NO contracts nearest 50¢ within a 3% film budget. Hold to settlement.",
-  "A2-Protected": "Use the same flat A2 budget and sell each strike after a 60% decline.",
-  "S3-NO": "Rank NO contracts by expected return after fees. Use half Kelly up to 3% per film with a 60% stop.",
+  A2: "Buy NO at up to two thresholds nearest 50¢. Hold until settlement.",
+  "A2-Protected": "Use the same entries as A2. A 60% drop triggers a sale on a later scan.",
+  "S3-NO": "Rank NO contracts by expected return after fees. Half Kelly limits the stake to half the model’s suggested bet.",
 };
 
 export type Account = {
@@ -59,8 +59,8 @@ export type PaperReport = {
 export const timestamp = (ts: number | null) => ts ? new Date(1000 * ts).toLocaleString() : "—";
 
 export function depthWarning(t: Ticket) {
-  if (!t.depth) return "Depth unavailable at entry";
-  return t.qty > t.depth ? `Only ${t.depth} quoted at entry` : "";
+  if (!t.depth) return "The entry quote did not show an available quantity.";
+  return t.qty > t.depth ? `The paper account bought ${t.qty} contracts. The entry quote offered ${t.depth}.` : "";
 }
 
 export function latestDecisions(report: PaperReport, strategy: Strategy) {

@@ -19,17 +19,17 @@ from reader_guide import annotate
 
 INTRO = {
     "phase0_rt_market_audit": ("When does the market overprice YES?",
-        "Compare the midpoint with the share of contracts that paid out. A pricing gap can disappear once a trader crosses the spread."),
+        "The midpoint sits halfway between the best bid and ask. Compare it with how often YES won. Paying the ask can erase an apparent gain."),
     "phase0_5_cross_vertical_screener": ("Does the gap appear outside film markets?",
-        "The screen compares several markets at once. A few unusually profitable events can determine which market ranks first."),
+        "The screen compares several markets at once. A few large wins can change the ranking."),
     "phase0_5b_companion_verticals_eda": ("Can NO buyers cover trading costs?",
-        "The first test charges fees and an extra cent per contract. Some categories cover only a few weeks, so a single release week can change the result."),
+        "The test adds fees and 1¢ per contract. One week can change the result in small samples."),
     "phase1_2_distributional_model": ("How well does the market forecast the final score?",
-        "Lower CRPS means a better forecast of the score distribution. These earlier models used information whose publication time we could not always verify."),
+        "These models predict a range of critic scores. We could not verify when some inputs became public."),
     "phase2b_baserate_v2_research": ("Do additional film features improve forecasts?",
-        "Compare errors on the same films. A lower score error need not help a trader decide which contracts to buy. Phase 6 excludes inputs without reliable timestamps."),
+        "Compare errors on the same films. A better score forecast can still lead to worse trades. Phase 6 excludes inputs without reliable timestamps."),
     "phase3_trading_validation_stress_tests": ("What survives the timing checks?",
-        "The first chart compares the new models. The original simulations below use different inputs and settle trades in close order. Use the Phase 6 report for cash, fills and portfolio returns."),
+        "The first chart compares forecasts. The earlier simulations settle trades in closing order. Phase 6 tracks cash as trades open and close."),
 }
 
 
@@ -38,9 +38,9 @@ import matplotlib.pyplot as plt
 plt.rcParams.update({
     'figure.facecolor':'white', 'axes.facecolor':'white', 'axes.edgecolor':'#E5E7EB',
     'axes.spines.top':False, 'axes.spines.right':False, 'axes.labelcolor':'#525965',
-    'axes.titlecolor':'#0A0B0D', 'axes.titlesize':10.6, 'axes.titleweight':'semibold',
+    'axes.titlecolor':'#0A0B0D', 'axes.titlesize':12, 'axes.labelsize':11, 'font.size':10.5, 'axes.titleweight':'semibold',
     'xtick.color':'#525965', 'ytick.color':'#525965', 'legend.frameon':False,
-    'grid.color':'#F1F3F5', 'grid.linewidth':.9, 'axes.axisbelow':True,
+    'grid.color':'#E6EAEE', 'grid.linewidth':.9, 'axes.axisbelow':True,
     'font.sans-serif':['Segoe UI', 'DejaVu Sans', 'Arial'], 'figure.dpi':140,
     'axes.prop_cycle':plt.cycler(color=['#00C805','#2563EB','#6B7280','#FF5000']),
 })
@@ -130,6 +130,13 @@ def hero_strip(metrics):
     return '<div class="metrics">' + "".join(cells) + '</div>'
 
 
+def chart_view(graphic, heading):
+    """Let readers enlarge charts on small screens without moving the page."""
+    label = html.escape(heading, quote=True)
+    return (f'<div class="chart"><label><input type="checkbox"> Enlarge chart</label>'
+            f'<div tabindex="0" role="region" aria-label="{label}">{graphic}</div></div>')
+
+
 def publish(book, stem, rid):
     filename = Path("notebooks") / (stem+".ipynb")
     title = book.cells[0].source.splitlines()[0].strip("# ")
@@ -137,6 +144,10 @@ def publish(book, stem, rid):
     metrics = diagnostic_metrics(book, phase) if stem in INTRO else book.metadata["hero_metrics"]
     annotate(book, phase)
     strip = hero_strip(metrics)
+    chapters = dict(book.metadata.get("chapters", []))
+    if chapters:
+        strip += '<nav class="chapters" aria-label="Topics">' + "".join(
+            f'<a href="#s{i}">{label}</a>' for i, label in chapters.items()) + '</nav>'
     nav = " ".join(f'<a href="{key}.html" title="{html.escape(INTRO[key][0]) if key in INTRO else "Independent validation"}">{label}</a>'
                    if key != stem else f'<strong aria-current="page">{label}</strong>' for key,label in PHASES.items())
     page = [f"""<!doctype html><html lang="en"><meta charset="utf-8">
@@ -158,6 +169,28 @@ footer{{padding-top:26px;font-size:12px;color:#52606b;overflow-wrap:anywhere}}
 table{{width:100%;border-collapse:collapse;font-size:12px}}td,th{{padding:7px 9px;border-bottom:1px solid #e5e7eb}}
 @media(max-width:640px){{.wrap{{padding:18px 14px}}.hero h1{{font-size:25px}}nav{{gap:9px}}}}
 @media print{{details,nav{{display:none}}pre{{white-space:pre-wrap}}h2{{break-after:avoid}}}}
+body{{font-family:"Google Sans","Segoe UI",sans-serif}}
+.wrap{{max-width:1030px;padding-top:22px}}
+.top-bar{{background:#0a0b0d;color:white;border-radius:10px;padding:10px 16px;align-items:center}}
+.brand span,.top-bar a{{color:#f0f4f7}}nav strong{{background:#96ed6b;color:#102408;border:0;border-radius:5px;padding:5px 10px}}
+.hero p,.section p{{font-size:16px;line-height:1.58;max-width:76ch}}
+.section h2{{font-size:21px;line-height:1.32}}
+.section .chapter{{color:#087037;font-size:14px;font-weight:600}}
+.chapters{{margin-top:16px;gap:6px 20px}}
+.chapters a{{font-size:15px;font-weight:500}}
+.section details{{margin:3px 0;font-size:14px}}
+.section summary{{width:fit-content;color:#384e6a}}
+.section img,.section svg{{max-width:100%;height:auto}}
+.section,.hero{{overflow-wrap:anywhere}}
+.section{{scroll-margin-top:12px}}
+.metrics{{font-variant-numeric:tabular-nums;gap:14px}}
+@media(max-width:710px){{.metrics{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}.m-val{{font-size:21px}}.section h2{{font-size:19px}}.section p,.hero p{{font-size:15px}}}}
+.chart>div{{overflow-x:auto}}
+.chart label{{display:none}}
+@media screen and (max-width:800px){{
+.chart label{{display:inline-flex;align-items:center;gap:6px;color:#2254BF;font-size:14px;cursor:pointer;padding:7px 0}}
+.chart:has(input:checked) :is(img,svg){{min-width:900px}}
+}}
 </style><body><main class="wrap">
 <div class="top-bar"><span class="brand">RT Markets <span>Notebook {phase}</span></span><nav aria-label="Research phases"><a href="research_guide.html">Start here</a> Phase {nav}</nav></div>
 <header class="hero"><div class="hero-kicker">{KICKER[phase]}</div>"""]
@@ -173,7 +206,11 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}td,th{{padding:7px 9p
                 c.source = f"## {number:02} · " + c.source[3:]
                 page.append(f'{closing}<section class="section" id="s{number}">')
                 closing = "</section>"
+                if number in chapters:
+                    page.append(f'<p class="chapter">{chapters[number]}</p>')
             page.append(markdown.markdown(c.source, extensions=["tables","fenced_code"]))
+            if c.source.startswith("## ") and number in chapters:
+                c.source += f'\n\n<a id="s{number}"></a>'
             if c is book.cells[0]:
                 page.append(strip)
                 # Notebook viewers do not load the standalone HTML stylesheet.
@@ -181,28 +218,38 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}td,th{{padding:7px 9p
                     f'<td style="text-align:left;padding:10px"><small>{html.escape(label)}</small><br>'
                     f'<strong style="font-size:1.4em">{html.escape(value)}</strong><br>'
                     f'<small>{html.escape(note)}</small></td>' for label, value, note in metrics)
+                if chapters:
+                    c.source += "\n\n" + " · ".join(f"[{label}](#s{i})" for i, label in chapters.items())
                 c.source += f'\n\n**{KICKER[phase]}**\n\n<table><tr>{summary}</tr></table>'
                 c.source += '\n\n[Start here](../research_guide.html) for a guide to the studies.'
             continue
         count += 1
         c.execution_count = count
         code = f'<details class="code-toggle"><summary>Python source · {count}</summary><pre class="code-blk">{html.escape(c.source)}</pre></details>'
+        has_chart = any({"image/png","image/svg+xml"}.intersection(o.get("data", {})) for o in c.outputs)
         for o in c.outputs:
             if o.output_type=="error":
                 raise ValueError(o.ename)
             data = o.get("data",{})
             if "image/png" in data:
-                page.append(f"""<img alt="{html.escape(heading)}" src="data:image/png;base64,{data['image/png']}">""")
+                page.append(chart_view(f"""<img alt="{html.escape(heading)}" src="data:image/png;base64,{data['image/png']}">""", heading))
             elif "image/svg+xml" in data:
-                page.append(data["image/svg+xml"])
+                page.append(chart_view(data["image/svg+xml"], heading))
             elif "text/html" in data:
                 page.append('<div style="max-width:100%;overflow:auto">'+data["text/html"]+'</div>')
             else:
                 text = o.get("text",data.get("text/plain",""))
-                page.append('<pre class="out-blk">'+html.escape("\n".join(l.rstrip() for l in text.splitlines()))+"</pre>")
+                if text.strip():
+                    output = '<pre class="out-blk">'+html.escape("\n".join(line.rstrip() for line in text.splitlines()))+"</pre>"
+                    if has_chart or len(text.splitlines()) > 15 or text.startswith("Run "):
+                        output = f'<details><summary>Values and calculations</summary>{output}</details>'
+                    page.append(output)
         page.append(code)
     page.append(f'{closing}<footer>Run {html.escape(rid)} · <a href="{filename.as_posix()}">Download notebook</a></footer>')
     book.metadata["phase6_run"] = rid
+    # Keep links to notebook cells stable between publications.
+    for i, cell in enumerate(book.cells):
+        cell.id = f"report-{i:03}"
     nb.validate(book)
     nb.write(book, filename)
     if stem == "phase0_rt_market_audit":
@@ -222,16 +269,40 @@ sys.path.insert(0, str(Path('src').resolve()))
 """
 
 
+WEEK_INTRO = ("Does the closing week affect the result?",
+              "We resample whole weeks because events in one week can move together. "
+              "The sign test assumes symmetric weekly effects. We adjust p-values only for comparisons in this chart.")
+ARCHIVE_INTRO = "### Earlier study\n\nThese results use the original rules. Phase 6 tracks available cash and settlement times."
+
+
+def refresh_archive(stem, rid):
+    """Rebuild reading notes while retaining executed code and outputs."""
+    book = nb.read(Path("notebooks") / (stem + ".ipynb"), as_version=4)
+    if book.metadata["phase6_run"] != rid:
+        raise ValueError(f"{stem} belongs to another run")
+    title, note = INTRO[stem]
+    code = [c for c in book.cells if c.cell_type == "code"]
+    labels = SECTIONS[PHASES[stem]]
+    setup = 1 if stem == "phase0_rt_market_audit" else 2
+    if len(code) != len(labels) + setup:
+        raise ValueError(f"Unexpected sections in {stem}")
+    book.cells = [nb.v4.new_markdown_cell(f"# {title}\n\n{note}"),
+                  nb.v4.new_markdown_cell("## " + "\n\n".join(WEEK_INTRO)), code[0],
+                  nb.v4.new_markdown_cell(ARCHIVE_INTRO), *code[1:setup]]
+    for label, cell in zip(labels, code[setup:], strict=True):
+        book.cells.extend([nb.v4.new_markdown_cell("## " + label), cell])
+    publish(book, stem, rid)
+
+
 def historical(source, stem, rid):
     title, note = INTRO[stem]
     original = nb.read(source/"notebooks"/(stem+".ipynb"), as_version=4)
     book = nb.v4.new_notebook(cells=[nb.v4.new_markdown_cell(f"# {title}\n\n{note}")])
-    add_analysis(book, "How sensitive are the results to closing week?",
-        "We resample whole weeks to keep related outcomes together. The sign test assumes symmetric weekly effects. The p-values account for the comparisons in this chart only.",
+    add_analysis(book, *WEEK_INTRO,
         SETUP+f"from phase6_diagnostics import diagnostic\ndiagnostic('{stem}')\n"
         "for mark in plt.gca().collections:\n"
         "    mark.set_color('#2563EB' if hasattr(mark, 'get_segments') else '#0A0B0D')", {})
-    book.cells.append(nb.v4.new_markdown_cell("### Earlier study\n\nThese estimates use the original assumptions. Phase 6 tracks available cash and settlement times."))
+    book.cells.append(nb.v4.new_markdown_cell(ARCHIVE_INTRO))
     labels = iter(SECTIONS[PHASES[stem]])
     section = 0
     for c in original.cells[1:]:
@@ -263,7 +334,7 @@ def historical(source, stem, rid):
 
 def current(rid):
     book = nb.v4.new_notebook(cells=[nb.v4.new_markdown_cell(
-        "# When are YES contracts overpriced?\n\nStart with what buyers paid for YES and how often it won. Then check whether buying NO could have earned a profit after fees. Historical quotes cannot confirm fills or tell us whether critics had already published reviews.")])
+        "# Can we profit from overpriced YES contracts?\n\nA 60¢ YES contract needs to win more than 60% of the time to cover fees. If buyers overestimate the odds, buying NO may pay. Historical quotes cannot confirm fills or when critics published reviews.")])
     from early_panels import add_early
     add_early(book, add_analysis)
     from overlay_panels import add_overlays
@@ -272,19 +343,26 @@ def current(rid):
     add_dynamic(book, add_analysis)
     from tearsheet_panels import add_tearsheets
     first = 1 + sum(c.source.startswith("## ") for c in book.cells)
-    book.cells[0].source += f"\n\n[Jump to the three $10,000 tearsheets and the YES comparison](#s{first})."
     add_tearsheets(book, add_analysis)
     from risk_panels import add_risk
-    book.cells[0].source += f"\n\n[Compare YES and NO forecasts, sizing and stress tests](#s{first+4})."
     add_risk(book, add_analysis)
     from exit_panels import add_exits
     first_exit = 1 + sum(c.source.startswith("## ") for c in book.cells)
-    book.cells[0].source += f"\n\n[Compare early sales with holding to settlement](#s{first_exit})."
     add_exits(book, add_analysis)
     first_stop = 1 + sum(c.source.startswith("## ") for c in book.cells)
-    book.cells[0].source += f"\n\n[Final check · downside stops and portfolio limits](#s{first_stop})."
     from stop_panels import add_stop_panels
     add_stop_panels(book, add_analysis)
+    events = json.loads(Path("data/tearsheets.json").read_text())["events"]
+    book.metadata["hero_metrics"] = [
+        ["Eligible films", str(events["A2"]["opportunities"]), "Before trade filters"],
+        *[[key, "$" + format(10000 + events[key]["net_pnl"], ",.2f"), label] for key, label in
+          (("A2", "Price only"), ("S3-NO", "Model · NO"), ("S3-2", "Model · both sides"))],
+    ]
+    book.metadata["chapters"] = [
+        [1, "Forecasts"], [9, "Strategy key"], [first, "Performance"],
+        [first+4, "Risk"], [first_exit, "Exits"], [first_stop, "Stops"],
+        [1+sum(c.source.startswith("## ") for c in book.cells), "Earlier tests"],
+    ]
     from four_panels import add_four
     add_four(book, add_analysis)
     from sizing_panels import add_sizing
@@ -448,13 +526,16 @@ ax.set_yticks(range(4),['Midpoint','M2','Drop prior','Drop dispersion'])
 ax.axvline(0,color='gray',lw=.8)
 ax.set_xlabel('Reduction in Brier loss with M3, 95% weekly interval')
 """,env)
-    book.cells.append(nb.v4.new_markdown_cell("## What we still need to learn\n\nA candle records an earlier quote. It cannot tell us how much remained on the book. Drawdowns use settled losses and omit adverse moves while positions were open. The forward test records fresh quotes, rejections and settlements. Its first review requires 50 completed eligible events and ten closing weeks."))
+    book.cells.append(nb.v4.new_markdown_cell("## Limits of the earlier $2,500 test\n\nThis earlier test counted losses only at settlement. The $10,000 performance study also values open positions each day. Historical prices cannot tell us how many contracts we could have bought. Compare order sizes with the quotes in the paper ledger."))
     publish(book,"phase6_independent_validation",rid)
 
 
 if __name__ == "__main__":
     run_id=json.loads(Path("data/phase6.json").read_text())["run_id"]
     current(run_id)
-    if len(sys.argv)>1:
+    if sys.argv[1:] == ["--refresh-archive"]:
+        for name in INTRO:
+            refresh_archive(name, run_id)
+    elif len(sys.argv)>1:
         for name in list(sys.argv[2:]) or INTRO:
             historical(Path(sys.argv[1]),name,run_id)

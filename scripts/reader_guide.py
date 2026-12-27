@@ -6,10 +6,10 @@ START = {
     "0": "A contract might ask whether a movie will score above 70. At exactly 70, NO wins. One film can have many thresholds, called strikes, so we count films before judging the size of the sample.",
     "0.5": "A YES contract pays $1 if the event happens. If similar contracts trade at 60¢ but win only half the time, their average pricing gap is −10 percentage points. This report asks where that gap appears outside film.",
     "0.5b": "Buying NO means paying today for $1 if the event fails to happen. A 60¢ purchase that wins earns 40¢ before fees. A loss costs the full 60¢. Here we check earnings calls, broadcasts and awards separately.",
-    "1–2": "A forecast can give a range of possible scores. CRPS scores that whole range against the final result. Lower is better. In the opening chart we subtract model error from market error, so a positive difference favors the model.",
+    "1–2": "The continuous ranked probability score (CRPS) measures how well a forecast fits the final score. Lower is better. The chart shows market error minus model error. Positive values favor the model.",
     "2b": "A base rate is a forecast made before looking at the market. Version 2 adds facts about each film. Start with the forecast errors, then check whether a better score estimate changes the actual trades.",
     "3": "M2 adjusts market prices using past results. M3 also uses information about the film. A Brier loss is the squared difference between a probability and a 0 or 1 outcome. A smaller loss means a better forecast.",
-    "6": "A 60¢ YES midpoint suggests a 60% chance. If 50 out of 100 comparable contracts win, buyers overestimated the outcome by 10 percentage points. The midpoint lies between the best buy and sell offers. A trader usually pays more to buy immediately.",
+    "6": "A2 buys NO near 50¢. S3-NO ranks NO trades by expected return. S3-2 lets the model choose YES or NO. The balances below show each $10,000 account after fees at settlement. The dashboard tracks a separate paper test with stop rules.",
 }
 
 WEEK = {
@@ -157,7 +157,7 @@ def annotate(book, phase):
         notes = iter(("", note) for note in CURRENT)
     else:
         begin = 1
-        notes = iter([("Each dot is an average. The horizontal bar shows a 95% interval from repeatedly drawing whole weeks. The vertical line marks no difference.", WEEK[phase]), *ARCHIVE[phase]])
+        notes = iter([("Each dot shows an average. The bar shows a 95% interval. Zero means no difference.", WEEK[phase]), *ARCHIVE[phase]])
     for i, cell in enumerate(book.cells):
         if cell.cell_type != "code" or i < begin:
             cells.append(cell)
