@@ -159,7 +159,7 @@ def annotate(book, phase):
         begin = 1
         notes = iter([("Each dot shows an average. The bar shows a 95% interval. Zero means no difference.", WEEK[phase]), *ARCHIVE[phase]])
     for i, cell in enumerate(book.cells):
-        if cell.cell_type != "code" or i < begin:
+        if cell.cell_type != "code" or i < begin or cell.metadata.get("inline_note"):
             cells.append(cell)
             continue
         before, after = next(notes)

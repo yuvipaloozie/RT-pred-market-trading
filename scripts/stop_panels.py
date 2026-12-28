@@ -1,4 +1,4 @@
-"""Two closing exhibits for the downside-only study in Notebook 6."""
+"""Closing exhibits for the downside-only study in Notebook 6."""
 import base64
 from pathlib import Path
 
@@ -81,3 +81,41 @@ for a,values,title in zip(axes,[exits.return_pct-holding.return_pct,effects['DD 
 axes[0].legend(frameon=False,ncol=2,loc='upper left',bbox_to_anchor=(0,1.26))
 fig.tight_layout()
 """)
+
+    panel("attribution", "Did the model pick better trades or just change the stakes?",
+        """Start with A2 Protected. Change only the trade selection to S3-NO, keeping A2’s fixed 3% film budget and equal split. Then apply half Kelly to those same trades. All three replays start at $10,000 and use the same 60% loss trigger, fees and full-fill assumption. S3-NO Fixed is a historical comparison only.""",
+        """
+import ml_attribution
+attr = ml_attribution.load(root)
+print("ML attribution", attr["run_id"])
+print(pd.DataFrame(attr["rows"]).set_index("label").round(3).to_string())
+fig, (left, right) = plt.subplots(1, 2, figsize=(10, 2.6), gridspec_kw={"width_ratios":[1.2, 1]})
+values = [attr[k] for k in ("selection","sizing","total")]
+left.barh([2,1,0], values, color=["#713EC1","#D93800","#185AC5"], height=.45)
+left.set(yticks=[2,1,0], yticklabels=["Selection + timing","Half Kelly","Net change"], xlim=(-105,310),
+         title="Change in net profit ($)")
+left.axvline(0, color="#667085", lw=.8)
+for i, v in enumerate(values):
+    left.text(v+(5 if v>=0 else -5),2-i,f"{v:+,.2f}",ha="left" if v>=0 else "right", va="center")
+lo, hi = attr["selection_ci95"]
+right.axvline(0,color="#667085",lw=.8,ls="--")
+right.hlines(0,lo,hi,color="#713EC1",lw=3)
+right.scatter(values[0],0,color="#713EC1",zorder=3)
+right.set(yticks=[],ylim=(-1,1),xlim=(-3650,3650),title="Selection + timing · 95% interval ($)")
+for x in (lo,hi):
+    right.text(x,.17,f"{x:+,.0f}",ha="center")
+fig.tight_layout()
+""")
+    book.cells[-1].metadata["inline_note"] = True
+    import ml_attribution
+    import nbformat as nb
+    a = ml_attribution.load(".")
+    lo, hi = a["selection_ci95"]
+    book.cells.append(nb.v4.new_markdown_cell(
+        f"**Selection and timing added ${a['selection']:,.2f}.** Skipping {a['skipped_films']} films accounted for ${a['skipped']:.2f}. "
+        f"The other ${a['shared']:.2f} came from shared films, including different strikes, {a['changed_dates']} changed entry dates and compounding. "
+        f"Half Kelly reduced profit by ${-a['sizing']:.2f}. Quantities changed on {a['changed_qty']} of {a['rows'][1]['n_trades']} orders. "
+        f"The net difference was ${a['total']:.2f}.\n\n"
+        f"The 95% interval for selection and timing runs from −${-lo:,.0f} to +${hi:,.0f}. It includes zero. "
+        f"We resampled {a['blocks']} occupied 28-day blocks {a['draws']:,} times, pairing film profits by A2 entry date and counting skips as zero. "
+        "This estimates uncertainty in realized profit differences without rerunning the portfolio. It cannot establish a repeatable ML advantage."))

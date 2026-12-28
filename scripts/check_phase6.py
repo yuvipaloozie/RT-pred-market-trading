@@ -176,7 +176,7 @@ def check_dynamic(rid):
                              "tear_frequency","tear_sides","risk_calibration","risk_thresholds",
                              "risk_sizing","risk_stress","risk_fills","exit_rules",
                              "exit_stops","exit_cash","exit_stress","exit_evidence",
-                             "stop_range","stop_limits")):
+                             "stop_range","stop_limits","stop_attribution")):
         assert Path(f"assets/{name}.png").read_bytes() == base64.b64decode(pngs[i])
     if __package__:
         from .read_tearsheets import load
@@ -195,11 +195,11 @@ def check_dynamic(rid):
         import read_exits
     assert read_exits.load(".")["run_id"] in Path("phase6_independent_validation.html").read_text(encoding="utf8")
     if __package__:
-        from . import final_stops, stop_caps
+        from . import final_stops, stop_caps, ml_attribution
     else:
-        import final_stops, stop_caps
+        import final_stops, stop_caps, ml_attribution
     html = Path("phase6_independent_validation.html").read_text(encoding="utf8")
-    for study in (final_stops, stop_caps):
+    for study in (final_stops, stop_caps, ml_attribution):
         assert study.load(".")["run_id"] in html
     audit = data["coverage"]
     assert audit["after_films"] == data["opportunities"]
@@ -207,7 +207,7 @@ def check_dynamic(rid):
     for month in audit["months"]:
         assert month["before"] <= month["after"] <= month["quoted"] <= month["events"]
         assert month["entered"] <= month["after"]
-    print(data["run_id"], overlay["run_id"],early["run_id"],len(portfolios),"daily ledgers and 24 figures reconciled")
+    print(data["run_id"], overlay["run_id"],early["run_id"],len(portfolios),"daily ledgers and 25 figures reconciled")
 
 
 def check():

@@ -44,6 +44,7 @@ def main(full):
     execute(ROOT,"read_exits.py")
     execute(ROOT,"final_stops.py")
     execute(ROOT,"stop_caps.py")
+    execute(ROOT,"ml_attribution.py")
     if not full:
         execute(ROOT,"publish_research.py")
         execute(ROOT,"check_phase6.py")

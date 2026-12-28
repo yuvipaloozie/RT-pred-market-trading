@@ -11,11 +11,13 @@ import { EarlyStudy, type EarlyReport } from "./EarlyStudy";
 import { Tearsheets, type TearsheetsReport } from "./Tearsheets";
 import { RiskStudy, type RiskReport } from "./RiskStudy";
 import { ExitStudy, type ExitReport } from "./ExitStudy";
+import { MLAttribution } from "./MLAttribution";
 import { ReadingGuide } from "./ReadingGuide";
 import type { ResearchSummary } from "../lib/types";
 
 const studies = {
   tearsheets: "Performance",
+  attribution: "ML selection vs half Kelly sizing",
   exits: "Early exits and capital recycling",
   risk: "Calibration, sizing and stress tests",
   early: "Predicting overpriced YES contracts",
@@ -31,10 +33,10 @@ export type Study = keyof typeof studies;
 export function StudyPanel({ selected, onChange }: { selected: Study; onChange: (study: Study) => void }) {
   const [version, setVersion] = useState(0);
   const [expanded, setExpanded] = useState(false);
-  const main = ["tearsheets", "exits", "risk"] as const;
+  const main = ["tearsheets", "attribution", "exits", "risk"] as const;
   const earlier = ["early", "overlays", "dynamic", "sizing", "veto", "variants", "research"] as const;
   const labels: Record<Study, string> = {
-    tearsheets: "Performance", exits: "Exits", risk: "Risk",
+    tearsheets: "Performance", attribution: "ML vs sizing", exits: "Exits", risk: "Risk",
     early: "YES pricing", overlays: "ML sizing", dynamic: "Daily entry",
     sizing: "Fixed sizing", veto: "Model veto", variants: "NO rules", research: "Trade history",
   };
@@ -54,12 +56,12 @@ export function StudyPanel({ selected, onChange }: { selected: Study; onChange: 
         </div>
         <ReadingGuide tab="history" />
       </div>
-      <StudyResult key={selected + version} study={selected} retry={() => setVersion(v => v + 1)} />
+      {selected==="attribution" ? <MLAttribution/> : <StudyResult key={selected + version} study={selected} retry={() => setVersion(v => v + 1)} />}
     </>
   );
 }
 
-function StudyResult({ study, retry }: { study: Study; retry: () => void }) {
+function StudyResult({ study, retry }: { study: Exclude<Study,"attribution">; retry: () => void }) {
   const [report, setReport] = useState<unknown>();
   const [error, setError] = useState("");
   useEffect(() => {

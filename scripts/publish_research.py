@@ -360,7 +360,7 @@ def current(rid):
     ]
     book.metadata["chapters"] = [
         [1, "Forecasts"], [9, "Strategy key"], [first, "Performance"],
-        [first+4, "Risk"], [first_exit, "Exits"], [first_stop, "Stops"],
+        [first+4, "Risk"], [first_exit, "Exits"], [first_stop, "Stops"], [first_stop+2, "ML vs sizing"],
         [1+sum(c.source.startswith("## ") for c in book.cells), "Earlier tests"],
     ]
     from four_panels import add_four

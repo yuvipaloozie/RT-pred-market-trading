@@ -1,0 +1,52 @@
+{
+  "rows": [
+    {
+      "label": "A2 Protected",
+      "films": 108,
+      "n_trades": 176,
+      "net_pnl": 7244.53,
+      "return_pct": 72.44529999999997,
+      "sharpe": 1.5660683691384065,
+      "max_dd_pct": 10.326047426758489,
+      "peak_exposure_pct": 20.269909166753358
+    },
+    {
+      "label": "S3-NO Fixed",
+      "films": 89,
+      "n_trades": 138,
+      "net_pnl": 7460.68,
+      "return_pct": 74.60679999999999,
+      "sharpe": 1.8175223742538664,
+      "max_dd_pct": 9.342081965343585,
+      "peak_exposure_pct": 16.566345758836874
+    },
+    {
+      "label": "S3-NO Protected",
+      "films": 89,
+      "n_trades": 138,
+      "net_pnl": 7444.23,
+      "return_pct": 74.4423,
+      "sharpe": 1.816389706306396,
+      "max_dd_pct": 9.342081965343585,
+      "peak_exposure_pct": 16.566345758836874
+    }
+  ],
+  "selection": 216.15,
+  "sizing": -16.45,
+  "total": 199.7,
+  "skipped": 138.66,
+  "shared": 77.49,
+  "skipped_films": 19,
+  "changed_dates": 8,
+  "changed_qty": 11,
+  "selection_ci95": [
+    -2664.54,
+    2948.55
+  ],
+  "blocks": 29,
+  "seed": 42,
+  "draws": 10000,
+  "block_days": 28,
+  "stop_run": "c13348030d0ddd9a",
+  "run_id": "ce639db1a9f33792"
+}

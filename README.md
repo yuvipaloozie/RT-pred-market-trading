@@ -35,7 +35,17 @@ These curves replay the three rules now in paper trading. The dashboard tracks n
 
 ![Historical daily equity and drawdown for A2 Control, A2 Protected and S3-NO Protected](assets/paper_rules_replay.png)
 
-**The stop made the larger difference.** A2 Protected earned $1,357.62 more than the control. S3-NO Protected added $199.70 over protected A2 while trading 19 fewer films. Both selection and sizing changed, so that difference cannot isolate the model’s value.
+A2’s stop added **$1,357.62** over holding. S3-NO Protected earned another **$199.70** over A2 Protected.
+
+### ML selection vs half Kelly
+
+| Historical replay · same 60% stop | Net profit | Change | Sharpe |
+|---|---:|---:|---:|
+| A2 Protected · fixed 3% | $7,244.53 | Baseline | 1.566 |
+| S3-NO Fixed · same budget, model picks | $7,460.68 | +$216.15 | 1.818 |
+| S3-NO Protected · same picks, half Kelly | $7,444.23 | −$16.45 | 1.816 |
+
+S3-NO Fixed is a backtest only. Skipping 19 films saved $138.66. Shared films added $77.49, including timing and compounding. Half Kelly changed 11 of 138 order sizes. The 95% block-bootstrap interval for selection and timing spans **−$2,665 to +$2,949**, so the advantage remains uncertain. [Results](dashboard/src/lib/mlAttribution.json) · [Replay](scripts/ml_attribution.py)
 
 ## Trading rules
 
