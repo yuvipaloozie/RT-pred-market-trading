@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
-import { ArrowUp, Search } from "lucide-react";
-import { depthWarning, labels, latestDecisions, rules, strategies, timestamp, type PaperReport, type Decision, type Strategy, type Ticket } from "../lib/paperAccounts";
+import { StrategyName } from "./StrategyName";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ArrowUpRight, ChevronDown, Search } from "lucide-react";
+import { depthWarning, labels, latestDecisions, strategies, timestamp, type PaperReport, type Decision, type Strategy, type Ticket } from "../lib/paperAccounts";
 import { fmtCents, fmtPct, fmtSignedCents, fmtSignedUsd, fmtUsd } from "../lib/format";
 import type { OverviewResponse } from "../lib/types";
 import { ForwardProgress, type ForwardReport } from "./ForwardProgress";
 import { PaperLedgerView } from "./PaperLedgerView";
 
 const reasons: Record<string, string> = {
-  filled: "Paper order recorded", partial_fill: "Some orders filled", already_entered: "Previously entered",
+  filled: "Paper order recorded", partial_fill: "Some orders filled", already_entered: "Prior entry",
   stale_quote: "Stale quote", no_signal: "Skipped", outside_window: "Outside the entry window", review_gate: "Review check blocked entry",
   invalid_quote: "Invalid quote", fee_edge: "Edge too small after fees", no_cash: "Insufficient cash",
 };
@@ -28,18 +29,34 @@ function Toolbar({options,items,filter,change,query,search,placeholder}:{
   </div>;
 }
 
-function showRecord(){
-  if(window.matchMedia("(max-width: 959px)").matches || document.querySelector(".trade-row")){
-    requestAnimationFrame(()=>{
-      const panel=document.getElementById("record-info");
-      panel?.focus({preventScroll:true});
-      panel?.scrollIntoView({block:"nearest"});
-    });
-  }
-}
-
-function Back(){
-  return <a className="return-list" href="#record-list"><ArrowUp size={15}/>Back to list</a>;
+function ExpandRow({kind, open, toggle, summary, children}:{
+  kind:"film"|"trade"; open:boolean; toggle:()=>void; summary:ReactNode; children:ReactNode
+}) {
+  const id = useId();
+  const trigger=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{
+    if (!open) return;
+    // A taller row above this one may still be collapsing.
+    const timer=window.setTimeout(()=>{
+      const button=trigger.current;
+      if (!button) return;
+      const rect=button.getBoundingClientRect();
+      if (rect.top<0 || rect.bottom>window.innerHeight-100) {
+        button.scrollIntoView({block:"start"});
+      }
+    },260);
+    return ()=>window.clearTimeout(timer);
+  },[open]);
+  // Keep previously opened details mounted while the grid closes.
+  const [visited, setVisited] = useState(open);
+  return <div className="expand-row">
+    <button ref={trigger} className={kind+"-row"} aria-expanded={open} aria-controls={id} onClick={()=>{setVisited(true);toggle()}}>
+      {summary}<ChevronDown size={16} aria-hidden="true"/>
+    </button>
+    <div className="row-details" id={id} inert={!open}>
+      <div>{(visited || open) && children}</div>
+    </div>
+  </div>;
 }
 
 function badge(d:Decision){
@@ -70,7 +87,7 @@ function FilmComparison({report,film}:{report:PaperReport;film:string}) {
       const d=latestDecisions(report,k).find(r=>r.event_id===film);
       const trades=report.trades.filter(t=>t.event_id===film && t.strategy===k);
       return <div key={k}>
-        <b>{labels[k]}</b>
+        <b><StrategyName id={k}>{labels[k]}</StrategyName></b>
         {trades.length?trades.map(t=><small key={t.ticker}>{t.strike}% · {positionStatus(t)[1]}</small>):
           <small title={d?.ledger_reason || d?.reason}>{d?badge(d)[1]:"No decision"}</small>}
       </div>;
@@ -78,105 +95,120 @@ function FilmComparison({report,film}:{report:PaperReport;film:string}) {
   </div>;
 }
 
-export function AccountScanner({strategy,decisions,trades,report}:{strategy:Strategy;decisions:Decision[];trades:Ticket[];report:PaperReport}) {
+export function AccountScanner({decisions,trades,report,openTrade,selected,select}:{openTrade:(ticker:string)=>void;selected:string;select:(id:string)=>void;decisions:Decision[];trades:Ticket[];report:PaperReport}) {
   const [filter,setFilter]=useState("all");
   const [query,setQuery]=useState("");
-  const [selected,select]=useState("");
   const rows=decisions.filter(d=>(filter==="all"||d.status===filter) &&
     d.title.toLowerCase().includes(query.toLowerCase().trim()))
     .sort((a,b)=>Number(a.status==="skipped")-Number(b.status==="skipped"));
-  const film=rows.find(d=>d.event_id===selected)??rows[0];
-  const meta=film?.meta;
-  const outcome=film?.ledger_reason || film?.reason;
+  const [full,setFull]=useState(false);
   return <section className="records">
-    <Toolbar options={{all:"All",filled:"New orders",duplicate:"Prior entries",skipped:"Skipped"}} items={decisions}
+    <Toolbar options={{all:"All",filled:"New",duplicate:"Prior",skipped:"Skipped"}} items={decisions}
       filter={filter} change={setFilter} query={query} search={setQuery} placeholder="Search films"/>
-    {!film?<p>No films match this filter.</p>:<div className="record-split">
+    {!rows.length?<p>No films match this filter.</p>:<>
       <div className="book-list">
-        <div className="film-row book-label"><span>Film</span><span>Close</span><span title="Final critic score implied by the market">Market %</span><span>Decision</span></div>
+        <div className="film-row book-label"><span>Film</span><span>Close</span><span title="Final critic score implied by the market">Score est.</span><span>Decision</span><span/></div>
         {rows.map(d=>{
           const [color,label]=badge(d);
-          return <button key={d.event_id} className="film-row" aria-pressed={film===d}
-            onClick={()=>{select(d.event_id);showRecord()}}>
-            <span><b>{d.title}</b><small>{d.meta?.markets.length??0} {d.meta?.markets.length===1?"strike":"strikes"}
-              {d.meta?.rt_checked && d.meta.reviews!=null && " · "+d.meta.reviews+" reviews"}</small></span>
+          const meta=d.meta;
+          const outcome=d.ledger_reason || d.reason;
+          return <ExpandRow key={d.event_id} kind="film" open={selected===d.event_id}
+            toggle={()=>select(selected===d.event_id?"":d.event_id)} summary={<>
+            <b>{d.title}</b>
             <span title={timestamp(d.close_ts)}>{day(d.close_ts)}</span>
-            <span>{d.meta?.implied_mean?.toFixed(1)??"—"}{d.meta?.implied_mean!=null?"%":""}</span>
+            <span>{d.meta?.implied_mean!=null?d.meta.implied_mean.toFixed(1)+"%":"—"}</span>
             <span className={"tag "+color}>{label}</span>
-          </button>
-        })}
-      </div>
-      <aside id="record-info" tabIndex={-1}>
-        <Back/>
-        <h2>{film.title}</h2>
-        <p>{reasons[outcome]??outcome}{film.reason!==outcome && film.reason!=="Eligible" && " · "+film.reason}
-          {" · "}{meta?.rt_checked && meta.reviews!=null ? (meta.rt_url?.startsWith("https://")?<a href={meta.rt_url} target="_blank" rel="noreferrer">{meta.reviews} critic reviews</a>:meta.reviews+" critic reviews"):"Reviews unverified"}</p>
-        <FilmComparison report={report} film={film.event_id}/>
-        <p className="quote-guide">YES wins above the threshold. Buy NO at the ask and sell at the bid.</p>
-        <table className="ladder" aria-label={film.title+" quotes by critic score"}>
-          <thead><tr><th>YES &gt;</th><th>YES bid</th><th>YES ask</th><th>YES mid</th><th>NO bid</th><th>NO ask</th><th title="NO quantity at the ask">Available</th><th>Held</th></tr></thead>
+          </>}>
+          <aside>
+            <div className="quote-head">
+              <div><b>{meta?.markets.length??0} {meta?.markets.length===1?"strike":"strikes"}</b> · {meta?.rt_checked && meta.reviews!=null ?
+                (meta.rt_url?.startsWith("https://")?<a href={meta.rt_url} target="_blank" rel="noreferrer">{meta.reviews} critic reviews</a>:meta.reviews+" reviews"):"Reviews unverified"}</div>
+              <button aria-pressed={full} onClick={()=>setFull(!full)}>{full?"Hide YES":"Show YES"}</button>
+            </div>
+            <small>{outcome && (reasons[outcome]??outcome)} · {d.event_id} · {timestamp(d.close_ts)}</small>
+            <div className="overflow-x-auto">
+        <table className="ladder" aria-label={d.title+" quotes by critic score"}>
+          <thead><tr><th>NO ≤</th>{full && <><th>YES bid</th><th>YES ask</th><th>YES mid</th></>}<th>NO bid</th><th>NO ask</th><th title="NO quantity at the ask">Available</th><th>Held</th></tr></thead>
           <tbody>{meta?.markets.map(m=>{
             const order=trades.find(t=>t.ticker===m.ticker && t.status==="open");
             return <tr key={m.ticker} className={order?"owned":""}>
-              <td title={m.ticker}>{m.strike}%</td><td>{fmtCents(m.yes_bid,0)}</td><td>{fmtCents(m.yes_ask,0)}</td>
-              <td>{fmtCents(m.mid_price)}</td><td>{fmtCents(1-m.yes_ask,0)}</td><td><b>{fmtCents(1-m.yes_bid,0)}</b></td>
-              <td>{m.yes_bid_depth??"—"}</td><td>{order?.qty??"—"}</td>
+              <td title={m.ticker}>{m.strike}%</td>{full && <><td>{fmtCents(m.yes_bid,0)}</td><td>{fmtCents(m.yes_ask,0)}</td>
+              <td>{fmtCents(m.mid_price)}</td></>}<td>{fmtCents(1-m.yes_ask,0)}</td><td><b>{fmtCents(1-m.yes_bid,0)}</b></td>
+              <td>{m.yes_bid_depth?.toLocaleString()??"—"}</td><td>{order?<button className="held-link" aria-label={"Open "+order.ticker+" in ledger"} onClick={()=>openTrade(order.ticker)}>{order.qty}<ArrowUpRight size={13} aria-hidden="true"/></button>:"—"}</td>
             </tr>;
           })}</tbody>
         </table>
         {!meta?.markets.length && <p>No quotes recorded</p>}
-        <p>{film.event_id} · Closes {timestamp(film.close_ts)} · Market estimate {meta?.implied_mean?.toFixed(1) ?? "—"}{meta?.implied_mean!=null && "%"}</p>
-        <small>{labels[strategy]} · {rules[strategy]}</small>
-      </aside>
-    </div>}
+            </div>
+            <FilmComparison report={report} film={d.event_id}/>
+          </aside>
+          </ExpandRow>
+        })}
+      </div>
+    </>}
   </section>;
 }
 
-export function AccountLedger({strategy,trades,report}:{strategy:Strategy;trades:Ticket[];report:PaperReport}) {
+export function AccountLedger({strategy,trades,report,selected,select}:{selected:string;select:(id:string)=>void;strategy:Strategy;trades:Ticket[];report:PaperReport}) {
   const [filter,setFilter]=useState("all");
   const [query,setQuery]=useState("");
-  const [selected,select]=useState("");
   const rows=trades.filter(t=>(filter==="all"||t.status===filter) &&
     (t.title+" "+t.ticker).toLowerCase().includes(query.toLowerCase().trim()));
-  const t=rows.find(r=>r.ticker===selected)??rows[0];
   return <section className="records">
     <Toolbar options={{all:"All",open:"Open",stopped:"Stopped",settled:"Settled"}} items={trades} filter={filter} change={setFilter}
       query={query} search={setQuery} placeholder="Search film or contract"/>
-    <p>{labels[strategy]} · {report.accounts[strategy].open_trades} open · {report.accounts[strategy].pending_stops} stops pending · {report.accounts[strategy].stopped_trades} stopped · Realized {fmtSignedUsd(report.accounts[strategy].realized_pnl)} · Open P&L {fmtSignedUsd(report.accounts[strategy].unrealized_pnl)}</p>
-    {!t?<p>No positions match this filter.</p>:<>
+    {!rows.length?<p>No positions match this filter.</p>:
       <div className="book-list">
-        <div className="trade-row book-label">{["Film","Position","Entry","Qty","Bid / exit","Fees","Cost","Close","Status","P&L"].map(k=><span key={k}>{k}</span>)}</div>
-        {rows.map(r=><button key={r.ticker} className="trade-row" aria-pressed={t===r}
-          onClick={()=>{select(r.ticker);showRecord()}}>
-          <span><b>{r.title}</b><small>{r.ticker} · {day(r.entry_ts)}</small>{depthWarning(r) && <small className="quote-warning">{r.depth ? r.qty+" bought · "+r.depth+" quoted" : "Entry size unknown"}</small>}</span>
-          <span className="tag no">NO ≤ {r.strike}%</span>
-          <span>{fmtCents(r.price,0)}</span><span>{r.qty}</span>
-          <span className={r.status==="open"&&r.mark_stale?"tag caution":""}>{r.status==="settled"?"—":r.status==="open"&&!r.mark_ts?"No bid":fmtCents(r.status==="open"?r.mark:r.exit_price,0)}</span>
-          <span>{fmtUsd(r.fee+(r.exit_fee??0))}</span><b>{fmtUsd(r.stake)}</b><span>{day(r.close_ts)}</span>
-          <span className={"tag "+positionStatus(r)[0]}>{positionStatus(r)[1]}</span>
-          {profit(r)}
-        </button>)}
-      </div>
-      <p>Cost includes entry fees. Open profit uses the latest NO bid when available.</p>
-      <aside id="record-info" tabIndex={-1}><Back/>
-        <h2>{t.title} · NO ≤ {t.strike}%</h2>
-        <FilmComparison report={report} film={t.event_id}/>
-        {depthWarning(t) && <p className="quote-warning">{depthWarning(t)}</p>}
+        <div className="trade-row book-label">{["Film","Position","Entry","Qty","Bid / exit","Cost","Status","P&L",""].map(k=><span key={k}>{k}</span>)}</div>
+        {rows.map(t=><ExpandRow key={t.ticker} kind="trade" open={selected===t.ticker}
+          toggle={()=>select(selected===t.ticker?"":t.ticker)} summary={<>
+          <span><b>{t.title}</b><small className="mobile-position">{positionStatus(t)[1]} · {t.qty} × {fmtCents(t.price,0)}</small>{depthWarning(t) && <small className="quote-warning">{t.depth ? t.qty+" bought · "+t.depth+" quoted" : "Entry size unknown"}</small>}</span>
+          <span className="tag no">NO ≤ {t.strike}%</span>
+          <span>{fmtCents(t.price,0)}</span><span>{t.qty}</span>
+          <span className={t.status==="open"&&t.mark_stale?"tag caution":""}>{t.status==="settled"?"—":t.status==="open"&&!t.mark_ts?"No bid":fmtCents(t.status==="open"?t.mark:t.exit_price,0)}</span>
+          <b>{fmtUsd(t.stake)}</b>
+          <span className={"tag "+positionStatus(t)[0]}>{positionStatus(t)[1]}</span>
+          {profit(t)}
+        </>}>
+      <aside>
+        <div className="quote-head">
+          <b>{t.ticker}</b>
+          <span>{day(t.entry_ts)} → {day(t.close_ts)}</span>
+        </div>
         <dl>{[
-          ["Entered",timestamp(t.entry_ts)],["Market close",timestamp(t.close_ts)],["Quote time",timestamp(t.quote_ts)],
-          ["Entry fee",fmtUsd(t.fee)],["Available at entry",t.depth||"Unknown"],["Target stake",fmtPct(t.fraction,2)],
+          ["Cost",fmtUsd(t.stake)],
+          ["Entry fee",fmtUsd(t.fee)],["Quoted size",t.depth||"Unknown"],["Target stake",fmtPct(t.fraction,2)],
           [strategy!=="S3-NO"?"NO midpoint":"Model NO",fmtPct(t.prob,1)],
-          ...(strategy==="S3-NO"?[["Estimated edge after fees",fmtSignedCents(t.edge)]]:[]),
+          ...(strategy==="S3-NO"?[["Net edge",fmtSignedCents(t.edge)]]:[]),
           ["Stop level",strategy==="A2"?"Hold":fmtCents(t.price*0.4)],
-          ...(t.status==="open"?[[!t.mark_ts?"At entry · no bid":t.mark_stale?"Last bid · stale":"Last bid",fmtCents(t.mark,0)],["Marked",timestamp(t.mark_ts)]]:[]),
+          ...(t.status==="open"?[[!t.mark_ts?"At entry · no bid":t.mark_stale?"Last bid · stale":"Last bid",fmtCents(t.mark,0)]]:[]),
           ...(t.trigger_ts?[["Stop triggered",timestamp(t.trigger_ts)],["Trigger bid",fmtCents(t.trigger_price,0)]]:[]),
           ...(t.status==="stopped"?[
             ["Sold",timestamp(t.exit_ts)],["Sale price",fmtCents(t.exit_price,0)],["Sale fee",fmtUsd(t.exit_fee)],
             ["Net sale",fmtUsd(t.payout)]
-          ]:[["Settlement",timestamp(t.settlement_ts)],["Payout",t.payout==null?"Pending":fmtUsd(t.payout)]])
+          ]:t.status==="settled"?[["Payout",t.payout==null?"Pending":fmtUsd(t.payout)]]:[])
         ].map(([key,value])=><div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
+        <div className="film-comparison">
+          {strategies.map(k=>{
+            const leg=report.trades.find(r=>r.strategy===k && r.ticker===t.ticker);
+            return <div key={k}><b><StrategyName id={k}>{labels[k]}</StrategyName></b>
+              {leg?<><small>{leg.qty} × {fmtCents(leg.price,0)} · {positionStatus(leg)[1]}</small>{profit(leg)}</>:<small>No trade</small>}
+            </div>;
+          })}
+        </div>
+        <details className="timing">
+          <summary>Order times</summary>
+          <dl>
+            <div><dt>Entry quote</dt><dd>{timestamp(t.quote_ts)}</dd></div>
+            <div><dt>Entered</dt><dd>{timestamp(t.entry_ts)}</dd></div>
+            {t.mark_ts!=null && <div><dt>Last mark</dt><dd>{timestamp(t.mark_ts)}</dd></div>}
+            <div><dt>Market close</dt><dd>{timestamp(t.close_ts)}</dd></div>
+            {t.settlement_ts!=null && <div><dt>Settled</dt><dd>{timestamp(t.settlement_ts)}</dd></div>}
+          </dl>
+        </details>
       </aside>
-    </>}
+        </ExpandRow>)}
+      </div>}
   </section>;
 }
 

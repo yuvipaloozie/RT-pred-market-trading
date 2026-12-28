@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { StrategyName } from "../components/StrategyName";
 import { TopNav, type ActiveTab } from "../components/TopNav";
 import { AccountDesk } from "../components/AccountDesk";
 import { AccountScanner, AccountLedger, Archive } from "../components/AccountRecords";
@@ -12,6 +13,7 @@ import { ReadingGuide } from "../components/ReadingGuide";
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
   const [strategy, setStrategy] = useState<Strategy>("A2");
+  const [ticker,setTicker] = useState("");
   const [study, setStudy] = useState<Study>("tearsheets");
   const [report, setReport] = useState<PaperReport | null>(null);
   const [error, setError] = useState("");
@@ -69,7 +71,28 @@ export default function DashboardPage() {
     }
   };
 
-  const navigate = (tab: ActiveTab) => {
+  useEffect(() => {
+    function restore() {
+      const [view, id = ""] = window.location.hash.slice(1).split("/");
+      const tab = view === "scanner" || view === "history" || view === "ledger" ? view : "overview";
+      setActiveTab(tab);
+      setTicker(id);
+      setArchive(false);
+    }
+    restore();
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+
+  const expand = (id:string) => {
+    window.history.replaceState(null,"","#"+activeTab+(id?"/"+id:""));
+    setTicker(id);
+  };
+
+  const navigate = (tab: ActiveTab, position = "") => {
+    const hash = "#"+tab+(position?"/"+position:"");
+    if (window.location.hash!==hash) window.history.pushState(null,"",hash);
+    setTicker(position);
     setActiveTab(tab);
     setArchive(false);
     window.scrollTo(0, 0);
@@ -97,10 +120,10 @@ export default function DashboardPage() {
           ) : (
             <>
               {activeTab !== "overview" && <div className="record-head">
-                <h1>{activeTab==="scanner"?"Market scanner":"Paper ledger"}</h1>
+                <h1>{activeTab==="scanner"?"Markets":"Positions"}</h1>
                 <div className="account-tabs" role="group" aria-label="Paper account">
-                  {strategies.map(s=><button key={s} aria-pressed={!archive && strategy===s}
-                    onClick={()=>{setStrategy(s);setArchive(false)}}>{labels[s]}</button>)}
+                  {strategies.map(s=><button key={s} data-strategy={s} aria-pressed={!archive && strategy===s}
+                    onClick={()=>{setStrategy(s);setArchive(false)}}><StrategyName id={s}>{labels[s]}</StrategyName></button>)}
                   {activeTab==="ledger" && <button aria-pressed={archive} onClick={()=>setArchive(true)}>Archive</button>}
                 </div>
               </div>}
@@ -113,7 +136,7 @@ export default function DashboardPage() {
                   {!report && !error && <p role="status">Loading paper accounts…</p>}
                   {report && <>
                     <div className="text-xs text-[var(--ink-secondary)] [&:not(:empty)]:mb-3" role="status">
-                      {running || starting ? "Checking positions, stops and new entries for all three accounts… " : ""}
+                      {running || starting ? "Scanning… " : ""}
                       {activeTab !== "overview" && !snapshot && "No scans yet"}
                       {report.last_scan?.meta?.warnings?.map(warning => (
                         <p key={warning} className="mt-2 text-[var(--negative)]">{warning}</p>
@@ -124,11 +147,11 @@ export default function DashboardPage() {
                     </div>
                     {activeTab === "overview" && <AccountDesk report={report} strategy={strategy}
                       trades={trades} select={setStrategy} navigate={navigate} />}
-                    {activeTab === "scanner" && <AccountScanner key={strategy} strategy={strategy}
+                    {activeTab === "scanner" && <AccountScanner selected={ticker} select={expand} openTrade={id=>navigate("ledger",id)}
                       report={report} decisions={decisions} trades={trades} />}
-                    {activeTab === "ledger" && <AccountLedger key={strategy} strategy={strategy} trades={trades} report={report} />}
+                    {activeTab === "ledger" && <AccountLedger selected={ticker} select={expand} strategy={strategy} trades={trades} report={report} />}
                   </>}
-                  {activeTab !== "overview" && report && <div className="record-footer"><span>Last scan {timestamp(snapshot ?? null)} · {report.cadence}</span><ReadingGuide key={activeTab} tab={activeTab}/></div>}
+                  {activeTab !== "overview" && report && <div className="record-footer"><span>Updated {timestamp(snapshot ?? null)}</span><ReadingGuide key={activeTab} tab={activeTab}/></div>}
                 </>
               )}
             </>

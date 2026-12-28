@@ -1,5 +1,6 @@
 "use client";
 
+import { StrategyName, strategyInk } from "./StrategyName";
 import { useState } from "react";
 import { Grid } from "./Tearsheets";
 
@@ -30,7 +31,7 @@ const range = (v:number[]|null) => v?.length ? v.map(n=>fixed(n,1)).join(" to ")
 const money = (v:number) => v.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
 const panel = "min-w-0 rounded-lg bg-[var(--surface)] p-4";
 const hint = "mt-2 text-[13px] leading-relaxed text-[var(--ink-secondary)]";
-const colors = ["#00A746","#3779ec","#8894a5"];
+
 
 function Pick<T extends string|number>({title,options,value,change,unit=""}:{
   title:string;options:readonly T[];value:T;change:(v:T)=>void;unit?:string;
@@ -45,11 +46,11 @@ function Pick<T extends string|number>({title,options,value,change,unit=""}:{
 function Balances({rows}:{rows:(Replay|Size)[]}) {
   const scale = Math.max(1,...rows.map(x=>Math.abs(x.return_pct)));
   return <div className="grid gap-2 sm:grid-cols-3">
-    {rows.map((x,i)=><div key={x.strategy} className={panel}>
-      <div className="flex justify-between text-sm"><span>{label(x.strategy)}</span><span>{x.films} films</span></div>
+    {rows.map(x=><div key={x.strategy} className={panel}>
+      <div className="flex justify-between text-sm"><StrategyName id={x.strategy}>{label(x.strategy)}</StrategyName><span>{x.films} films</span></div>
       <div className="my-2 flex flex-wrap items-baseline gap-2 text-2xl font-medium">{money(10000+x.net_pnl)}
         <span className="text-sm">{pct(x.return_pct)}</span></div>
-      <div className="h-1.5 rounded bg-[var(--border)]"><div className="h-full rounded" style={{width:Math.abs(x.return_pct)*100/scale+"%",background:x.return_pct<0?"#ef5339":colors[i]}}/></div>
+      <div className="h-1.5 rounded bg-[var(--border)]"><div className="h-full rounded" style={{width:Math.abs(x.return_pct)*100/scale+"%",background:x.return_pct<0?"var(--negative)":strategyInk[x.strategy]}}/></div>
       <div className={hint}>Daily Sharpe {fixed("sharpe" in x?x.sharpe:x.mid_sharpe)} · Drawdown {pct("sharpe" in x?x.max_dd_pct:x.mid_dd_pct)}</div>
     </div>)}
   </div>;
@@ -95,7 +96,7 @@ function Sizes({rows}:{rows:Size[]}) {
     <section className={panel}><h3>What changes with more strikes?</h3>
       <Grid headers={["Strategy","Up to","Films","Orders","Peak exposure","Return","CAGR","Max drawdown","Sharpe"]}
         rows={rules.flatMap(k=>matched.filter(x=>x.strategy===k).map(x=>[label(k),x.strikes,x.films,x.n_trades,pct(x.peak_exposure_pct),pct(x.return_pct),pct(x.cagr_pct),pct(x.max_dd_pct),fixed(x.sharpe)]))}/>
-      <p className={hint}>All strikes share one film budget. A2 uses a flat stake. ML stakes depend on the forecast. The portfolio cap limits capital committed at entry. No borrowing.</p>
+      <p className={hint}>One budget per film. A2 uses fixed stakes. Model stakes vary with the forecast. No borrowing.</p>
     </section>
   </>;
 }
@@ -135,7 +136,7 @@ export function RiskStudy({report}:{report:RiskReport}) {
   return <div className="grid min-w-0 gap-4 tabular-nums">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <Pick title="$10,000 each" options={["Calibration","Position sizing","Stress tests"]} value={view} change={setView}/>
-      <span className="text-xs text-[var(--ink-secondary)]">Historical sensitivity · {report.run_id}</span>
+      <span className="text-xs text-[var(--ink-secondary)]" title={report.run_id}>Historical</span>
     </div>
     {view==="Calibration"?<Forecasts data={report.calibration}/>:view==="Position sizing"?<Sizes rows={report.sizing.rows}/>:<Stress data={report.stress} fills={report.fills}/>}
   </div>;

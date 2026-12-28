@@ -3,7 +3,7 @@ import type { ActiveTab } from "./TopNav";
 const notes = {
   overview: [
     ["Account value", "Cash plus the latest bids for open positions. A missing bid leaves the previous mark in place, or the entry price if no bid exists."],
-    ["Order size", "Green shows how much of each paper order the entry quote covered. Stripes show the excess or a missing quote size."],
+    ["Order size", "Paper orders assume full fills. Green shows how much of each paper order the entry quote covered. Stripes show the excess or a missing quote size."],
     ["Allocation", "Each account starts with $10,000 and risks up to 3% per film. The two strikes share that budget."],
     ["Monitoring", "Scan Kalshi checks all accounts for entries, stops and settlements. Between scans, open positions keep their last recorded values."],
   ],
@@ -31,7 +31,7 @@ const notes = {
 
 export function ReadingGuide({ tab }: { tab: ActiveTab }) {
   return <details className="reading-guide">
-    <summary>How to read this view</summary>
+    <summary>Guide</summary>
     <p>For a film with a 70% threshold, YES wins above 70%. NO wins at 70% or below.
       A winning 60¢ contract earns 40¢ before fees. A losing one costs 60¢.</p>
     <dl>{notes[tab].map(([term, meaning])=><div key={term}><dt>{term}</dt><dd>{meaning}</dd></div>)}</dl>

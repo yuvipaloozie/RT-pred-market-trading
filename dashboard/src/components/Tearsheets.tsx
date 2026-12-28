@@ -1,5 +1,7 @@
 "use client";
 
+import { StrategyName, strategyInk } from "./StrategyName";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { fmtUsd, fmtSignedUsd } from "../lib/format";
@@ -86,7 +88,7 @@ function Trend({data, lines, dollars=false}: {
           <Tooltip contentStyle={{background:"var(--surface)",borderRadius:8}} itemStyle={{color:"var(--ink)"}}
             formatter={v=>dollars?fmtUsd(Number(v)):String(v)}/>
           {lines.map(([key,name,color],i) => <Line key={key} name={name} dataKey={key} stroke={color}
-            strokeWidth={i===lines.length-1?2:1.5} dot={false} isAnimationActive={false}/>)}
+            strokeDasharray={i===0?"2 4":i===1?"6 4":undefined} strokeWidth={i===lines.length-1?2:1.5} dot={false} isAnimationActive={false}/>)}
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -100,21 +102,20 @@ function Calendar({marks,rule}: {marks: TearsheetsReport["marks"];rule: Rule}) {
     [label,format(metrics.mid[key]),format(metrics.bid[key]),format(metrics.settled[key])];
   return <div className={columns}>
     <div className={panel}>
-      <h2 className="text-lg font-medium">Daily portfolio value</h2>
+      <h2 className="text-lg font-medium">Account value</h2>
       <Trend dollars data={series} lines={[["settled","Settlement only","var(--ink-muted)"],
-        ["bid","Bid","var(--variant-blue)"],["mid","Midpoint","var(--positive)"]]}/>
-      <p className={hint}>Quotes up to 24 hours old covered {pct(coverage.fresh_pct)} of {coverage.leg_days.toLocaleString()} open position days.
-        {" "}{coverage.stale} used a stale mark and {coverage.fallback} used entry price.</p>
+        ["bid","Bid","var(--ink)"],["mid","Midpoint",strategyInk[rule]]]}/>
+      <p className={hint}>{pct(coverage.fresh_pct)} fresh quotes · {coverage.stale} stale · {coverage.fallback} at cost</p>
     </div>
     <div className={panel}>
-      <h2 className="text-lg font-medium">Risk by valuation method</h2>
+      <h2 className="text-lg font-medium">Risk & return</h2>
       <Grid headers={["","Mid","Bid","Settled"]} rows={[
         row("Total return","return_pct",pct),row("Annual growth","cagr_pct",pct),row("Annual volatility","vol_pct",pct),row("Avg. committed","avg_exposure_pct",pct),
         row("Sharpe · daily","sharpe"),row("Sharpe · weekly","weekly_sharpe"),
         row("Sortino","sortino"),row("Calmar","calmar"),row("Max drawdown","max_dd_pct",pct),
         row("Worst day","worst_day_pct",pct),row("Best day","best_day_pct",pct),
       ]}/>
-      <p className={hint}>The midpoint values open trades halfway between quotes. The bid estimates sale value before exit fees. Settlement carries trades at cost. Both Sharpe ratios include quiet periods and are annualized.</p>
+      <p className={hint}>Annualized Sharpe includes inactive periods.</p>
     </div>
   </div>;
 }
@@ -139,7 +140,7 @@ function EventsSheet({report,rule}:{report:TearsheetsReport;rule:Rule}) {
     </div>
     <div className={panel}>
       <h2 className="text-lg font-medium">Did buying YES help?</h2>
-      <p className={hint}>S3-2 checks each side at its own ask. A trade needs at least 3¢ of estimated edge after fees. The model ranks candidates by expected return on cost.</p>
+      <p className={hint}>S3-2 ranks both sides by return on cost. Minimum edge after fees is 3¢.</p>
       <Grid headers={["S3-2","Orders","Est. edge","Realized","Profit"]} rows={[
         ["NO",both.legs-c.yes_legs,cents(c.no_est_cents),cents(c.no_real_cents),fmtSignedUsd(c.no_pnl)],
         ["YES",c.yes_legs,cents(c.yes_est_cents),cents(c.yes_real_cents),fmtSignedUsd(c.yes_pnl)],
@@ -166,14 +167,14 @@ function FrequencySheet({frequency,rule}:{frequency:TearsheetsReport["frequency"
     <div className={panel}>
       <h2 className="text-lg font-medium">Trailing 52 weeks</h2>
       <Trend data={rolling} lines={[["listings","New markets","var(--ink-muted)"],
-        ["opportunities","Eligible films","var(--variant-blue)"],["films","Traded films","var(--positive)"]]}/>
+        ["opportunities","Eligible films","var(--variant-blue)"],["films","Traded films",strategyInk[rule]]]}/>
       <Grid headers={["Year","Listed","Eligible","Traded","Net / eligible","ROI"]}
         rows={annual.map(x=>[x.year,x.listings,...stats(x)])}/>
       <p className={hint}>Each film market counts once at opening. Eligible films are grouped by their first scan and credited with eventual profit, even if settlement came later. First and last years are partial.</p>
     </div>
     <div className={panel}>
-      <h2 className="text-lg font-medium">Does the edge hold in busy markets?</h2>
-      <p className={hint}>A busy period had more than {frequency.median_listings} other film listings in the previous 28 days. Skipped opportunities count as zero profit. ROI divides profit by dollars risked, including fees.</p>
+      <h2 className="text-lg font-medium">Busy vs quiet markets</h2>
+      <p className={hint}>Busy = over {frequency.median_listings} listings in 28 days. Skips earn $0. ROI includes fees.</p>
       <Grid headers={["Period","Eligible","Traded","Net / eligible","ROI"]}
         rows={[["Quiet",...stats(low)],["Busy",...stats(high)]]}/>
       <p className={hint}>Busy periods earned {fmtSignedUsd(high.per_opportunity)} per eligible film. The 95% interval runs from {interval(frequency.strategies[rule].busy_per_opportunity_ci)}.</p>
@@ -191,28 +192,33 @@ const sheets = ["Per film","Calendar","Frequency"] as const;
 export function Tearsheets({report}:{report:TearsheetsReport}) {
   const [rule,setRule]=useState<Rule>("A2");
   const [sheet,setSheet]=useState<typeof sheets[number]>("Calendar");
-  return <section className="space-y-4 tabular-nums">
+  return <Tabs className="report-tabs" value={sheet} onValueChange={v=>setSheet(v as typeof sheet)}>
     <div className="record-head">
-      <h1>Strategy tearsheets</h1>
-      <div className="account-tabs" role="group" aria-label="Analysis">
-        {sheets.map(x=><button type="button" key={x} aria-pressed={x===sheet} onClick={()=>setSheet(x)}>{x}</button>)}
-      </div>
+      <h1>Historical P&amp;L</h1>
+      <TabsList aria-label="Analysis" className="sheet-switch">
+        {sheets.map(x=><TabsTrigger key={x} value={x}>{x}</TabsTrigger>)}
+      </TabsList>
     </div>
-    <div className="grid grid-cols-3 gap-1.5 sm:gap-2" role="group" aria-label="Historical strategy">
-      {keys.map(k=>{
-        const e=report.events[k];
-        return <button key={k} aria-pressed={rule===k} type="button" onClick={()=>setRule(k)}
-          className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-[var(--surface)] px-2 py-2 text-left text-xs sm:px-4 sm:py-3 sm:text-sm hover:bg-[var(--surface-hover)] aria-pressed:bg-[var(--lime)] aria-pressed:text-[#091606]">
-          <b className="font-semibold">{k}</b><span className="font-semibold sm:text-lg">{fmtSignedUsd(e.net_pnl)}</span>
-          <span className="hidden w-full text-[13px] md:block">{rules[k]}</span>
-        </button>;
-      })}
+    <div className="strategy-strip" role="group" aria-label="Historical strategy">
+      {keys.map(k=><button key={k} data-strategy={k} aria-pressed={rule===k}
+        title={rules[k]} type="button" onClick={()=>setRule(k)}>
+        <StrategyName id={k}>{k}</StrategyName>
+        <strong>{fmtSignedUsd(report.events[k].net_pnl)}</strong>
+      </button>)}
     </div>
-    <p className="text-[13px] text-[var(--ink-secondary)]"><span className="block md:hidden">{rule} · {rules[rule]}</span>Net profit on $10,000 each · {report.marks.start} to {report.marks.end} · Full simulated fills · 3% cap per film</p>
-    {sheet==="Calendar" && <Calendar marks={report.marks} rule={rule}/>}
-    {sheet==="Per film" && <EventsSheet report={report} rule={rule}/>}
-    {sheet==="Frequency" && <FrequencySheet frequency={report.frequency} rule={rule}/>}
-    <p className={hint}>Historical replay {report.run_id} · The first qualifying daily scan occurs 14 to 5 days before close. Past review counts and actual fill sizes are unverified.</p>
-  </section>;
+    <div className="report-context">
+      <span>$10k each · 3% per film · Full fills assumed</span>
+      <span>{report.marks.start} – {report.marks.end}</span>
+    </div>
+    <TabsContent value="Calendar"><Calendar marks={report.marks} rule={rule}/></TabsContent>
+    <TabsContent value="Per film"><EventsSheet report={report} rule={rule}/></TabsContent>
+    <TabsContent value="Frequency"><FrequencySheet frequency={report.frequency} rule={rule}/></TabsContent>
+    <details className="reading-guide">
+      <summary>Rules &amp; assumptions</summary>
+      <dl>{keys.map(k=><div key={k}><dt><StrategyName id={k}>{k}</StrategyName></dt><dd>{rules[k]}</dd></div>)}</dl>
+      <p>First eligible daily scan, 14 to 5 days before close. Review counts and fill sizes are unverified.</p>
+      <p>Mid uses the quote midpoint. Bid excludes sale fees. Settled carries positions at cost.
+        Quotes within 24 hours count as fresh. Run {report.run_id}.</p>
+    </details>
+  </Tabs>;
 }
-

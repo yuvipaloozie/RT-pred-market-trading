@@ -1,4 +1,5 @@
-import { ArrowUpRight, Layers, Radar, Ticket as TicketIcon } from "lucide-react";
+import { StrategyName, strategyInk } from "./StrategyName";
+import { ArrowUpRight, ChevronRight, Layers, Radar, Ticket as TicketIcon } from "lucide-react";
 import { CartesianGrid, LineChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ReadingGuide } from "./ReadingGuide";
 import { depthWarning, labels, rules, strategies, latestDecisions, type PaperReport, type Strategy, type Ticket } from "../lib/paperAccounts";
@@ -12,7 +13,7 @@ function Money({value}: {value: number}) {
 
 export function AccountDesk({ report, strategy, trades, select, navigate }: {
   report: PaperReport; strategy: Strategy; trades: Ticket[];
-  select: (strategy: Strategy) => void; navigate: (tab: ActiveTab) => void;
+  select: (strategy: Strategy) => void; navigate: (tab: ActiveTab, ticker?: string) => void;
 }) {
   const account = report.accounts[strategy];
   const decisions = latestDecisions(report, strategy);
@@ -34,7 +35,7 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
   }));
   const overlap = points.length > 0 && points.every(p=>strategies.every(k=>p[k]===p[strategy]));
   const lines = strategies.map((k,i)=>({k,i})).sort((a,b)=>Number(a.k===strategy)-Number(b.k===strategy));
-  const palette = ["var(--ink)", "var(--plot-green)", "var(--plot-blue)"];
+  const palette = strategies.map(k=>strategyInk[k]);
   const pct = account.equity ? account.locked/account.equity*100 : 0;
   const totals = [
     ["Cash",fmtUsd(account.cash),"Available to trade"],
@@ -44,7 +45,7 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
   return <div className="paper">
     <section className="balance">
       <div className="row">
-        <h1>{labels[strategy]}</h1>
+        <h1><StrategyName id={strategy}>{labels[strategy]}</StrategyName></h1>
         <span className="text-xs text-[var(--ink-secondary)]">Paper balance</span>
       </div>
       <div className="money-line">
@@ -71,18 +72,18 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
           </LineChart>
         </ResponsiveContainer>}
       </div>
-      {!overlap && <div className="equity-key">{strategies.map((k,i)=><button key={k} aria-pressed={strategy===k} onClick={()=>select(k)}>
-        <i style={{background:palette[i]}}/>{labels[k]}</button>)}</div>}
-      {overlap && <p className="mt-2 text-xs text-[var(--ink-secondary)]">All three accounts overlap.</p>}
+      {!overlap && <div className="equity-key">{strategies.map(k=><button key={k} aria-pressed={strategy===k} onClick={()=>select(k)}>
+        <StrategyName id={k}>{labels[k]}</StrategyName></button>)}</div>}
+      {overlap && <p className="mt-2 text-xs text-[var(--ink-secondary)]">Same value across all accounts</p>}
     </section>
     <section className="compare">
       <div className="row"><h2>Paper accounts</h2><button className="action" onClick={()=>navigate("history")}>Backtest <ArrowUpRight size={16}/></button></div>
       <div className="choices" role="group" aria-label="Select paper account">
         {strategies.map(k=>{
           const a=report.accounts[k];
-          return <button key={k} title={rules[k]} aria-pressed={strategy===k} onClick={()=>select(k)}>
-            <span className="row"><b>{labels[k]}</b></span>
-            <small>{k==="A2"?"Hold to settlement":k==="S3-NO"?"½ Kelly · 60% stop":"3% per film · 60% stop"}</small>
+          return <button key={k} data-strategy={k} title={rules[k]} aria-pressed={strategy===k} onClick={()=>select(k)}>
+            <span className="row"><b><StrategyName id={k}>{labels[k]}</StrategyName></b></span>
+            <small>{k==="A2"?"Hold":k==="S3-NO"?"½ Kelly · 60% stop":"60% stop"}</small>
             <strong><Money value={a.equity}/></strong>
             <span className="row"><span>{a.open_trades} open</span><b>{fmtSignedUsd(a.net_pnl)}</b></span>
           </button>;
@@ -100,9 +101,9 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
       </div>}
     </section>
     <section className="depth">
-      <div className="row"><h2>Entry liquidity</h2><span>{thin>0 && thin+" above quote"}{thin>0 && unknown>0 && " · "}{unknown>0 && unknown+" unknown"}</span></div>
+      <div className="row"><h2>Entry fills</h2><span>{thin>0 && thin+" above quote"}{thin>0 && unknown>0 && " · "}{unknown>0 && unknown+" unknown"}</span></div>
       {held.length ? <div className="fill-list">{held.map(t=>
-        <div key={t.ticker} title={depthWarning(t)}>
+        <button key={t.ticker} title={depthWarning(t)} onClick={()=>navigate("ledger",t.ticker)}>
           <div className="row">
             <b>{t.title} · {t.strike}%</b>
             <span>{t.qty.toLocaleString()} bought · {t.depth?t.depth.toLocaleString()+" quoted":"size unknown"}</span>
@@ -110,9 +111,9 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
           <div className="fill-track" aria-hidden="true">
             <div style={{width:Math.min(100,(t.depth??0)/t.qty*100)+"%"}}/>
           </div>
-        </div>)}</div>:<p>No open positions</p>}
-      <div className="totals">{totals.map(([key,value,description])=><div key={key}>{key}<strong>{value}</strong>
-        <small>{description}</small>
+        </button>)}</div>:<p>No open positions</p>}
+      <div className="totals">{totals.map(([key,value,description])=><div key={key} title={description}>{key}<strong>{value}</strong>
+
       </div>)}</div>
     </section>
     <section className="activity">
@@ -130,21 +131,21 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
         </div>
       </div>
       <div className="orders">
-        <div className="row"><h2>Open positions</h2><button className="action" onClick={()=>navigate("ledger")}>View all</button></div>
+        <div className="row"><h2>Positions</h2><button className="action" onClick={()=>navigate("ledger")}>Ledger</button></div>
         {held.length===0 && <p>No open positions</p>}
-        {held.slice(0,6).map(t=><div className="order" key={t.ticker}>
+        {held.slice(0,6).map(t=><button className="order" key={t.ticker} onClick={()=>navigate("ledger",t.ticker)}>
           <span className="ticket"><TicketIcon size={19}/></span>
           <div><b>{t.title}</b><small>NO ≤ {t.strike}% · {t.qty} contracts</small></div>
           <div><b>{fmtSignedUsd(t.unrealized_pnl)}</b><small className={t.trigger_ts || t.mark_stale?"warn":""} title={depthWarning(t)}>
             {t.trigger_ts?"Stop pending":!t.mark_ts || t.mark==null?"No bid":t.mark_stale?"Stale bid":"Bid "+Math.round(t.mark*100)+"¢"}</small></div>
-        </div>)}
-        <p>{held.length>6 && "6 of "+held.length+" · "}Paper orders assume full fills.</p>
+          <ChevronRight size={16} aria-hidden="true"/>
+        </button>)}
       </div>
     </section>
     <footer>
-      <div>{rules[strategy]} {account.settled_films>0 && (account.film_wins+"/"+account.settled_films+" films profitable · "+account.max_dd_pct.toFixed(2)+"% drawdown")}</div>
+      <div>{account.settled_films>0 && (account.film_wins+"/"+account.settled_films+" films profitable · "+account.max_dd_pct.toFixed(2)+"% drawdown")}</div>
       <ReadingGuide tab="overview"/>
-      <span>Since {report.started_ts?new Date(report.started_ts*1000).toLocaleDateString():"first scan"} · Stops update only on a scan</span>
+      <span>Since {report.started_ts?new Date(report.started_ts*1000).toLocaleDateString():"first scan"} · Stops on scan</span>
     </footer>
   </div>;
 }

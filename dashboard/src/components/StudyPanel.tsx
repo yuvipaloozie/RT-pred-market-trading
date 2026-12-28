@@ -15,7 +15,7 @@ import { ReadingGuide } from "./ReadingGuide";
 import type { ResearchSummary } from "../lib/types";
 
 const studies = {
-  tearsheets: "Strategy tearsheets",
+  tearsheets: "Performance",
   exits: "Early exits and capital recycling",
   risk: "Calibration, sizing and stress tests",
   early: "Predicting overpriced YES contracts",
@@ -34,7 +34,7 @@ export function StudyPanel({ selected, onChange }: { selected: Study; onChange: 
   const main = ["tearsheets", "exits", "risk"] as const;
   const earlier = ["early", "overlays", "dynamic", "sizing", "veto", "variants", "research"] as const;
   const labels: Record<Study, string> = {
-    tearsheets: "Performance", exits: "Exits", risk: "Calibration & risk",
+    tearsheets: "Performance", exits: "Exits", risk: "Risk",
     early: "YES pricing", overlays: "ML sizing", dynamic: "Daily entry",
     sizing: "Fixed sizing", veto: "Model veto", variants: "NO rules", research: "Trade history",
   };
@@ -48,7 +48,7 @@ export function StudyPanel({ selected, onChange }: { selected: Study; onChange: 
         <div className="study-tabs flex flex-wrap gap-1" role="group" aria-label="Backtest study">
           {main.map(button)}
           <button type="button" aria-controls="earlier" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
-            Earlier studies{!expanded && earlier.some(k=>k===selected) && " · "+labels[selected]} {expanded?"−":"+"}
+            More{!expanded && earlier.some(k=>k===selected) && " · "+labels[selected]} {expanded?"−":"+"}
           </button>
           <div id="earlier" className="basis-full" hidden={!expanded}>{earlier.map(button)}</div>
         </div>

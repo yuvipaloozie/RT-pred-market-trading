@@ -1,5 +1,6 @@
 "use client";
 
+import { StrategyName } from "./StrategyName";
 import { useState } from "react";
 import { fmtSignedUsd, fmtUsd } from "../lib/format";
 import { Grid } from "./Tearsheets";
@@ -76,7 +77,7 @@ function Evidence({diagnostic, split}: {diagnostic: Diagnostic; split: string}) 
       ["95% range per film", d.ci95.map(x => fmtSignedUsd(x)).join(" to ")],
       ["Adjusted p-value", d.p_holm?.toFixed(4) ?? "—"],
     ]}/>
-    <p className={hint}>We resample 28-day blocks and adjust the tests for comparing multiple exits. Both periods were used in research.</p>
+    <p className={hint}>28-day blocks · Adjusted for multiple exits · Both periods used in research</p>
   </section>;
 }
 
@@ -102,7 +103,7 @@ export function ExitStudy({report}: {report: ExitReport}) {
 
   return <div className="grid min-w-0 gap-3 tabular-nums">
     <div className="record-head">
-      <h1>Early exits</h1>
+      <h1>Exit rules</h1>
       <span className="text-[13px] text-[var(--ink-secondary)]">{fmtUsd(report.capital,0)} each · Same entry signals · Daily marks</span>
     </div>
 
@@ -117,9 +118,9 @@ export function ExitStudy({report}: {report: ExitReport}) {
     <div className="grid grid-cols-3 gap-1.5 sm:gap-3" role="group" aria-label="Exit comparison strategy">
       {strategies.map(s => {
         const x = report.rows.find(r => r.strategy === s && r.scenario === "base" && r.rule === rule)!;
-        return <button key={s} type="button" aria-pressed={s===strategy} onClick={() => setStrategy(s)}
+        return <button key={s} data-strategy={s} type="button" aria-pressed={s===strategy} onClick={() => setStrategy(s)}
           className="min-w-0 rounded-lg bg-[var(--surface)] p-2 text-left text-xs hover:bg-[var(--surface-hover)] aria-pressed:bg-[var(--lime)] aria-pressed:text-[#091606] sm:p-4 sm:text-sm">
-          <span className="font-medium">{name(s)}</span>
+          <span className="font-medium"><StrategyName id={s}>{name(s)}</StrategyName></span>
           <span className="my-1 block text-base font-semibold sm:text-2xl">{pct(x.return_pct)}</span>
           <span className="block">{fmtSignedUsd(x.delta,0)} vs hold</span>
           <span className="mt-1 hidden sm:block">Sharpe {fixed(x.sharpe)} · Drawdown {pct(x.max_dd_pct)}</span>
@@ -132,7 +133,6 @@ export function ExitStudy({report}: {report: ExitReport}) {
         <h2 className={title}>{name(strategy)} · Change in profit vs hold</h2>
         <p className={hint}>{family.note}</p>
         <DeltaChart options={chart} selected={rule} onChange={setRule}/>
-        <p className={hint}>Choose a row to compare all three accounts with recycled cash.</p>
       </section>
       <section className={panel}>
         <h2 className={title}>{label} · {name(strategy)}</h2>
@@ -149,7 +149,7 @@ export function ExitStudy({report}: {report: ExitReport}) {
             <dd className="text-base font-medium sm:text-xl">{v}</dd>
           </div>)}
         </dl>
-        <p className={hint}>Recycling puts sale proceeds back into cash. Realized gains and losses change later order sizes.</p>
+        <p className={hint}>Sales fund later entries. Gains and losses change position sizes.</p>
       </section>
     </div>
 
@@ -157,7 +157,7 @@ export function ExitStudy({report}: {report: ExitReport}) {
       <h2 className={title}>Hold or sell · {name(strategy)} · {label}</h2>
       <Grid headers={["Sizing", "Ending value", "Return", "Sharpe", "Max drawdown", "Days held", "Dollar-days"]}
         rows={[metrics("Hold to settlement",hold),metrics("Exit · fixed sizes",frozen),metrics("Exit · recycle",base)]}/>
-      <p className={hint}>Days held averages across contracts. Dollar-days measure how much cash trades tied up and for how long.</p>
+      <p className={hint}>Dollar-days = capital tied up × days held.</p>
     </section>
     <div className="grid min-w-0 gap-3 xl:grid-cols-[1.3fr_1fr]">
       <section className={panel}>
