@@ -146,9 +146,11 @@ def _history():
 
 
 @lru_cache(maxsize=32)
-def _film_fit(h, cutoff):
+def _film_fit(h, cutoff, original_order=False):
     raw, revisions, production = _history()
-    day = raw[raw.horizon_days==h].sort_values("entry_ts").drop_duplicates("event_id")
+    # The ongoing three-account paper cohort retains its original fitting order.
+    order = "entry_ts" if original_order else ["entry_ts", "event_id"]
+    day = raw[raw.horizon_days==h].sort_values(order).drop_duplicates("event_id")
     rows = []
     for r in day[day.label_ts<=cutoff].itertuples():
         rows.append(dict(**dyn.film.features(r.title,r.entry_ts,revisions.get(r.movie_id),production.get(r.movie_id)),
@@ -157,7 +159,7 @@ def _film_fit(h, cutoff):
     return dyn.film.fit(pd.DataFrame(rows),dyn.film.FEATURES)
 
 
-def _s3(panel, rows, h, records):
+def _s3(panel, rows, h, records, *, original_order=False):
     first = rows[0]
     entry = first.entry_ts
     raw = _history()[0]
@@ -169,7 +171,7 @@ def _s3(panel, rows, h, records):
     last = int(prior.film_train_ts.max()) if previous_n else 0
     if len(past)>=10 and (not previous_n or len(past)-previous_n>=6):
         last = int(past.label_ts.max())
-    model = _film_fit(h,last) if last else None
+    model = _film_fit(h,last,original_order) if last else None
     features = dyn.film.features(first.title, entry, records.get(7), records.get(14))
     prior_mean = dyn.film.forecast(model,features,pd.DataFrame([vars(r) for r in rows]))["score"]
     market = dyn.p6.market_ladder_to_beta([(r.strike,r.mid_price) for r in rows]).mean_score

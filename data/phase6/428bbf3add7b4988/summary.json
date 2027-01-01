@@ -13,7 +13,7 @@
     "src/rt_quant/backtest/metrics.py": "dede4adacffd2f360cda0e9158e82db50ebb21fe178b225c8eb3b66ae3a00ba9",
     "data/phase6_extra_candles.jsonl": "60e6276faf5ce9563ab7ab5ed175f0ee61edb4fd1eb7284471333d739d0b0887"
   },
-  "generated_at": "2026-12-21T04:44:28.933594+00:00",
+  "generated_at": "2027-01-01T00:45:23.106281+00:00",
   "capital": 2500,
   "horizon": 7,
   "results": [

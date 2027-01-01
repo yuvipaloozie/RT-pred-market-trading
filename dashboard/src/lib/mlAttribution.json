@@ -24,16 +24,16 @@
       "label": "S3-NO Protected",
       "films": 89,
       "n_trades": 138,
-      "net_pnl": 7444.23,
-      "return_pct": 74.4423,
-      "sharpe": 1.816389706306396,
+      "net_pnl": 7443.64,
+      "return_pct": 74.4364,
+      "sharpe": 1.8162869300268152,
       "max_dd_pct": 9.342081965343585,
       "peak_exposure_pct": 16.566345758836874
     }
   ],
   "selection": 216.15,
-  "sizing": -16.45,
-  "total": 199.7,
+  "sizing": -17.04,
+  "total": 199.11,
   "skipped": 138.66,
   "shared": 77.49,
   "skipped_films": 19,
@@ -47,6 +47,6 @@
   "seed": 42,
   "draws": 10000,
   "block_days": 28,
-  "stop_run": "c13348030d0ddd9a",
-  "run_id": "ce639db1a9f33792"
+  "stop_run": "9b9cf0e9bb910d13",
+  "run_id": "41a6804157b61533"
 }

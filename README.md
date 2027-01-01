@@ -9,21 +9,21 @@ Do Kalshi traders overpay for YES before critics weigh in? Three paper accounts 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
 [![CI](https://img.shields.io/github/actions/workflow/status/yuvipaloozie/RT-pred-market-trading/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/yuvipaloozie/RT-pred-market-trading/actions/workflows/ci.yml)
 
-[Dashboard](http://127.0.0.1:3000) · [Notebooks](#seven-notebooks) · [Daily equity CSV](data/paper_rules_replay.csv) · [Setup](#run-locally)
+[Dashboard](http://127.0.0.1:3000) · [Notebooks](#research-pipelines) · [Daily equity CSV](data/paper_rules_replay.csv) · [Setup](#run-locally)
 
 ## Paper strategy tearsheet
 
 **Historical simulation · March 25, 2024 to December 7, 2026 · $10,000 each · 118 eligible films**
 
-These curves replay the three rules now in paper trading. The dashboard tracks new paper results separately.
+The [timing audit](research_guide.html#timing-audit) refit the historical model. The paper accounts retain their original calibration. At 100 contracts per entry, A2 Protected led with a 17.13% return.
 
 | Metric | 🟢 A2 Control | 🔵 A2 Protected | 🟣 S3-NO Protected |
 |---|---:|---:|---:|
 | Entry | NO nearest 50¢ | Same as control | Model-ranked NO |
 | Sizing | Fixed 3% | Fixed 3% | Half Kelly, 3% cap |
 | Exit | Settlement | 60% loss trigger | 60% loss trigger |
-| **Ending equity** | **$15,886.91** | **$17,244.53** | **$17,444.23** |
-| Net profit | $5,886.91 | $7,244.53 | $7,444.23 |
+| **Ending equity** | **$15,886.91** | **$17,244.53** | **$17,443.64** |
+| Net profit | $5,886.91 | $7,244.53 | $7,443.64 |
 | Total return | 58.87% | 72.45% | 74.44% |
 | Annualized growth | 18.66% | 22.32% | 22.84% |
 | Annualized volatility | 15.14% | 13.44% | 11.70% |
@@ -35,7 +35,7 @@ These curves replay the three rules now in paper trading. The dashboard tracks n
 
 ![Historical daily equity and drawdown for A2 Control, A2 Protected and S3-NO Protected](assets/paper_rules_replay.png)
 
-A2’s stop added **$1,357.62** over holding. S3-NO Protected earned another **$199.70** over A2 Protected.
+A2’s stop added **$1,357.62** over holding. S3-NO Protected earned another **$199.11** over A2 Protected.
 
 ### ML selection vs half Kelly
 
@@ -43,7 +43,7 @@ A2’s stop added **$1,357.62** over holding. S3-NO Protected earned another **$
 |---|---:|---:|---:|
 | A2 Protected · fixed 3% | $7,244.53 | Baseline | 1.566 |
 | S3-NO Fixed · same budget, model picks | $7,460.68 | +$216.15 | 1.818 |
-| S3-NO Protected · same picks, half Kelly | $7,444.23 | −$16.45 | 1.816 |
+| S3-NO Protected · same picks, half Kelly | $7,443.64 | −$17.04 | 1.816 |
 
 S3-NO Fixed is a backtest only. Skipping 19 films saved $138.66. Shared films added $77.49, including timing and compounding. Half Kelly changed 11 of 138 order sizes. The 95% block-bootstrap interval for selection and timing spans **−$2,665 to +$2,949**, so the advantage remains uncertain. [Results](dashboard/src/lib/mlAttribution.json) · [Replay](scripts/ml_attribution.py)
 
@@ -64,19 +64,31 @@ Historical review counts and available depth are incomplete. The live scanner re
 
 </details>
 
-## Seven notebooks
+## Research pipelines
+
+[Notebook index](notebooks/README.md) · [HTML reading guide](research_guide.html) · [Notebook style guide](notebooks/STYLE_GUIDE.md)
+
+| Pipeline | Reading order | Status |
+|---|---|---|
+| [Shared EDA](notebooks/00_shared_eda/eda_01_market_screen.ipynb) | EDA-01 → EDA-02 | Cross-market screening |
+| [Rotten Tomatoes](notebooks/01_rotten_tomatoes/rt_01_market_audit.ipynb) | RT-01 → RT-05 | Paper trading |
+| [Mentions](notebooks/02_mentions/00_submarket_eda/em_01_market_inventory.ipynb) | EM-01 → EM-02 → [MN-01](notebooks/02_mentions/01_combined_research/mn_01_market_audit.ipynb) → MN-05 | [Research only, all 2,332 planned histories collected](combined/README.md) |
+
+<details><summary>Findings from the original seven studies</summary>
 
 | Executed notebook | Main finding |
 |---|---|
-| [0 · Market audit](notebooks/phase0_rt_market_audit.ipynb) | YES won 12.19 percentage points less often than prices implied at 14 days. The gap narrowed near close across different samples. |
-| [0.5 · Other markets](notebooks/phase0_5_cross_vertical_screener.ipynb) | Earnings mentions showed a large gap across just eight weeks. |
-| [0.5b · Costs](notebooks/phase0_5b_companion_verticals_eda.ipynb) | The earnings estimate stayed positive after fees and 1¢ slippage. |
-| [1–2 · Score forecasts](notebooks/phase1_2_distributional_model.ipynb) | Combining film and market data came closest to market accuracy. |
-| [2b · Base rates](notebooks/phase2b_baserate_v2_research.ipynb) | The improved model cut absolute score error by 1.74 points but changed few trades. |
-| [3 · Validation](notebooks/phase3_trading_validation_stress_tests.ipynb) | Film features showed no clear forecast gain over calibrated prices. |
-| [6 · Portfolio replay](notebooks/phase6_independent_validation.ipynb) | A2 led the original settlement test. Sizing and stops changed the ranking. |
+| [0 · Market audit](notebooks/01_rotten_tomatoes/rt_01_market_audit.ipynb) | YES won 12.19 percentage points less often than prices implied at 14 days. The gap narrowed near close across different samples. |
+| [0.5 · Other markets](notebooks/00_shared_eda/eda_01_market_screen.ipynb) | Earnings mentions showed a large gap across just eight weeks. |
+| [0.5b · Costs](notebooks/00_shared_eda/eda_02_trading_costs.ipynb) | The earnings estimate stayed positive after fees and 1¢ slippage. |
+| [1–2 · Score forecasts](notebooks/01_rotten_tomatoes/rt_02_score_forecasts.ipynb) | Combining film and market data came closest to market accuracy. |
+| [2b · Base rates](notebooks/01_rotten_tomatoes/rt_03_base_rates.ipynb) | The improved model cut absolute score error by 1.74 points but changed few trades. |
+| [3 · Validation](notebooks/01_rotten_tomatoes/rt_04_trading_tests.ipynb) | Film features showed no clear forecast gain over calibrated prices. |
+| [6 · Portfolio replay](notebooks/01_rotten_tomatoes/rt_05_independent_validation.ipynb) | A2 led the original settlement test. Sizing and stops changed the ranking. |
 
-[HTML guide](research_guide.html) · [Data sources](data/README.md) · [Backfill](BECKER.md) · [Methods](PHASE6.md) · [Literature](literature/README.md)
+</details>
+
+[Data sources](data/README.md) · [Backfill](BECKER.md) · [Methods](PHASE6.md) · [Literature](literature/README.md)
 
 ## Run locally
 

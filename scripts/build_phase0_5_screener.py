@@ -13,8 +13,8 @@ Combines Rotten Tomatoes (data/kalshi_rt_candles.jsonl) with 7 newly collected K
 
 Outputs:
   - data/phase0_5_results.json
-  - notebooks/phase0_5_cross_vertical_screener.ipynb (executed live with 6 matplotlib PNGs)
-  - phase0_5_cross_vertical_screener.html (synced Robinhood-minimalist HTML tearsheet)
+  - notebooks/00_shared_eda/eda_01_market_screen.ipynb (executed live with 6 matplotlib PNGs)
+  - notebooks/00_shared_eda/eda_01_market_screen.html (synced Robinhood-minimalist HTML tearsheet)
 """
 import base64
 import html as _html
@@ -496,7 +496,7 @@ def execute_and_build():
         "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}, "language_info": {"name": "python", "version": "3.13"}},
         "cells": cells,
     }
-    nb_path = ROOT / "notebooks" / "phase0_5_cross_vertical_screener.ipynb"
+    nb_path = ROOT / "notebooks/00_shared_eda/eda_01_market_screen.ipynb"
     with open(nb_path, "w", encoding="utf-8") as f:
         json.dump(nb, f, indent=2)
 
@@ -574,9 +574,9 @@ def execute_and_build():
   </header>
   {''.join(sec_blocks)}
 </div></body></html>"""
-    with open(ROOT / "phase0_5_cross_vertical_screener.html", "w", encoding="utf-8") as f:
+    with open(ROOT / "notebooks/00_shared_eda/eda_01_market_screen.html", "w", encoding="utf-8") as f:
         f.write(html_page)
-    print("DONE: Wrote notebooks/phase0_5_cross_vertical_screener.ipynb & phase0_5_cross_vertical_screener.html")
+    print("DONE: Wrote notebooks/00_shared_eda/eda_01_market_screen.ipynb & notebooks/00_shared_eda/eda_01_market_screen.html")
 
 
 if __name__ == "__main__":

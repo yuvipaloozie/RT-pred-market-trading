@@ -1,0 +1,4 @@
+raw/
+processed/
+*.log
+__pycache__/

@@ -23,7 +23,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 root = Path.cwd().parent if Path.cwd().name == 'notebooks' else Path.cwd()
 sys.path.insert(0,str(root/'scripts'))
-import final_stops, stop_caps
+import final_stops, stop_caps, json
 stops = final_stops.load(root)
 print('Downside study',stops['run_id'])
 data = pd.DataFrame(stops['rows'])
@@ -57,10 +57,18 @@ fig.tight_layout()
     panel("limits", "Does the stop still help when capital is limited?",
         """Keep the 60% trigger fixed. Each row compares it with holding at the same sizing settings. A2 uses a flat 3% film budget. For the two ML rules, 15%, 25% and 50% describe the fraction of Kelly used before the same 3% film limit. Every account can buy up to two strikes.
 
+The first table checks the three $10,000 accounts. We ordered tied training examples by film and strike. Four S3-NO quantities changed. The same films and strikes qualified. A six-hour limit on quote age left no trades. Those zeros reflect missing coverage. A2 Protected led with a 100-contract entry limit. It also led after refitting with festival films included or with conflicting schedules excluded. The schedule row below filters entries only. The reading guide compares full refits.
+
 The 10% portfolio limit can delay or skip entries. A sale may release room for another film. The 100% limit permits all available cash without borrowing. The charts show how much the stop changed total return and drawdown at each limit.""",
         """
 caps=stop_caps.load(root)
 print('Portfolio limits',caps['run_id'])
+audit=json.loads((root/'data/rt_timing.json').read_bytes())
+assert audit['stop_run']==caps['run_id']
+print('Entry checks · return % on $10,000, unchanged forecasts and exit rules')
+print(pd.DataFrame({case:{name:(row['equity']-10000)/100 for name,row in accounts.items()}
+                    for case,accounts in audit['cases'].items()}).T.round(2).to_string())
+print('Hours limit the age of the entry quote. The size limit applies per entry.')
 accounts=pd.DataFrame(caps['rows'])
 accounts['setting']=[x.strategy+(' flat' if pd.isna(x.kelly_pct) else ' '+str(int(x.kelly_pct))+'%') for x in accounts.itertuples()]
 keys=['setting','portfolio_cap_pct']

@@ -1,4 +1,4 @@
-"""Build & execute the upgraded `notebooks/phase1_2_distributional_model.ipynb`
+"""Build & execute the upgraded `notebooks/01_rotten_tomatoes/rt_02_score_forecasts.ipynb`
 on the 1,574-film scaled PIT corpus with Regime A-first focus, 4-model base-rate
 PDF/CDF benchmark, T-14d..T-5d horizon sweep, PIT calibration, performance splits,
 edge friction waterfall, and 2,000-path Monte Carlo drawdown & alpha-decay stress tests.
@@ -790,7 +790,7 @@ plt.tight_layout(); plt.show()""",
         """---
 ## Handoff to Notebook 3 · Trading Validation & Industrial Quant Stress-Test Suite
 
-All strictly out-of-sample predictions (`oos_movies.parquet`, `oos_contracts.parquet`) produced and audited in this notebook feed directly into **Notebook 3 (`notebooks/phase3_trading_validation_stress_tests.ipynb` / `phase3_trading_validation_stress_tests.html`)**, which validates live trading execution across:
+All strictly out-of-sample predictions (`oos_movies.parquet`, `oos_contracts.parquet`) produced and audited in this notebook feed directly into **Notebook 3 (`notebooks/01_rotten_tomatoes/rt_04_trading_tests.ipynb` / `notebooks/01_rotten_tomatoes/rt_04_trading_tests.html`)**, which validates live trading execution across:
 * Multi-Horizon Entry Proof (`T-14d → T-5d`) & Market-Neutral Equity Benchmarks (`5%` T-Bill Hurdle + Blind Short-YES Beta)
 * Execution Friction Waterfall & Adverse-Slippage Breakeven Curve (`+0¢ → +8¢`)
 * Granular Regime Splits (`2024/2025/2026`, Price Zone, YES/NO Side, Franchise vs. Original)
@@ -869,7 +869,7 @@ def execute_and_build() -> None:
         "nbformat": 4,
         "nbformat_minor": 5,
     }
-    out_path = ROOT / "notebooks" / "phase1_2_distributional_model.ipynb"
+    out_path = ROOT / "notebooks/01_rotten_tomatoes/rt_02_score_forecasts.ipynb"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(nb, indent=1), encoding="utf-8")
     n_imgs = sum(

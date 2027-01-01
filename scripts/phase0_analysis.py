@@ -2,8 +2,8 @@
 Phase 0: Comprehensive Statistical Audit of Kalshi Rotten Tomatoes Prediction Markets
 Pure Python 3.13 implementation (zero external dependencies) — outputs:
   1. data/phase0_results.json (full structured statistical metrics & chart series)
-  2. phase0_rt_market_audit.ipynb (standard Jupyter notebook with embedded outputs & SVG charts)
-  3. phase0_rt_market_audit.html (standalone rendered notebook view for the side browser pane)
+  2. notebooks/01_rotten_tomatoes/rt_01_market_audit.ipynb (standard Jupyter notebook with embedded outputs & SVG charts)
+  3. notebooks/01_rotten_tomatoes/rt_01_market_audit.html (standalone rendered notebook view for the side browser pane)
 """
 import json
 import math

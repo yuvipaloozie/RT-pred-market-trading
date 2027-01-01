@@ -4,8 +4,8 @@ Build & execute Phase 0.5b — Companion Verticals Institutional Deep Audit
 (~80% of Phase 0 RT Audit depth across Earnings Mentions, Media/Speech Mentions, and Awards).
 
 Outputs:
-  - notebooks/phase0_5b_companion_verticals_eda.ipynb
-  - phase0_5b_companion_verticals_eda.html
+  - notebooks/00_shared_eda/eda_02_trading_costs.ipynb
+  - notebooks/00_shared_eda/eda_02_trading_costs.html
   - data/phase0_5b_results.json
   - <artifact_dir>/phase0_5b_plots/p05b_01..09.png
 """
@@ -22,8 +22,8 @@ if os.path.isdir(PYLIBS) and PYLIBS not in sys.path:
 
 import nbformat
 
-NB_PATH = os.path.join(ROOT, "notebooks", "phase0_5b_companion_verticals_eda.ipynb")
-HTML_PATH = os.path.join(ROOT, "phase0_5b_companion_verticals_eda.html")
+NB_PATH = os.path.join(ROOT, "notebooks/00_shared_eda/eda_02_trading_costs.ipynb")
+HTML_PATH = os.path.join(ROOT, "notebooks/00_shared_eda/eda_02_trading_costs.html")
 ARTIFACT_PLOTS = os.path.join(ROOT, "assets", "phase0_5b_plots")
 
 CELLS = []

@@ -1,5 +1,5 @@
 {
-  "run_id": "0d1468846de73d91",
+  "run_id": "e9edebf40f2b6e45",
   "phase6_run": "428bbf3add7b4988",
   "hashes": {
     "data/backfill/before/dynamic.json": "3d84d1d30494d24d68aa048a880285797d5145d19cc68546edcc5d618e610497",
@@ -7,11 +7,11 @@
     "data/backfill/kalshi/missing_markets.json": "fd4043b0dd6fc769965cd9290a2d6b36d6e182e446100bc7daa4d9300b67e2aa",
     "scripts/dynamic_coverage.py": "16a8ceea0c7370b635904b2ccf945cf5bf853aedffc8859cdff417d5db8a2923",
     "scripts/backfill_kalshi.py": "bb50ce2908477d79fa8f3586da530122cf4c2eacdfd3a9eb712f76a6dbd1ee4e",
-    "data/pit_store/dynamic_pure.parquet": "75b9b961be61ed034e36a9812377a4bb2d9bf3868d4e85fa1a2f4938c202b829",
-    "data/dynamic_inputs.json": "06dd5469b70f743afd8e48b7e7c5940deb8760ced94869be3366162adf15d080",
-    "data/phase6.json": "7837f604e0be67d6f7702be8ffe315586b3eaf94c5ab375c16513a026d3b391c",
+    "data/pit_store/dynamic_pure.parquet": "25c32a22a288debaf50badfeaec278ef9a364e2f9c24f648dcf773069a65e672",
+    "data/dynamic_inputs.json": "e59402a96515ef7ead696a1ceaf2fbd1f639178897c374e66bd859525cbd3e97",
+    "data/phase6.json": "093b184eeeabf5ade808104da210efb0dfd7ac166bb98329b92d857aedfddcb8",
     "src/rt_quant/backtest/phase6.py": "51cdf667da624b9811e5f2a7164b177c4089b91f73c469bec19b9ef6d0442f32",
-    "scripts/dynamic_inputs.py": "35d833d02780b51a7436a227375552824d70d0ea13c11006c977dab6a254296a",
+    "scripts/dynamic_inputs.py": "701569e7b7897da6554c69708c3e79a2fe83063e413f8bf4b3d39e601cf6035f",
     "scripts/dynamic_replay.py": "6b85f215742d5c1dfb4ad07dd5751d546adebcffd5201044a8ff4b743fab1f45",
     "scripts/run_dynamic.py": "adba9f62edf55e960e24489aa435b0f0382fbe6295d517928ccf4752c03ea999",
     "scripts/veto_study.py": "36b3f6393854bafa5c76afb9124583df1e46376e4a4bc465e2eb61821351b12f"
@@ -85,16 +85,16 @@
       "n_trades": 91,
       "film_wins": 59,
       "wins": 59,
-      "contracts": 41927,
-      "requested": 41927,
+      "contracts": 41967,
+      "requested": 41967,
       "max_open": 6,
       "peak_locked": 1870.33,
-      "ending_equity": 11482.19,
-      "net_pnl": 1482.19,
-      "return_pct": 14.8219,
-      "max_dd_pct": 13.633441738139105,
-      "avg_roi_pct": 10.875692970964508,
-      "capital_days": 320300.0053167824,
+      "ending_equity": 11464.0,
+      "net_pnl": 1464.0,
+      "return_pct": 14.64,
+      "max_dd_pct": 13.677785398195311,
+      "avg_roi_pct": 10.87591122667873,
+      "capital_days": 320626.01639050926,
       "dual_films": 0,
       "yes_count": 5,
       "no_count": 86
@@ -111,16 +111,16 @@
       "n_trades": 143,
       "film_wins": 60,
       "wins": 96,
-      "contracts": 46871,
-      "requested": 46871,
+      "contracts": 46942,
+      "requested": 46942,
       "max_open": 11,
       "peak_locked": 2138.9,
-      "ending_equity": 13069.02,
-      "net_pnl": 3069.02,
-      "return_pct": 30.6902,
+      "ending_equity": 13097.41,
+      "net_pnl": 3097.41,
+      "return_pct": 30.9741,
       "max_dd_pct": 16.47259019958754,
-      "avg_roi_pct": 12.477584824228728,
-      "capital_days": 377557.7603115741,
+      "avg_roi_pct": 12.477597556843518,
+      "capital_days": 378103.92711180553,
       "dual_films": 52,
       "yes_count": 9,
       "no_count": 134
@@ -137,16 +137,16 @@
       "n_trades": 143,
       "film_wins": 60,
       "wins": 96,
-      "contracts": 69117,
-      "requested": 69117,
+      "contracts": 69198,
+      "requested": 69198,
       "max_open": 11,
       "peak_locked": 4139.92,
-      "ending_equity": 12720.73,
-      "net_pnl": 2720.73,
-      "return_pct": 27.2073,
+      "ending_equity": 12716.9,
+      "net_pnl": 2716.9,
+      "return_pct": 27.169,
       "max_dd_pct": 26.219748529959396,
-      "avg_roi_pct": 12.478645523298228,
-      "capital_days": 554162.1504149305,
+      "avg_roi_pct": 12.478676996500825,
+      "capital_days": 554759.7289979167,
       "dual_films": 52,
       "yes_count": 9,
       "no_count": 134
@@ -9404,15 +9404,15 @@
         "snapshot_ts": 1786420800,
         "quote": 0.57,
         "price": 0.57,
-        "fee": 6.22,
-        "fee_per_contract": 0.01718232044198895,
-        "qty": 362,
-        "stake": 212.56,
-        "prob": 0.6418,
-        "pnl": 149.44,
+        "fee": 5.99,
+        "fee_per_contract": 0.01716332378223496,
+        "qty": 349,
+        "stake": 204.92,
+        "prob": 0.6398,
+        "pnl": 144.08,
         "win": 1,
-        "realized_roi": 0.7030485509973654,
-        "equity": 10682.41
+        "realized_roi": 0.703103650204958,
+        "equity": 10677.05
       },
       {
         "strategy": "S3-1",
@@ -9438,7 +9438,7 @@
         "pnl": -242.93,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 10439.48
+        "equity": 10434.12
       },
       {
         "strategy": "S3-1",
@@ -9464,7 +9464,7 @@
         "pnl": 99.49,
         "win": 1,
         "realized_roi": 0.7030598544272489,
-        "equity": 10538.97
+        "equity": 10533.61
       },
       {
         "strategy": "S3-1",
@@ -9490,7 +9490,7 @@
         "pnl": -93.78,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 10445.19
+        "equity": 10439.83
       },
       {
         "strategy": "S3-1",
@@ -9508,15 +9508,15 @@
         "snapshot_ts": 1788321600,
         "quote": 0.39,
         "price": 0.39,
-        "fee": 3.97,
-        "fee_per_contract": 0.016680672268907563,
-        "qty": 238,
-        "stake": 96.79,
-        "prob": 0.443,
-        "pnl": 141.21,
+        "fee": 4.04,
+        "fee_per_contract": 0.016694214876033057,
+        "qty": 242,
+        "stake": 98.42,
+        "prob": 0.4437,
+        "pnl": 143.58,
         "win": 1,
-        "realized_roi": 1.458931707821056,
-        "equity": 10586.4
+        "realized_roi": 1.4588498272708799,
+        "equity": 10583.41
       },
       {
         "strategy": "S3-1",
@@ -9534,15 +9534,15 @@
         "snapshot_ts": 1788321600,
         "quote": 0.77,
         "price": 0.77,
-        "fee": 4.05,
-        "fee_per_contract": 0.012423312883435582,
-        "qty": 326,
-        "stake": 255.07,
-        "prob": 0.8176,
-        "pnl": 70.93,
+        "fee": 4.12,
+        "fee_per_contract": 0.012409638554216867,
+        "qty": 332,
+        "stake": 259.76,
+        "prob": 0.8182,
+        "pnl": 72.24,
         "win": 1,
-        "realized_roi": 0.27808052691418045,
-        "equity": 10657.33
+        "realized_roi": 0.27810286418232216,
+        "equity": 10655.65
       },
       {
         "strategy": "S3-1",
@@ -9560,15 +9560,15 @@
         "snapshot_ts": 1788148800,
         "quote": 0.5,
         "price": 0.5,
-        "fee": 4.54,
-        "fee_per_contract": 0.01752895752895753,
-        "qty": 259,
-        "stake": 134.04,
-        "prob": 0.5589,
-        "pnl": 124.96,
+        "fee": 4.47,
+        "fee_per_contract": 0.017529411764705884,
+        "qty": 255,
+        "stake": 131.97,
+        "prob": 0.5583,
+        "pnl": 123.03,
         "win": 1,
-        "realized_roi": 0.9322590271560728,
-        "equity": 10782.29
+        "realized_roi": 0.932257331211639,
+        "equity": 10778.68
       },
       {
         "strategy": "S3-1",
@@ -9586,15 +9586,15 @@
         "snapshot_ts": 1789358400,
         "quote": 0.35,
         "price": 0.35,
-        "fee": 4.21,
-        "fee_per_contract": 0.015946969696969696,
-        "qty": 264,
-        "stake": 96.61,
-        "prob": 0.4051,
-        "pnl": -96.61,
+        "fee": 4.26,
+        "fee_per_contract": 0.01595505617977528,
+        "qty": 267,
+        "stake": 97.71,
+        "prob": 0.4055,
+        "pnl": -97.71,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 10685.68
+        "equity": 10680.97
       },
       {
         "strategy": "S3-1",
@@ -9612,15 +9612,15 @@
         "snapshot_ts": 1789963200,
         "quote": 0.35,
         "price": 0.35,
-        "fee": 6.04,
-        "fee_per_contract": 0.015936675461741424,
-        "qty": 379,
-        "stake": 138.69,
-        "prob": 0.4204,
-        "pnl": 240.31,
+        "fee": 6.25,
+        "fee_per_contract": 0.01594387755102041,
+        "qty": 392,
+        "stake": 143.45,
+        "prob": 0.4222,
+        "pnl": 248.55,
         "win": 1,
-        "realized_roi": 1.7327132453673662,
-        "equity": 10925.99
+        "realized_roi": 1.7326594632276053,
+        "equity": 10929.52
       },
       {
         "strategy": "S3-1",
@@ -9638,15 +9638,15 @@
         "snapshot_ts": 1789963200,
         "quote": 0.41,
         "price": 0.41,
-        "fee": 4.39,
-        "fee_per_contract": 0.01694980694980695,
-        "qty": 259,
-        "stake": 110.58,
-        "prob": 0.4662,
-        "pnl": 148.42,
+        "fee": 4.61,
+        "fee_per_contract": 0.016948529411764706,
+        "qty": 272,
+        "stake": 116.13,
+        "prob": 0.4682,
+        "pnl": 155.87,
         "win": 1,
-        "realized_roi": 1.3421956954241274,
-        "equity": 11074.41
+        "realized_roi": 1.3422027038663567,
+        "equity": 11085.39
       },
       {
         "strategy": "S3-1",
@@ -9664,15 +9664,15 @@
         "snapshot_ts": 1790568000,
         "quote": 0.5,
         "price": 0.5,
-        "fee": 5.24,
-        "fee_per_contract": 0.017525083612040134,
-        "qty": 299,
-        "stake": 154.74,
-        "prob": 0.5638,
-        "pnl": 144.26,
+        "fee": 5.34,
+        "fee_per_contract": 0.017508196721311476,
+        "qty": 305,
+        "stake": 157.84,
+        "prob": 0.5647,
+        "pnl": 147.16,
         "win": 1,
-        "realized_roi": 0.9322734910171901,
-        "equity": 11218.67
+        "realized_roi": 0.9323365433350228,
+        "equity": 11232.55
       },
       {
         "strategy": "S3-1",
@@ -9690,15 +9690,15 @@
         "snapshot_ts": 1790568000,
         "quote": 0.38,
         "price": 0.38,
-        "fee": 3.39,
-        "fee_per_contract": 0.01653658536585366,
-        "qty": 205,
-        "stake": 81.29,
-        "prob": 0.4269,
-        "pnl": 123.71,
+        "fee": 3.4,
+        "fee_per_contract": 0.01650485436893204,
+        "qty": 206,
+        "stake": 81.68,
+        "prob": 0.4271,
+        "pnl": 124.32,
         "win": 1,
-        "realized_roi": 1.5218354041087465,
-        "equity": 11342.38
+        "realized_roi": 1.5220372184133202,
+        "equity": 11356.87
       },
       {
         "strategy": "S3-1",
@@ -9720,11 +9720,11 @@
         "fee_per_contract": 0.011222493887530563,
         "qty": 409,
         "stake": 331.79,
-        "prob": 0.8554,
+        "prob": 0.8579,
         "pnl": 77.21,
         "win": 1,
         "realized_roi": 0.23270743542602249,
-        "equity": 11419.59
+        "equity": 11434.08
       },
       {
         "strategy": "S3-1",
@@ -9742,15 +9742,15 @@
         "snapshot_ts": 1791864000,
         "quote": 0.62,
         "price": 0.62,
-        "fee": 4.1,
-        "fee_per_contract": 0.01653225806451613,
-        "qty": 248,
-        "stake": 157.86,
-        "prob": 0.6703,
-        "pnl": 90.14,
+        "fee": 3.9,
+        "fee_per_contract": 0.01652542372881356,
+        "qty": 236,
+        "stake": 150.22,
+        "prob": 0.6686,
+        "pnl": 85.78,
         "win": 1,
-        "realized_roi": 0.5710122893703281,
-        "equity": 11509.73
+        "realized_roi": 0.5710291572360537,
+        "equity": 11519.86
       },
       {
         "strategy": "S3-1",
@@ -9768,15 +9768,15 @@
         "snapshot_ts": 1791777600,
         "quote": 0.55,
         "price": 0.55,
-        "fee": 5.5,
-        "fee_per_contract": 0.017350157728706624,
-        "qty": 317,
-        "stake": 179.85,
-        "prob": 0.6142,
-        "pnl": 137.15,
+        "fee": 5.34,
+        "fee_per_contract": 0.01733766233766234,
+        "qty": 308,
+        "stake": 174.74,
+        "prob": 0.6128,
+        "pnl": 133.26,
         "win": 1,
-        "realized_roi": 0.7625799277175423,
-        "equity": 11646.88
+        "realized_roi": 0.7626187478539544,
+        "equity": 11653.12
       },
       {
         "strategy": "S3-1",
@@ -9794,15 +9794,15 @@
         "snapshot_ts": 1793595600,
         "quote": 0.64,
         "price": 0.64,
-        "fee": 6.28,
-        "fee_per_contract": 0.016143958868894602,
-        "qty": 389,
-        "stake": 255.24,
-        "prob": 0.7064,
-        "pnl": 133.76,
+        "fee": 6.62,
+        "fee_per_contract": 0.016146341463414635,
+        "qty": 410,
+        "stake": 269.02,
+        "prob": 0.7091,
+        "pnl": 140.98,
         "win": 1,
-        "realized_roi": 0.5240557906284281,
-        "equity": 11780.64
+        "realized_roi": 0.5240502564865066,
+        "equity": 11794.1
       },
       {
         "strategy": "S3-1",
@@ -9820,15 +9820,15 @@
         "snapshot_ts": 1793595600,
         "quote": 0.57,
         "price": 0.57,
-        "fee": 9.92,
-        "fee_per_contract": 0.01716262975778547,
-        "qty": 578,
-        "stake": 339.38,
-        "prob": 0.6674,
-        "pnl": -339.38,
+        "fee": 10.01,
+        "fee_per_contract": 0.017169811320754718,
+        "qty": 583,
+        "stake": 342.32,
+        "prob": 0.6681,
+        "pnl": -342.32,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 11441.26
+        "equity": 11451.78
       },
       {
         "strategy": "S3-1",
@@ -9846,15 +9846,15 @@
         "snapshot_ts": 1794805200,
         "quote": 0.46,
         "price": 0.46,
-        "fee": 7.41,
-        "fee_per_contract": 0.017394366197183098,
-        "qty": 426,
-        "stake": 203.37,
-        "prob": 0.5383,
-        "pnl": 222.63,
+        "fee": 7.12,
+        "fee_per_contract": 0.01740831295843521,
+        "qty": 409,
+        "stake": 195.26,
+        "prob": 0.5358,
+        "pnl": 213.74,
         "win": 1,
-        "realized_roi": 1.0947042336627821,
-        "equity": 11663.89
+        "realized_roi": 1.0946430400491651,
+        "equity": 11665.52
       },
       {
         "strategy": "S3-1",
@@ -9872,15 +9872,15 @@
         "snapshot_ts": 1794805200,
         "quote": 0.5,
         "price": 0.5,
-        "fee": 10.21,
-        "fee_per_contract": 0.01751286449399657,
-        "qty": 583,
-        "stake": 301.71,
-        "prob": 0.6009,
-        "pnl": -301.71,
+        "fee": 10.75,
+        "fee_per_contract": 0.01750814332247557,
+        "qty": 614,
+        "stake": 317.75,
+        "prob": 0.6053,
+        "pnl": -317.75,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 11362.18
+        "equity": 11347.77
       },
       {
         "strategy": "S3-1",
@@ -9898,15 +9898,15 @@
         "snapshot_ts": 1795410000,
         "quote": 0.51,
         "price": 0.51,
-        "fee": 4.45,
-        "fee_per_contract": 0.01751968503937008,
-        "qty": 254,
-        "stake": 133.99,
-        "prob": 0.5645,
-        "pnl": 120.01,
+        "fee": 4.31,
+        "fee_per_contract": 0.017520325203252033,
+        "qty": 246,
+        "stake": 129.77,
+        "prob": 0.5633,
+        "pnl": 116.23,
         "win": 1,
-        "realized_roi": 0.8956638555116053,
-        "equity": 11482.19
+        "realized_roi": 0.8956615550589504,
+        "equity": 11464.0
       }
     ],
     "S3-2": [
@@ -12764,7 +12764,7 @@
         "fee_per_contract": 0.01719665271966527,
         "qty": 239,
         "stake": 140.34,
-        "prob": 0.6418,
+        "prob": 0.6398,
         "pnl": 98.66,
         "win": 1,
         "realized_roi": 0.7030069830411857,
@@ -12786,15 +12786,15 @@
         "snapshot_ts": 1786420800,
         "quote": 0.73,
         "price": 0.73,
-        "fee": 3.62,
-        "fee_per_contract": 0.01381679389312977,
-        "qty": 262,
-        "stake": 194.88,
-        "prob": 0.7909,
-        "pnl": 67.12,
+        "fee": 3.63,
+        "fee_per_contract": 0.013802281368821293,
+        "qty": 263,
+        "stake": 195.62,
+        "prob": 0.7894,
+        "pnl": 67.38,
         "win": 1,
-        "realized_roi": 0.34441707717569786,
-        "equity": 11171.17
+        "realized_roi": 0.3444433084551682,
+        "equity": 11171.43
       },
       {
         "strategy": "S3-2",
@@ -12820,7 +12820,7 @@
         "pnl": -136.62,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 11034.55
+        "equity": 11034.81
       },
       {
         "strategy": "S3-2",
@@ -12846,7 +12846,7 @@
         "pnl": -179.02,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 10855.53
+        "equity": 10855.79
       },
       {
         "strategy": "S3-2",
@@ -12872,7 +12872,7 @@
         "pnl": 103.62,
         "win": 1,
         "realized_roi": 0.703080472248609,
-        "equity": 10959.15
+        "equity": 10959.41
       },
       {
         "strategy": "S3-2",
@@ -12898,7 +12898,7 @@
         "pnl": 78.47,
         "win": 1,
         "realized_roi": 0.41843971631205673,
-        "equity": 11037.62
+        "equity": 11037.88
       },
       {
         "strategy": "S3-2",
@@ -12924,7 +12924,7 @@
         "pnl": -88.78,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 10948.84
+        "equity": 10949.1
       },
       {
         "strategy": "S3-2",
@@ -12950,7 +12950,7 @@
         "pnl": 110.39,
         "win": 1,
         "realized_roi": 0.4587922363991522,
-        "equity": 11059.23
+        "equity": 11059.49
       },
       {
         "strategy": "S3-2",
@@ -12968,15 +12968,15 @@
         "snapshot_ts": 1788321600,
         "quote": 0.39,
         "price": 0.39,
-        "fee": 4.15,
-        "fee_per_contract": 0.016666666666666666,
-        "qty": 249,
-        "stake": 101.26,
-        "prob": 0.443,
-        "pnl": 147.74,
+        "fee": 4.23,
+        "fee_per_contract": 0.016653543307086613,
+        "qty": 254,
+        "stake": 103.29,
+        "prob": 0.4437,
+        "pnl": 150.71,
         "win": 1,
-        "realized_roi": 1.459016393442623,
-        "equity": 11206.97
+        "realized_roi": 1.459095749830574,
+        "equity": 11210.2
       },
       {
         "strategy": "S3-2",
@@ -12994,15 +12994,15 @@
         "snapshot_ts": 1788321600,
         "quote": 0.7,
         "price": 0.7,
-        "fee": 4.39,
-        "fee_per_contract": 0.014731543624161073,
-        "qty": 298,
-        "stake": 212.99,
-        "prob": 0.7514,
-        "pnl": 85.01,
+        "fee": 4.44,
+        "fee_per_contract": 0.014701986754966888,
+        "qty": 302,
+        "stake": 215.84,
+        "prob": 0.7519,
+        "pnl": 86.16,
         "win": 1,
-        "realized_roi": 0.3991267195642988,
-        "equity": 11291.98
+        "realized_roi": 0.39918458117123795,
+        "equity": 11296.36
       },
       {
         "strategy": "S3-2",
@@ -13020,15 +13020,15 @@
         "snapshot_ts": 1788321600,
         "quote": 0.77,
         "price": 0.77,
-        "fee": 4.24,
-        "fee_per_contract": 0.01239766081871345,
-        "qty": 342,
-        "stake": 267.58,
-        "prob": 0.8176,
-        "pnl": 74.42,
+        "fee": 4.32,
+        "fee_per_contract": 0.012413793103448275,
+        "qty": 348,
+        "stake": 272.28,
+        "prob": 0.8182,
+        "pnl": 75.72,
         "win": 1,
-        "realized_roi": 0.27812243067493836,
-        "equity": 11366.4
+        "realized_roi": 0.2780960775672102,
+        "equity": 11372.08
       },
       {
         "strategy": "S3-2",
@@ -13046,15 +13046,15 @@
         "snapshot_ts": 1788148800,
         "quote": 0.5,
         "price": 0.5,
-        "fee": 4.71,
-        "fee_per_contract": 0.017509293680297397,
-        "qty": 269,
-        "stake": 139.21,
-        "prob": 0.5589,
-        "pnl": 129.79,
+        "fee": 4.64,
+        "fee_per_contract": 0.01750943396226415,
+        "qty": 265,
+        "stake": 137.14,
+        "prob": 0.5583,
+        "pnl": 127.86,
         "win": 1,
-        "realized_roi": 0.9323324473816537,
-        "equity": 11496.19
+        "realized_roi": 0.9323319235817413,
+        "equity": 11499.94
       },
       {
         "strategy": "S3-2",
@@ -13072,15 +13072,15 @@
         "snapshot_ts": 1788148800,
         "quote": 0.4,
         "price": 0.4,
-        "fee": 3.73,
-        "fee_per_contract": 0.0168018018018018,
-        "qty": 222,
-        "stake": 92.53,
-        "prob": 0.4501,
-        "pnl": 129.47,
+        "fee": 3.68,
+        "fee_per_contract": 0.016803652968036528,
+        "qty": 219,
+        "stake": 91.28,
+        "prob": 0.4495,
+        "pnl": 127.72,
         "win": 1,
-        "realized_roi": 1.3992218739868152,
-        "equity": 11625.66
+        "realized_roi": 1.3992112182296232,
+        "equity": 11627.66
       },
       {
         "strategy": "S3-2",
@@ -13098,15 +13098,15 @@
         "snapshot_ts": 1789358400,
         "quote": 0.35,
         "price": 0.35,
-        "fee": 4.46,
-        "fee_per_contract": 0.015928571428571427,
-        "qty": 280,
-        "stake": 102.46,
-        "prob": 0.4051,
-        "pnl": -102.46,
+        "fee": 4.5,
+        "fee_per_contract": 0.015957446808510637,
+        "qty": 282,
+        "stake": 103.2,
+        "prob": 0.4055,
+        "pnl": -103.2,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 11523.2
+        "equity": 11524.46
       },
       {
         "strategy": "S3-2",
@@ -13124,15 +13124,15 @@
         "snapshot_ts": 1789358400,
         "quote": 0.51,
         "price": 0.51,
-        "fee": 4.68,
-        "fee_per_contract": 0.01752808988764045,
-        "qty": 267,
-        "stake": 140.85,
-        "prob": 0.5677,
-        "pnl": -140.85,
+        "fee": 4.73,
+        "fee_per_contract": 0.01751851851851852,
+        "qty": 270,
+        "stake": 142.43,
+        "prob": 0.5681,
+        "pnl": -142.43,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 11382.35
+        "equity": 11382.03
       },
       {
         "strategy": "S3-2",
@@ -13150,15 +13150,15 @@
         "snapshot_ts": 1789963200,
         "quote": 0.35,
         "price": 0.35,
-        "fee": 6.52,
-        "fee_per_contract": 0.015941320293398533,
-        "qty": 409,
-        "stake": 149.67,
-        "prob": 0.4204,
-        "pnl": 259.33,
+        "fee": 6.73,
+        "fee_per_contract": 0.015947867298578198,
+        "qty": 422,
+        "stake": 154.43,
+        "prob": 0.4222,
+        "pnl": 267.57,
         "win": 1,
-        "realized_roi": 1.7326785594975613,
-        "equity": 11641.68
+        "realized_roi": 1.7326296704008288,
+        "equity": 11649.6
       },
       {
         "strategy": "S3-2",
@@ -13176,15 +13176,15 @@
         "snapshot_ts": 1789963200,
         "quote": 0.4,
         "price": 0.4,
-        "fee": 6.52,
-        "fee_per_contract": 0.016804123711340206,
-        "qty": 388,
-        "stake": 161.72,
-        "prob": 0.471,
-        "pnl": 226.28,
+        "fee": 6.76,
+        "fee_per_contract": 0.01681592039800995,
+        "qty": 402,
+        "stake": 167.56,
+        "prob": 0.4729,
+        "pnl": 234.44,
         "win": 1,
-        "realized_roi": 1.3992085085332673,
-        "equity": 11867.96
+        "realized_roi": 1.3991406063499643,
+        "equity": 11884.04
       },
       {
         "strategy": "S3-2",
@@ -13202,15 +13202,15 @@
         "snapshot_ts": 1789963200,
         "quote": 0.41,
         "price": 0.41,
-        "fee": 4.73,
-        "fee_per_contract": 0.01695340501792115,
-        "qty": 279,
-        "stake": 119.12,
-        "prob": 0.4662,
-        "pnl": 159.88,
+        "fee": 4.98,
+        "fee_per_contract": 0.01693877551020408,
+        "qty": 294,
+        "stake": 125.52,
+        "prob": 0.4682,
+        "pnl": 168.48,
         "win": 1,
-        "realized_roi": 1.342175957018133,
-        "equity": 12027.84
+        "realized_roi": 1.3422562141491396,
+        "equity": 12052.52
       },
       {
         "strategy": "S3-2",
@@ -13228,15 +13228,15 @@
         "snapshot_ts": 1789963200,
         "quote": 0.5,
         "price": 0.5,
-        "fee": 4.85,
-        "fee_per_contract": 0.017509025270758122,
-        "qty": 277,
-        "stake": 143.35,
-        "prob": 0.5573,
-        "pnl": 133.65,
+        "fee": 5.1,
+        "fee_per_contract": 0.01752577319587629,
+        "qty": 291,
+        "stake": 150.6,
+        "prob": 0.5593,
+        "pnl": 140.4,
         "win": 1,
-        "realized_roi": 0.9323334495988839,
-        "equity": 12161.49
+        "realized_roi": 0.9322709163346613,
+        "equity": 12192.92
       },
       {
         "strategy": "S3-2",
@@ -13258,11 +13258,11 @@
         "fee_per_contract": 0.0175,
         "qty": 288,
         "stake": 149.04,
-        "prob": 0.5638,
+        "prob": 0.5647,
         "pnl": 138.96,
         "win": 1,
         "realized_roi": 0.9323671497584541,
-        "equity": 12300.45
+        "equity": 12331.88
       },
       {
         "strategy": "S3-2",
@@ -13284,11 +13284,11 @@
         "fee_per_contract": 0.015,
         "qty": 282,
         "stake": 198.81,
-        "prob": 0.7428,
+        "prob": 0.7435,
         "pnl": 83.19,
         "win": 1,
         "realized_roi": 0.41843971631205673,
-        "equity": 12383.64
+        "equity": 12415.07
       },
       {
         "strategy": "S3-2",
@@ -13306,15 +13306,15 @@
         "snapshot_ts": 1790568000,
         "quote": 0.38,
         "price": 0.38,
-        "fee": 3.65,
-        "fee_per_contract": 0.0165158371040724,
-        "qty": 221,
-        "stake": 87.63,
-        "prob": 0.4269,
-        "pnl": 133.37,
+        "fee": 3.68,
+        "fee_per_contract": 0.016502242152466366,
+        "qty": 223,
+        "stake": 88.42,
+        "prob": 0.4271,
+        "pnl": 134.58,
         "win": 1,
-        "realized_roi": 1.5219673627753052,
-        "equity": 12517.01
+        "realized_roi": 1.522053833974214,
+        "equity": 12549.65
       },
       {
         "strategy": "S3-2",
@@ -13332,15 +13332,15 @@
         "snapshot_ts": 1790568000,
         "quote": 0.52,
         "price": 0.52,
-        "fee": 4.37,
-        "fee_per_contract": 0.01748,
-        "qty": 250,
-        "stake": 134.37,
-        "prob": 0.5732,
-        "pnl": 115.63,
+        "fee": 4.41,
+        "fee_per_contract": 0.0175,
+        "qty": 252,
+        "stake": 135.45,
+        "prob": 0.5734,
+        "pnl": 116.55,
         "win": 1,
-        "realized_roi": 0.8605343454640173,
-        "equity": 12632.64
+        "realized_roi": 0.8604651162790697,
+        "equity": 12666.2
       },
       {
         "strategy": "S3-2",
@@ -13358,15 +13358,15 @@
         "snapshot_ts": 1791259200,
         "quote": 0.8,
         "price": 0.8,
-        "fee": 5.03,
-        "fee_per_contract": 0.011202672605790645,
-        "qty": 449,
-        "stake": 364.23,
-        "prob": 0.8554,
-        "pnl": 84.77,
+        "fee": 5.04,
+        "fee_per_contract": 0.0112,
+        "qty": 450,
+        "stake": 365.04,
+        "prob": 0.8579,
+        "pnl": 84.96,
         "win": 1,
-        "realized_roi": 0.23273755593992806,
-        "equity": 12717.41
+        "realized_roi": 0.23274161735700197,
+        "equity": 12751.16
       },
       {
         "strategy": "S3-2",
@@ -13384,15 +13384,15 @@
         "snapshot_ts": 1791864000,
         "quote": 0.62,
         "price": 0.62,
-        "fee": 4.56,
-        "fee_per_contract": 0.01652173913043478,
-        "qty": 276,
-        "stake": 175.68,
-        "prob": 0.6703,
-        "pnl": 100.32,
+        "fee": 4.34,
+        "fee_per_contract": 0.01650190114068441,
+        "qty": 263,
+        "stake": 167.4,
+        "prob": 0.6686,
+        "pnl": 95.6,
         "win": 1,
-        "realized_roi": 0.5710382513661202,
-        "equity": 12817.73
+        "realized_roi": 0.5710872162485066,
+        "equity": 12846.76
       },
       {
         "strategy": "S3-2",
@@ -13410,15 +13410,15 @@
         "snapshot_ts": 1791777600,
         "quote": 0.55,
         "price": 0.55,
-        "fee": 6.03,
-        "fee_per_contract": 0.01732758620689655,
-        "qty": 348,
-        "stake": 197.43,
-        "prob": 0.6142,
-        "pnl": 150.57,
+        "fee": 5.86,
+        "fee_per_contract": 0.017337278106508876,
+        "qty": 338,
+        "stake": 191.76,
+        "prob": 0.6128,
+        "pnl": 146.24,
         "win": 1,
-        "realized_roi": 0.7626500531834067,
-        "equity": 12968.3
+        "realized_roi": 0.7626199415936588,
+        "equity": 12993.0
       },
       {
         "strategy": "S3-2",
@@ -13436,15 +13436,15 @@
         "snapshot_ts": 1793595600,
         "quote": 0.64,
         "price": 0.64,
-        "fee": 6.99,
-        "fee_per_contract": 0.016143187066974596,
-        "qty": 433,
-        "stake": 284.11,
-        "prob": 0.7064,
-        "pnl": 148.89,
+        "fee": 7.38,
+        "fee_per_contract": 0.01614879649890591,
+        "qty": 457,
+        "stake": 299.86,
+        "prob": 0.7091,
+        "pnl": 157.14,
         "win": 1,
-        "realized_roi": 0.5240575833304002,
-        "equity": 13117.19
+        "realized_roi": 0.5240445541252584,
+        "equity": 13150.14
       },
       {
         "strategy": "S3-2",
@@ -13462,15 +13462,15 @@
         "snapshot_ts": 1793595600,
         "quote": 0.57,
         "price": 0.57,
-        "fee": 5.6,
-        "fee_per_contract": 0.01717791411042945,
-        "qty": 326,
-        "stake": 191.42,
-        "prob": 0.6674,
-        "pnl": -191.42,
+        "fee": 5.63,
+        "fee_per_contract": 0.017164634146341465,
+        "qty": 328,
+        "stake": 192.59,
+        "prob": 0.6681,
+        "pnl": -192.59,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 12925.77
+        "equity": 12957.55
       },
       {
         "strategy": "S3-2",
@@ -13488,15 +13488,15 @@
         "snapshot_ts": 1793595600,
         "quote": 0.63,
         "price": 0.63,
-        "fee": 4.98,
-        "fee_per_contract": 0.016327868852459015,
-        "qty": 305,
-        "stake": 197.13,
-        "prob": 0.718,
-        "pnl": -197.13,
+        "fee": 4.97,
+        "fee_per_contract": 0.016348684210526317,
+        "qty": 304,
+        "stake": 196.49,
+        "prob": 0.7186,
+        "pnl": -196.49,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 12728.64
+        "equity": 12761.06
       },
       {
         "strategy": "S3-2",
@@ -13518,11 +13518,11 @@
         "fee_per_contract": 0.017400611620795106,
         "qty": 327,
         "stake": 156.11,
-        "prob": 0.5383,
+        "prob": 0.5358,
         "pnl": 170.89,
         "win": 1,
         "realized_roi": 1.0946768304400742,
-        "equity": 12899.53
+        "equity": 12931.95
       },
       {
         "strategy": "S3-2",
@@ -13540,15 +13540,15 @@
         "snapshot_ts": 1794805200,
         "quote": 0.71,
         "price": 0.71,
-        "fee": 4.63,
-        "fee_per_contract": 0.01442367601246106,
-        "qty": 321,
-        "stake": 232.54,
-        "prob": 0.7723,
-        "pnl": 88.46,
+        "fee": 4.65,
+        "fee_per_contract": 0.014440993788819875,
+        "qty": 322,
+        "stake": 233.27,
+        "prob": 0.7705,
+        "pnl": 88.73,
         "win": 1,
-        "realized_roi": 0.3804076717984003,
-        "equity": 12987.99
+        "realized_roi": 0.38037467312556267,
+        "equity": 13020.68
       },
       {
         "strategy": "S3-2",
@@ -13566,15 +13566,15 @@
         "snapshot_ts": 1794805200,
         "quote": 0.5,
         "price": 0.5,
-        "fee": 6.25,
-        "fee_per_contract": 0.01750700280112045,
-        "qty": 357,
-        "stake": 184.75,
-        "prob": 0.6009,
-        "pnl": -184.75,
+        "fee": 6.27,
+        "fee_per_contract": 0.017513966480446928,
+        "qty": 358,
+        "stake": 185.27,
+        "prob": 0.6053,
+        "pnl": -185.27,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 12803.24
+        "equity": 12835.41
       },
       {
         "strategy": "S3-2",
@@ -13596,11 +13596,11 @@
         "fee_per_contract": 0.01693452380952381,
         "qty": 336,
         "stake": 203.93,
-        "prob": 0.6819,
+        "prob": 0.6859,
         "pnl": 132.07,
         "win": 1,
         "realized_roi": 0.6476241847692836,
-        "equity": 12935.31
+        "equity": 12967.48
       },
       {
         "strategy": "S3-2",
@@ -13618,15 +13618,15 @@
         "snapshot_ts": 1795410000,
         "quote": 0.51,
         "price": 0.51,
-        "fee": 4.96,
-        "fee_per_contract": 0.017526501766784452,
-        "qty": 283,
-        "stake": 149.29,
-        "prob": 0.5645,
-        "pnl": 133.71,
+        "fee": 4.82,
+        "fee_per_contract": 0.017527272727272728,
+        "qty": 275,
+        "stake": 145.07,
+        "prob": 0.5633,
+        "pnl": 129.93,
         "win": 1,
-        "realized_roi": 0.8956393596356086,
-        "equity": 13069.02
+        "realized_roi": 0.8956365892327842,
+        "equity": 13097.41
       }
     ],
     "S3-L": [
@@ -16480,15 +16480,15 @@
         "snapshot_ts": 1786420800,
         "quote": 0.57,
         "price": 0.57,
-        "fee": 6.54,
-        "fee_per_contract": 0.017165354330708663,
-        "qty": 381,
-        "stake": 223.71,
-        "prob": 0.6418,
-        "pnl": 157.29,
+        "fee": 6.32,
+        "fee_per_contract": 0.01717391304347826,
+        "qty": 368,
+        "stake": 216.08,
+        "prob": 0.6398,
+        "pnl": 151.92,
         "win": 1,
-        "realized_roi": 0.703097760493496,
-        "equity": 11250.43
+        "realized_roi": 0.7030729359496483,
+        "equity": 11245.06
       },
       {
         "strategy": "S3-L",
@@ -16506,15 +16506,15 @@
         "snapshot_ts": 1786420800,
         "quote": 0.73,
         "price": 0.73,
-        "fee": 5.77,
-        "fee_per_contract": 0.013803827751196172,
-        "qty": 418,
-        "stake": 310.91,
-        "prob": 0.7909,
-        "pnl": 107.09,
+        "fee": 5.59,
+        "fee_per_contract": 0.01380246913580247,
+        "qty": 405,
+        "stake": 301.24,
+        "prob": 0.7894,
+        "pnl": 103.76,
         "win": 1,
-        "realized_roi": 0.34444051333183234,
-        "equity": 11357.52
+        "realized_roi": 0.34444296906121363,
+        "equity": 11348.82
       },
       {
         "strategy": "S3-L",
@@ -16540,7 +16540,7 @@
         "pnl": -245.06,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 11112.46
+        "equity": 11103.76
       },
       {
         "strategy": "S3-L",
@@ -16566,7 +16566,7 @@
         "pnl": -320.26,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 10792.2
+        "equity": 10783.5
       },
       {
         "strategy": "S3-L",
@@ -16592,7 +16592,7 @@
         "pnl": 104.44,
         "win": 1,
         "realized_roi": 0.7030156165858912,
-        "equity": 10896.64
+        "equity": 10887.94
       },
       {
         "strategy": "S3-L",
@@ -16618,7 +16618,7 @@
         "pnl": 79.36,
         "win": 1,
         "realized_roi": 0.418477114532799,
-        "equity": 10976.0
+        "equity": 10967.3
       },
       {
         "strategy": "S3-L",
@@ -16644,7 +16644,7 @@
         "pnl": -98.79,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 10877.21
+        "equity": 10868.51
       },
       {
         "strategy": "S3-L",
@@ -16670,7 +16670,7 @@
         "pnl": 122.66,
         "win": 1,
         "realized_roi": 0.45881648836687366,
-        "equity": 10999.87
+        "equity": 10991.17
       },
       {
         "strategy": "S3-L",
@@ -16688,15 +16688,15 @@
         "snapshot_ts": 1788321600,
         "quote": 0.39,
         "price": 0.39,
-        "fee": 4.13,
-        "fee_per_contract": 0.016653225806451614,
-        "qty": 248,
-        "stake": 100.85,
-        "prob": 0.443,
-        "pnl": 147.15,
+        "fee": 4.2,
+        "fee_per_contract": 0.016666666666666666,
+        "qty": 252,
+        "stake": 102.48,
+        "prob": 0.4437,
+        "pnl": 149.52,
         "win": 1,
-        "realized_roi": 1.4590976698066436,
-        "equity": 11147.02
+        "realized_roi": 1.459016393442623,
+        "equity": 11140.69
       },
       {
         "strategy": "S3-L",
@@ -16714,15 +16714,15 @@
         "snapshot_ts": 1788321600,
         "quote": 0.7,
         "price": 0.7,
-        "fee": 4.36,
-        "fee_per_contract": 0.01472972972972973,
-        "qty": 296,
-        "stake": 211.56,
-        "prob": 0.7514,
-        "pnl": 84.44,
+        "fee": 4.41,
+        "fee_per_contract": 0.0147,
+        "qty": 300,
+        "stake": 214.41,
+        "prob": 0.7519,
+        "pnl": 85.59,
         "win": 1,
-        "realized_roi": 0.3991302703724712,
-        "equity": 11231.46
+        "realized_roi": 0.39918847068700153,
+        "equity": 11226.28
       },
       {
         "strategy": "S3-L",
@@ -16740,15 +16740,15 @@
         "snapshot_ts": 1788321600,
         "quote": 0.77,
         "price": 0.77,
-        "fee": 4.22,
-        "fee_per_contract": 0.012411764705882353,
-        "qty": 340,
-        "stake": 266.02,
-        "prob": 0.8176,
-        "pnl": 73.98,
+        "fee": 4.28,
+        "fee_per_contract": 0.012405797101449276,
+        "qty": 345,
+        "stake": 269.93,
+        "prob": 0.8182,
+        "pnl": 75.07,
         "win": 1,
-        "realized_roi": 0.27809939102323133,
-        "equity": 11305.44
+        "realized_roi": 0.2781091394065128,
+        "equity": 11301.35
       },
       {
         "strategy": "S3-L",
@@ -16766,15 +16766,15 @@
         "snapshot_ts": 1788148800,
         "quote": 0.5,
         "price": 0.5,
-        "fee": 4.69,
+        "fee": 4.62,
         "fee_per_contract": 0.0175,
-        "qty": 268,
-        "stake": 138.69,
-        "prob": 0.5589,
-        "pnl": 129.31,
+        "qty": 264,
+        "stake": 136.62,
+        "prob": 0.5583,
+        "pnl": 127.38,
         "win": 1,
         "realized_roi": 0.9323671497584541,
-        "equity": 11434.75
+        "equity": 11428.73
       },
       {
         "strategy": "S3-L",
@@ -16792,15 +16792,15 @@
         "snapshot_ts": 1788148800,
         "quote": 0.4,
         "price": 0.4,
-        "fee": 3.72,
-        "fee_per_contract": 0.016832579185520363,
-        "qty": 221,
-        "stake": 92.12,
-        "prob": 0.4501,
-        "pnl": 128.88,
+        "fee": 3.65,
+        "fee_per_contract": 0.016820276497695852,
+        "qty": 217,
+        "stake": 90.45,
+        "prob": 0.4495,
+        "pnl": 126.55,
         "win": 1,
-        "realized_roi": 1.3990447242726878,
-        "equity": 11563.63
+        "realized_roi": 1.3991155334438916,
+        "equity": 11555.28
       },
       {
         "strategy": "S3-L",
@@ -16818,15 +16818,15 @@
         "snapshot_ts": 1789358400,
         "quote": 0.35,
         "price": 0.35,
-        "fee": 4.43,
-        "fee_per_contract": 0.015935251798561152,
-        "qty": 278,
-        "stake": 101.73,
-        "prob": 0.4051,
-        "pnl": -101.73,
+        "fee": 4.48,
+        "fee_per_contract": 0.01594306049822064,
+        "qty": 281,
+        "stake": 102.83,
+        "prob": 0.4055,
+        "pnl": -102.83,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 11461.9
+        "equity": 11452.45
       },
       {
         "strategy": "S3-L",
@@ -16844,15 +16844,15 @@
         "snapshot_ts": 1789358400,
         "quote": 0.51,
         "price": 0.51,
-        "fee": 4.66,
-        "fee_per_contract": 0.017518796992481205,
-        "qty": 266,
-        "stake": 140.32,
-        "prob": 0.5677,
-        "pnl": -140.32,
+        "fee": 4.69,
+        "fee_per_contract": 0.0175,
+        "qty": 268,
+        "stake": 141.37,
+        "prob": 0.5681,
+        "pnl": -141.37,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 11321.58
+        "equity": 11311.08
       },
       {
         "strategy": "S3-L",
@@ -16870,15 +16870,15 @@
         "snapshot_ts": 1789963200,
         "quote": 0.35,
         "price": 0.35,
-        "fee": 6.49,
-        "fee_per_contract": 0.015945945945945946,
-        "qty": 407,
-        "stake": 148.94,
-        "prob": 0.4204,
-        "pnl": 258.06,
+        "fee": 6.69,
+        "fee_per_contract": 0.015928571428571427,
+        "qty": 420,
+        "stake": 153.69,
+        "prob": 0.4222,
+        "pnl": 266.31,
         "win": 1,
-        "realized_roi": 1.7326440177252584,
-        "equity": 11579.64
+        "realized_roi": 1.7327737653718525,
+        "equity": 11577.39
       },
       {
         "strategy": "S3-L",
@@ -16896,15 +16896,15 @@
         "snapshot_ts": 1789963200,
         "quote": 0.4,
         "price": 0.4,
-        "fee": 6.49,
-        "fee_per_contract": 0.016813471502590674,
-        "qty": 386,
-        "stake": 160.89,
-        "prob": 0.471,
-        "pnl": 225.11,
+        "fee": 6.72,
+        "fee_per_contract": 0.0168,
+        "qty": 400,
+        "stake": 166.72,
+        "prob": 0.4729,
+        "pnl": 233.28,
         "win": 1,
-        "realized_roi": 1.3991547019702903,
-        "equity": 11804.75
+        "realized_roi": 1.399232245681382,
+        "equity": 11810.67
       },
       {
         "strategy": "S3-L",
@@ -16922,15 +16922,15 @@
         "snapshot_ts": 1789963200,
         "quote": 0.41,
         "price": 0.41,
-        "fee": 4.71,
-        "fee_per_contract": 0.016942446043165468,
-        "qty": 278,
-        "stake": 118.69,
-        "prob": 0.4662,
-        "pnl": 159.31,
+        "fee": 4.95,
+        "fee_per_contract": 0.016952054794520548,
+        "qty": 292,
+        "stake": 124.67,
+        "prob": 0.4682,
+        "pnl": 167.33,
         "win": 1,
-        "realized_roi": 1.3422360771758362,
-        "equity": 11964.06
+        "realized_roi": 1.3421833640811742,
+        "equity": 11978.0
       },
       {
         "strategy": "S3-L",
@@ -16948,15 +16948,15 @@
         "snapshot_ts": 1789963200,
         "quote": 0.5,
         "price": 0.5,
-        "fee": 4.83,
-        "fee_per_contract": 0.0175,
-        "qty": 276,
-        "stake": 142.83,
-        "prob": 0.5573,
-        "pnl": 133.17,
+        "fee": 5.08,
+        "fee_per_contract": 0.017517241379310346,
+        "qty": 290,
+        "stake": 150.08,
+        "prob": 0.5593,
+        "pnl": 139.92,
         "win": 1,
-        "realized_roi": 0.9323671497584541,
-        "equity": 12097.23
+        "realized_roi": 0.9323027718550106,
+        "equity": 12117.92
       },
       {
         "strategy": "S3-L",
@@ -16974,15 +16974,15 @@
         "snapshot_ts": 1790568000,
         "quote": 0.5,
         "price": 0.5,
-        "fee": 5.62,
-        "fee_per_contract": 0.01750778816199377,
-        "qty": 321,
-        "stake": 166.12,
-        "prob": 0.5638,
-        "pnl": 154.88,
+        "fee": 5.73,
+        "fee_per_contract": 0.017522935779816513,
+        "qty": 327,
+        "stake": 169.23,
+        "prob": 0.5647,
+        "pnl": 157.77,
         "win": 1,
-        "realized_roi": 0.9323380688658801,
-        "equity": 12252.11
+        "realized_roi": 0.9322815103705017,
+        "equity": 12275.69
       },
       {
         "strategy": "S3-L",
@@ -17000,15 +17000,15 @@
         "snapshot_ts": 1790568000,
         "quote": 0.69,
         "price": 0.69,
-        "fee": 4.72,
-        "fee_per_contract": 0.014984126984126983,
-        "qty": 315,
-        "stake": 222.07,
-        "prob": 0.7428,
-        "pnl": 92.93,
+        "fee": 4.81,
+        "fee_per_contract": 0.014984423676012461,
+        "qty": 321,
+        "stake": 226.3,
+        "prob": 0.7435,
+        "pnl": 94.7,
         "win": 1,
-        "realized_roi": 0.4184716530823614,
-        "equity": 12345.04
+        "realized_roi": 0.4184710561201944,
+        "equity": 12370.39
       },
       {
         "strategy": "S3-L",
@@ -17026,15 +17026,15 @@
         "snapshot_ts": 1790568000,
         "quote": 0.38,
         "price": 0.38,
-        "fee": 3.63,
-        "fee_per_contract": 0.0165,
-        "qty": 220,
-        "stake": 87.23,
-        "prob": 0.4269,
-        "pnl": 132.77,
+        "fee": 3.65,
+        "fee_per_contract": 0.0165158371040724,
+        "qty": 221,
+        "stake": 87.63,
+        "prob": 0.4271,
+        "pnl": 133.37,
         "win": 1,
-        "realized_roi": 1.5220680958385877,
-        "equity": 12477.81
+        "realized_roi": 1.5219673627753052,
+        "equity": 12503.76
       },
       {
         "strategy": "S3-L",
@@ -17052,15 +17052,15 @@
         "snapshot_ts": 1790568000,
         "quote": 0.52,
         "price": 0.52,
-        "fee": 4.36,
-        "fee_per_contract": 0.01751004016064257,
-        "qty": 249,
-        "stake": 133.84,
-        "prob": 0.5732,
-        "pnl": 115.16,
+        "fee": 4.37,
+        "fee_per_contract": 0.01748,
+        "qty": 250,
+        "stake": 134.37,
+        "prob": 0.5734,
+        "pnl": 115.63,
         "win": 1,
-        "realized_roi": 0.860430364614465,
-        "equity": 12592.97
+        "realized_roi": 0.8605343454640173,
+        "equity": 12619.39
       },
       {
         "strategy": "S3-L",
@@ -17078,15 +17078,15 @@
         "snapshot_ts": 1791259200,
         "quote": 0.8,
         "price": 0.8,
-        "fee": 5.01,
-        "fee_per_contract": 0.011208053691275168,
-        "qty": 447,
-        "stake": 362.61,
-        "prob": 0.8554,
-        "pnl": 84.39,
+        "fee": 5.02,
+        "fee_per_contract": 0.011205357142857144,
+        "qty": 448,
+        "stake": 363.42,
+        "prob": 0.8579,
+        "pnl": 84.58,
         "win": 1,
-        "realized_roi": 0.23272937867129975,
-        "equity": 12677.36
+        "realized_roi": 0.23273347641846898,
+        "equity": 12703.97
       },
       {
         "strategy": "S3-L",
@@ -17104,15 +17104,15 @@
         "snapshot_ts": 1791864000,
         "quote": 0.62,
         "price": 0.62,
-        "fee": 4.54,
-        "fee_per_contract": 0.01650909090909091,
-        "qty": 275,
-        "stake": 175.04,
-        "prob": 0.6703,
-        "pnl": 99.96,
+        "fee": 4.33,
+        "fee_per_contract": 0.016526717557251908,
+        "qty": 262,
+        "stake": 166.77,
+        "prob": 0.6686,
+        "pnl": 95.23,
         "win": 1,
-        "realized_roi": 0.5710694698354661,
-        "equity": 12777.32
+        "realized_roi": 0.5710259639023805,
+        "equity": 12799.2
       },
       {
         "strategy": "S3-L",
@@ -17130,15 +17130,15 @@
         "snapshot_ts": 1791777600,
         "quote": 0.55,
         "price": 0.55,
-        "fee": 6.0,
-        "fee_per_contract": 0.017341040462427744,
-        "qty": 346,
-        "stake": 196.3,
-        "prob": 0.6142,
-        "pnl": 149.7,
+        "fee": 5.83,
+        "fee_per_contract": 0.017351190476190475,
+        "qty": 336,
+        "stake": 190.63,
+        "prob": 0.6128,
+        "pnl": 145.37,
         "win": 1,
-        "realized_roi": 0.7626082526744778,
-        "equity": 12927.02
+        "realized_roi": 0.7625767192991659,
+        "equity": 12944.57
       },
       {
         "strategy": "S3-L",
@@ -17156,15 +17156,15 @@
         "snapshot_ts": 1793595600,
         "quote": 0.64,
         "price": 0.64,
-        "fee": 6.97,
-        "fee_per_contract": 0.016134259259259258,
-        "qty": 432,
-        "stake": 283.45,
-        "prob": 0.7064,
-        "pnl": 148.55,
+        "fee": 7.34,
+        "fee_per_contract": 0.01613186813186813,
+        "qty": 455,
+        "stake": 298.54,
+        "prob": 0.7091,
+        "pnl": 156.46,
         "win": 1,
-        "realized_roi": 0.52407832069148,
-        "equity": 13075.57
+        "realized_roi": 0.5240838748576405,
+        "equity": 13101.03
       },
       {
         "strategy": "S3-L",
@@ -17182,15 +17182,15 @@
         "snapshot_ts": 1793595600,
         "quote": 0.57,
         "price": 0.57,
-        "fee": 11.0,
-        "fee_per_contract": 0.0171606864274571,
-        "qty": 641,
-        "stake": 376.37,
-        "prob": 0.6674,
-        "pnl": -376.37,
+        "fee": 11.12,
+        "fee_per_contract": 0.017160493827160495,
+        "qty": 648,
+        "stake": 380.48,
+        "prob": 0.6681,
+        "pnl": -380.48,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 12699.2
+        "equity": 12720.55
       },
       {
         "strategy": "S3-L",
@@ -17212,11 +17212,11 @@
         "fee_per_contract": 0.01633333333333333,
         "qty": 600,
         "stake": 387.8,
-        "prob": 0.718,
+        "prob": 0.7186,
         "pnl": -387.8,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 12311.4
+        "equity": 12332.75
       },
       {
         "strategy": "S3-L",
@@ -17234,15 +17234,15 @@
         "snapshot_ts": 1794805200,
         "quote": 0.46,
         "price": 0.46,
-        "fee": 8.23,
-        "fee_per_contract": 0.017399577167019026,
-        "qty": 473,
-        "stake": 225.81,
-        "prob": 0.5383,
-        "pnl": 247.19,
+        "fee": 7.9,
+        "fee_per_contract": 0.01740088105726872,
+        "qty": 454,
+        "stake": 216.74,
+        "prob": 0.5358,
+        "pnl": 237.26,
         "win": 1,
-        "realized_roi": 1.0946813692927682,
-        "equity": 12558.59
+        "realized_roi": 1.0946756482421334,
+        "equity": 12570.01
       },
       {
         "strategy": "S3-L",
@@ -17260,15 +17260,15 @@
         "snapshot_ts": 1794805200,
         "quote": 0.71,
         "price": 0.71,
-        "fee": 6.71,
-        "fee_per_contract": 0.01443010752688172,
-        "qty": 465,
-        "stake": 336.86,
-        "prob": 0.7723,
-        "pnl": 128.14,
+        "fee": 6.46,
+        "fee_per_contract": 0.014419642857142857,
+        "qty": 448,
+        "stake": 324.54,
+        "prob": 0.7705,
+        "pnl": 123.46,
         "win": 1,
-        "realized_roi": 0.3803954164934988,
-        "equity": 12686.73
+        "realized_roi": 0.38041535712084795,
+        "equity": 12693.47
       },
       {
         "strategy": "S3-L",
@@ -17286,15 +17286,15 @@
         "snapshot_ts": 1794805200,
         "quote": 0.5,
         "price": 0.5,
-        "fee": 11.33,
-        "fee_per_contract": 0.01751159196290572,
-        "qty": 647,
-        "stake": 334.83,
-        "prob": 0.6009,
-        "pnl": -334.83,
+        "fee": 11.94,
+        "fee_per_contract": 0.01750733137829912,
+        "qty": 682,
+        "stake": 352.94,
+        "prob": 0.6053,
+        "pnl": -352.94,
         "win": 0,
         "realized_roi": -1.0,
-        "equity": 12351.9
+        "equity": 12340.53
       },
       {
         "strategy": "S3-L",
@@ -17312,15 +17312,15 @@
         "snapshot_ts": 1794805200,
         "quote": 0.59,
         "price": 0.59,
-        "fee": 10.32,
-        "fee_per_contract": 0.016945812807881773,
-        "qty": 609,
-        "stake": 369.63,
-        "prob": 0.6819,
-        "pnl": 239.37,
+        "fee": 10.83,
+        "fee_per_contract": 0.016948356807511736,
+        "qty": 639,
+        "stake": 387.84,
+        "prob": 0.6859,
+        "pnl": 251.16,
         "win": 1,
-        "realized_roi": 0.6475935394854314,
-        "equity": 12591.27
+        "realized_roi": 0.6475866336633663,
+        "equity": 12591.69
       },
       {
         "strategy": "S3-L",
@@ -17338,15 +17338,15 @@
         "snapshot_ts": 1795410000,
         "quote": 0.51,
         "price": 0.51,
-        "fee": 4.8,
-        "fee_per_contract": 0.017518248175182483,
-        "qty": 274,
-        "stake": 144.54,
-        "prob": 0.5645,
-        "pnl": 129.46,
+        "fee": 4.64,
+        "fee_per_contract": 0.01750943396226415,
+        "qty": 265,
+        "stake": 139.79,
+        "prob": 0.5633,
+        "pnl": 125.21,
         "win": 1,
-        "realized_roi": 0.8956690189566902,
-        "equity": 12720.73
+        "realized_roi": 0.8957006938979899,
+        "equity": 12716.9
       }
     ]
   },
@@ -17355,32 +17355,32 @@
       "strategy": "S3-2",
       "control": "S3-1",
       "weeks": 81,
-      "mean": 13.44771186440678,
+      "mean": 13.842457627118643,
       "ci": [
-        -2.948575033394559,
-        30.55675178499934
+        -2.7545348919172925,
+        31.116612339743558
       ],
-      "p_raw": 0.12632,
+      "p_raw": 0.11956,
       "nonzero_weeks": 55,
       "positive_weeks": 32,
       "sign_p_raw": 0.2806097176983541,
-      "p_adj": 0.3928,
+      "p_adj": 0.40496,
       "sign_p_adj": 0.5612194353967082
     },
     {
       "strategy": "S3-L",
       "control": "S3-2",
       "weeks": 81,
-      "mean": -2.9516101694915244,
+      "mean": -3.224661016949148,
       "ci": [
-        -36.07469375000001,
-        31.344346292372883
+        -36.45747939447783,
+        31.052284604519738
       ],
-      "p_raw": 0.87014,
+      "p_raw": 0.85828,
       "nonzero_weeks": 55,
       "positive_weeks": 22,
       "sign_p_raw": 0.1770013647703581,
-      "p_adj": 0.87014,
+      "p_adj": 0.85828,
       "sign_p_adj": 0.5310040943110743
     },
     {
@@ -17403,32 +17403,32 @@
       "strategy": "S3-1",
       "control": "A1",
       "weeks": 81,
-      "mean": -15.306271186440675,
+      "mean": -15.46042372881356,
       "ci": [
-        -46.87091930610165,
-        15.158963782979399
+        -46.85907114959471,
+        14.96180228442727
       ],
-      "p_raw": 0.33802,
+      "p_raw": 0.33304,
       "nonzero_weeks": 73,
       "positive_weeks": 28,
       "sign_p_raw": 0.060370037339928545,
-      "p_adj": 0.67604,
+      "p_adj": 0.66608,
       "sign_p_adj": 0.24148014935971418
     },
     {
       "strategy": "S3-2",
       "control": "A2",
       "weeks": 81,
-      "mean": -23.88042372881356,
+      "mean": -23.63983050847458,
       "ci": [
-        -52.0599846991894,
-        3.834015719063519
+        -51.74837483385026,
+        4.042591762568132
       ],
-      "p_raw": 0.0982,
+      "p_raw": 0.10124,
       "nonzero_weeks": 73,
       "positive_weeks": 25,
       "sign_p_raw": 0.009542211425865477,
-      "p_adj": 0.3928,
+      "p_adj": 0.40496,
       "sign_p_adj": 0.04771105712932738
     }
   ],
@@ -17460,36 +17460,36 @@
     "S3-1": {
       "t7": {
         "films": 53,
-        "net_pnl": 460.4,
-        "max_dd_pct": 13.001217432825309
+        "net_pnl": 451.11,
+        "max_dd_pct": 13.028732430615642
       },
       "slip1": {
         "films": 91,
-        "net_pnl": 1022.07,
-        "max_dd_pct": 14.539866597560273
+        "net_pnl": 1003.69,
+        "max_dd_pct": 14.584243742314454
       }
     },
     "S3-2": {
       "t7": {
         "films": 53,
-        "net_pnl": 822.72,
+        "net_pnl": 838.56,
         "max_dd_pct": 12.957746720707
       },
       "slip1": {
         "films": 91,
-        "net_pnl": 2482.65,
+        "net_pnl": 2506.33,
         "max_dd_pct": 17.15939762788404
       }
     },
     "S3-L": {
       "t7": {
         "films": 53,
-        "net_pnl": -444.24,
-        "max_dd_pct": 24.68046640173678
+        "net_pnl": -451.15,
+        "max_dd_pct": 24.737107719767078
       },
       "slip1": {
         "films": 91,
-        "net_pnl": 1937.96,
+        "net_pnl": 1933.49,
         "max_dd_pct": 27.23022497200704
       }
     }

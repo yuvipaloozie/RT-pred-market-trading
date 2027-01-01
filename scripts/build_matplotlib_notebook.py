@@ -2,9 +2,9 @@
 Institutional-Grade Phase 0 Quantitative Audit & Stress-Test Notebook Builder:
 Executes every cell live with numpy, pandas, scipy, and matplotlib, embedding 13 crisp
 Robinhood-minimalist high-DPI `image/png` figures into:
-  - notebooks/phase0_rt_market_audit.ipynb
-  - phase0_rt_market_audit.ipynb
-  - phase0_rt_market_audit.html
+  - notebooks/01_rotten_tomatoes/rt_01_market_audit.ipynb
+  - notebooks/01_rotten_tomatoes/rt_01_market_audit.ipynb
+  - notebooks/01_rotten_tomatoes/rt_01_market_audit.html
 """
 import base64
 import io
@@ -894,7 +894,7 @@ def execute_and_build():
         },
         "cells": cells,
     }
-    for path in [ROOT / "notebooks" / "phase0_rt_market_audit.ipynb", ROOT / "phase0_rt_market_audit.ipynb"]:
+    for path in [ROOT / "notebooks/01_rotten_tomatoes/rt_01_market_audit.ipynb"]:
         with open(path, "w", encoding="utf-8") as f:
             json.dump(nb, f, indent=2)
 
@@ -993,7 +993,7 @@ def execute_and_build():
   </header>
   {''.join(sec_blocks)}
 </div></body></html>"""
-    with open(ROOT / "phase0_rt_market_audit.html", "w", encoding="utf-8") as f:
+    with open(ROOT / "notebooks/01_rotten_tomatoes/rt_01_market_audit.html", "w", encoding="utf-8") as f:
         f.write(html_page)
     print("DONE: Wrote 13-figure PNG notebook & synced Robinhood HTML tearsheet!")
 

@@ -86,3 +86,27 @@ def test_whole_film_sends_sibling_to_its_own_next_bid():
 def test_invalid_execution_delay():
     with pytest.raises(ValueError):
         engine.replay(sample(leg()),"A2","stop",30,delay=0)
+
+
+def test_no_orders_leave_capital_idle():
+    data = sample()
+    result, trades = engine.replay(data, "A2", "relative", 60, paths=True)
+    assert not trades and result["contracts"] == 0
+    assert result["avg_days"] is None
+    assert result["nav"] == result["cash"] == [10000] * len(data.dates)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("snapshot_ts", 2), ("snapshot_ts", -D), ("close_ts", 1), ("label_ts", 1),
+])
+def test_frozen_trade_requires_valid_as_of_times(field, value):
+    t = leg()
+    t[field] = value
+    with pytest.raises(ValueError, match="Invalid trade timeline"):
+        engine.replay(sample(t), "A2", "hold", 0)
+
+
+def test_cannot_replay_prior_entry_after_releasing_future_proceeds():
+    d = sample(leg(), leg("later", 3*D), leg("earlier", D))
+    with pytest.raises(ValueError, match="Out-of-order entry"):
+        engine.replay(d, "A2", "relative", 60)

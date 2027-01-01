@@ -1,12 +1,12 @@
 {
-  "run_id": "a00c2d5773ccc14e",
-  "dynamic_run": "0d1468846de73d91",
+  "run_id": "0c19b607771141a1",
+  "dynamic_run": "e9edebf40f2b6e45",
   "hashes": {
-    "data/pit_store/dynamic_pure.parquet": "75b9b961be61ed034e36a9812377a4bb2d9bf3868d4e85fa1a2f4938c202b829",
-    "data/dynamic.json": "5610af650d854fbd26cc8d632f78918a90260b2343554efbe8179a5e5a9482a2",
+    "data/pit_store/dynamic_pure.parquet": "25c32a22a288debaf50badfeaec278ef9a364e2f9c24f648dcf773069a65e672",
+    "data/dynamic.json": "3f560f9dd98d5b738742d4cea9a2d0775bb70a04ac76069a37a466f1019f7639",
     "scripts/overlay_forecasts.py": "faea1806387996c948e11c4d3da0daf111c7adaf4de1ab4d5f703348a3073c96"
   },
-  "parquet_sha256": "b92404832f93cd903ce844c69b910c683f9d97615feaffb5f741b101952eb929",
+  "parquet_sha256": "ffa227221fddc69a799923f0a51979d9aaa3b2fbc9a373d2475b1875ce5678b4",
   "audit": {
     "universe": 118,
     "selected": {
@@ -415,18 +415,18 @@
         ]
       },
       "s3": {
-        "brier": 0.18898840630146962,
-        "log_loss": 0.5413929287024917,
-        "auc": 0.7104531001589824,
+        "brier": 0.18898880112607677,
+        "log_loss": 0.5413960788590637,
+        "auc": 0.7100556438791732,
         "mae": null,
-        "bias": 0.013368023865986891,
+        "bias": 0.0133028720614674,
         "reliability": [
           {
             "low": 0.0,
             "high": 0.2,
             "contracts": 41,
             "films": 39,
-            "predicted": 0.0965766766062129,
+            "predicted": 0.09660829127192415,
             "observed": 0.016129032258064516
           },
           {
@@ -434,7 +434,7 @@
             "high": 0.4,
             "contracts": 64,
             "films": 59,
-            "predicted": 0.31823443359704523,
+            "predicted": 0.3180373554926962,
             "observed": 0.4666666666666667
           },
           {
@@ -442,7 +442,7 @@
             "high": 0.6,
             "contracts": 60,
             "films": 52,
-            "predicted": 0.49409161381686667,
+            "predicted": 0.4940644021670759,
             "observed": 0.35384615384615387
           },
           {
@@ -450,7 +450,7 @@
             "high": 0.8,
             "contracts": 11,
             "films": 11,
-            "predicted": 0.6368715562566599,
+            "predicted": 0.6369084645432509,
             "observed": 0.6428571428571429
           }
         ]
@@ -497,51 +497,51 @@
         ]
       },
       "film": {
-        "brier": 0.32951874809405884,
-        "log_loss": 1.035714405525477,
-        "auc": 0.45329888712241656,
-        "mae": 19.9087617997557,
-        "bias": 0.12748041566538398,
+        "brier": 0.3300591422753984,
+        "log_loss": 1.0371247679655082,
+        "auc": 0.452802066772655,
+        "mae": 19.948792821558442,
+        "bias": 0.12800920384861456,
         "reliability": [
           {
             "low": 0.0,
             "high": 0.2,
             "contracts": 39,
             "films": 28,
-            "predicted": 0.08232831348279131,
+            "predicted": 0.08094290720570128,
             "observed": 0.37037037037037035
           },
           {
             "low": 0.2,
             "high": 0.4,
-            "contracts": 36,
-            "films": 28,
-            "predicted": 0.3100351371613103,
-            "observed": 0.32558139534883723
+            "contracts": 33,
+            "films": 26,
+            "predicted": 0.3014811364371931,
+            "observed": 0.358974358974359
           },
           {
             "low": 0.4,
             "high": 0.6,
-            "contracts": 46,
-            "films": 40,
-            "predicted": 0.5017907588292886,
-            "observed": 0.29310344827586204
+            "contracts": 49,
+            "films": 42,
+            "predicted": 0.49697469636663766,
+            "observed": 0.27419354838709675
           },
           {
             "low": 0.6,
             "high": 0.8,
-            "contracts": 29,
+            "contracts": 30,
             "films": 24,
-            "predicted": 0.6906335781023315,
-            "observed": 0.25806451612903225
+            "predicted": 0.6959923577648263,
+            "observed": 0.25
           },
           {
             "low": 0.8,
             "high": 1.0,
-            "contracts": 26,
-            "films": 18,
-            "predicted": 0.9081675008148284,
-            "observed": 0.3
+            "contracts": 25,
+            "films": 17,
+            "predicted": 0.9116248309633231,
+            "observed": 0.3103448275862069
           }
         ]
       },
@@ -675,18 +675,18 @@
         ]
       },
       "s3": {
-        "brier": 0.1940639697884427,
-        "log_loss": 0.552059831685233,
-        "auc": 0.684419014084507,
+        "brier": 0.19406438377929294,
+        "log_loss": 0.552063134762027,
+        "auc": 0.6839788732394366,
         "mae": null,
-        "bias": 0.015327158842685436,
+        "bias": 0.015258844329208675,
         "reliability": [
           {
             "low": 0.0,
             "high": 0.2,
             "contracts": 39,
             "films": 37,
-            "predicted": 0.09411154110296585,
+            "predicted": 0.0941453360904503,
             "observed": 0.017241379310344827
           },
           {
@@ -694,7 +694,7 @@
             "high": 0.4,
             "contracts": 62,
             "films": 58,
-            "predicted": 0.317814198726725,
+            "predicted": 0.3176117212222569,
             "observed": 0.4794520547945205
           },
           {
@@ -702,7 +702,7 @@
             "high": 0.6,
             "contracts": 60,
             "films": 52,
-            "predicted": 0.49409161381686667,
+            "predicted": 0.4940644021670759,
             "observed": 0.35384615384615387
           },
           {
@@ -710,7 +710,7 @@
             "high": 0.8,
             "contracts": 9,
             "films": 9,
-            "predicted": 0.6382533932473907,
+            "predicted": 0.6383050648486179,
             "observed": 0.5
           }
         ]
@@ -757,51 +757,51 @@
         ]
       },
       "film": {
-        "brier": 0.3306915563215543,
-        "log_loss": 1.0418908761652788,
-        "auc": 0.4555457746478873,
-        "mae": 19.389769654112772,
-        "bias": 0.13730850018241783,
+        "brier": 0.3312581832301432,
+        "log_loss": 1.0433697028014282,
+        "auc": 0.45499559859154926,
+        "mae": 19.431743929401083,
+        "bias": 0.13786295769493148,
         "reliability": [
           {
             "low": 0.0,
             "high": 0.2,
             "contracts": 37,
             "films": 26,
-            "predicted": 0.08259682249170161,
+            "predicted": 0.0811005837124444,
             "observed": 0.36
           },
           {
             "low": 0.2,
             "high": 0.4,
-            "contracts": 35,
-            "films": 27,
-            "predicted": 0.3085644543232349,
-            "observed": 0.3333333333333333
+            "contracts": 32,
+            "films": 25,
+            "predicted": 0.29963053959710667,
+            "observed": 0.3684210526315789
           },
           {
             "low": 0.4,
             "high": 0.6,
-            "contracts": 43,
-            "films": 37,
-            "predicted": 0.5007799412415094,
-            "observed": 0.2830188679245283
+            "contracts": 46,
+            "films": 39,
+            "predicted": 0.49561235172689116,
+            "observed": 0.2631578947368421
           },
           {
             "low": 0.6,
             "high": 0.8,
-            "contracts": 29,
+            "contracts": 30,
             "films": 24,
-            "predicted": 0.6906335781023315,
-            "observed": 0.25806451612903225
+            "predicted": 0.6959923577648263,
+            "observed": 0.25
           },
           {
             "low": 0.8,
             "high": 1.0,
-            "contracts": 26,
-            "films": 18,
-            "predicted": 0.9081675008148284,
-            "observed": 0.3
+            "contracts": 25,
+            "films": 17,
+            "predicted": 0.9116248309633231,
+            "observed": 0.3103448275862069
           }
         ]
       },
@@ -1147,18 +1147,18 @@
         ]
       },
       "s3": {
-        "brier": 0.19747314755983195,
-        "log_loss": 0.558599825746858,
-        "auc": 0.6840018656716417,
+        "brier": 0.19747357827758524,
+        "log_loss": 0.5586032622813001,
+        "auc": 0.683535447761194,
         "mae": null,
-        "bias": 0.0031851343053385254,
+        "bias": 0.003114059609499066,
         "reliability": [
           {
             "low": 0.0,
             "high": 0.2,
             "contracts": 37,
             "films": 35,
-            "predicted": 0.09098570791456563,
+            "predicted": 0.09102070986588877,
             "observed": 0.017857142857142856
           },
           {
@@ -1166,7 +1166,7 @@
             "high": 0.4,
             "contracts": 59,
             "films": 55,
-            "predicted": 0.3174323038764262,
+            "predicted": 0.31721808854561206,
             "observed": 0.5072463768115942
           },
           {
@@ -1174,7 +1174,7 @@
             "high": 0.6,
             "contracts": 58,
             "films": 50,
-            "predicted": 0.496033238877683,
+            "predicted": 0.49600516336599415,
             "observed": 0.36507936507936506
           },
           {
@@ -1182,7 +1182,7 @@
             "high": 0.8,
             "contracts": 9,
             "films": 9,
-            "predicted": 0.6382533932473907,
+            "predicted": 0.6383050648486179,
             "observed": 0.5
           }
         ]
@@ -1229,51 +1229,51 @@
         ]
       },
       "film": {
-        "brier": 0.32782045129520565,
-        "log_loss": 1.0329929360276227,
-        "auc": 0.4590718283582089,
-        "mae": 19.0422437731422,
-        "bias": 0.12112878431232954,
+        "brier": 0.3284099722203032,
+        "log_loss": 1.0345315132349298,
+        "auc": 0.45860541044776115,
+        "mae": 19.085913978745193,
+        "bias": 0.12170564414858112,
         "reliability": [
           {
             "low": 0.0,
             "high": 0.2,
             "contracts": 35,
             "films": 25,
-            "predicted": 0.08350052954737708,
+            "predicted": 0.08194194748565084,
             "observed": 0.375
           },
           {
             "low": 0.2,
             "high": 0.4,
-            "contracts": 35,
-            "films": 27,
-            "predicted": 0.3085644543232349,
-            "observed": 0.3333333333333333
+            "contracts": 32,
+            "films": 25,
+            "predicted": 0.29963053959710667,
+            "observed": 0.3684210526315789
           },
           {
             "low": 0.4,
             "high": 0.6,
-            "contracts": 42,
-            "films": 36,
-            "predicted": 0.5038414365809573,
-            "observed": 0.29411764705882354
+            "contracts": 45,
+            "films": 38,
+            "predicted": 0.4982632805138476,
+            "observed": 0.2727272727272727
           },
           {
             "low": 0.6,
             "high": 0.8,
-            "contracts": 27,
+            "contracts": 28,
             "films": 23,
-            "predicted": 0.6892316525397973,
-            "observed": 0.27586206896551724
+            "predicted": 0.6949944150318763,
+            "observed": 0.26666666666666666
           },
           {
             "low": 0.8,
             "high": 1.0,
-            "contracts": 24,
-            "films": 17,
-            "predicted": 0.9047191287395836,
-            "observed": 0.32142857142857145
+            "contracts": 23,
+            "films": 16,
+            "predicted": 0.908304839933328,
+            "observed": 0.3333333333333333
           }
         ]
       },

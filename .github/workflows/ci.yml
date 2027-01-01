@@ -17,10 +17,11 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install numpy pandas scipy scikit-learn duckdb lightgbm xgboost catboost requests pytest
-      - name: Run unit tests
-        run: |
-          PYTHONPATH=src pytest tests/ -v
+          pip install numpy pandas scipy scikit-learn duckdb lightgbm xgboost catboost requests pytest matplotlib
+      - name: Check notebook exports
+        run: python scripts/check_notebooks.py
+      - name: Test training, execution and published account histories
+        run: PYTHONPATH=src python -m pytest tests/ -v
   dashboard:
     runs-on: ubuntu-latest
     defaults:

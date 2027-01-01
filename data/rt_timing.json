@@ -1,0 +1,108 @@
+{
+  "stop_run": "9b9cf0e9bb910d13",
+  "days": 988,
+  "cases": {
+    "Base": {
+      "A2 Control": {
+        "films": 108,
+        "orders": 176,
+        "equity": 15886.91
+      },
+      "A2 Protected": {
+        "films": 108,
+        "orders": 176,
+        "equity": 17244.53
+      },
+      "S3-NO Protected": {
+        "films": 89,
+        "orders": 138,
+        "equity": 17443.64
+      }
+    },
+    "12h": {
+      "A2 Control": {
+        "films": 108,
+        "orders": 176,
+        "equity": 15886.91
+      },
+      "A2 Protected": {
+        "films": 108,
+        "orders": 176,
+        "equity": 17244.53
+      },
+      "S3-NO Protected": {
+        "films": 89,
+        "orders": 138,
+        "equity": 17443.64
+      }
+    },
+    "6h": {
+      "A2 Control": {
+        "films": 0,
+        "orders": 0,
+        "equity": 10000.0
+      },
+      "A2 Protected": {
+        "films": 0,
+        "orders": 0,
+        "equity": 10000.0
+      },
+      "S3-NO Protected": {
+        "films": 0,
+        "orders": 0,
+        "equity": 10000.0
+      }
+    },
+    "1h": {
+      "A2 Control": {
+        "films": 0,
+        "orders": 0,
+        "equity": 10000.0
+      },
+      "A2 Protected": {
+        "films": 0,
+        "orders": 0,
+        "equity": 10000.0
+      },
+      "S3-NO Protected": {
+        "films": 0,
+        "orders": 0,
+        "equity": 10000.0
+      }
+    },
+    "Consistent schedules": {
+      "A2 Control": {
+        "films": 107,
+        "orders": 174,
+        "equity": 15364.1
+      },
+      "A2 Protected": {
+        "films": 107,
+        "orders": 174,
+        "equity": 16683.78
+      },
+      "S3-NO Protected": {
+        "films": 88,
+        "orders": 136,
+        "equity": 16888.03
+      }
+    },
+    "100 contracts": {
+      "A2 Control": {
+        "films": 108,
+        "orders": 176,
+        "equity": 11503.12
+      },
+      "A2 Protected": {
+        "films": 108,
+        "orders": 176,
+        "equity": 11712.53
+      },
+      "S3-NO Protected": {
+        "films": 89,
+        "orders": 138,
+        "equity": 11446.93
+      }
+    }
+  }
+}

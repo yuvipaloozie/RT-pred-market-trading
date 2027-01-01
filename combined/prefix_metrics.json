@@ -1,0 +1,232 @@
+{
+  "vintage": {
+    "limit": 1198,
+    "input_files": 4438,
+    "sha256": "0aff4b6b2d8f56aa64b31f1d3948a213582aa20e25852b18f985f6912821ab7c",
+    "forecasts": 8935
+  },
+  "summary": {
+    "Always NO": {
+      "events": 450.0,
+      "weeks": 43.0,
+      "orders": 305.0,
+      "fills": 305.0,
+      "YES": 0.0,
+      "NO": 305.0,
+      "forecast": -17.5704918,
+      "per_fill": -15.0754098,
+      "per_event": -10.2177778,
+      "low": -13.7806984,
+      "high": -5.6928108,
+      "total": -45.98
+    },
+    "Always YES": {
+      "events": 450.0,
+      "weeks": 43.0,
+      "orders": 304.0,
+      "fills": 304.0,
+      "YES": 304.0,
+      "NO": 0.0,
+      "forecast": -17.7549342,
+      "per_fill": -20.5296053,
+      "per_event": -13.8688889,
+      "low": -17.9273955,
+      "high": -9.1748933,
+      "total": -62.41
+    },
+    "Tax": {
+      "events": 450.0,
+      "weeks": 43.0,
+      "orders": 79.0,
+      "fills": 79.0,
+      "YES": 0.0,
+      "NO": 79.0,
+      "forecast": 5.6220515,
+      "per_fill": 3.8860759,
+      "per_event": 0.6822222,
+      "low": -1.7763518,
+      "high": 2.8622884,
+      "total": 3.07
+    },
+    "Calibrated": {
+      "events": 450.0,
+      "weeks": 43.0,
+      "orders": 86.0,
+      "fills": 86.0,
+      "YES": 0.0,
+      "NO": 86.0,
+      "forecast": 5.8854028,
+      "per_fill": 0.7093023,
+      "per_event": 0.1355556,
+      "low": -1.937112,
+      "high": 1.9897679,
+      "total": 0.61
+    },
+    "Base": {
+      "events": 450.0,
+      "weeks": 43.0,
+      "orders": 174.0,
+      "fills": 174.0,
+      "YES": 42.0,
+      "NO": 132.0,
+      "forecast": 19.3612136,
+      "per_fill": -7.2471264,
+      "per_event": -2.8022222,
+      "low": -5.4703321,
+      "high": -0.249099,
+      "total": -12.61
+    },
+    "Joint": {
+      "events": 450.0,
+      "weeks": 43.0,
+      "orders": 100.0,
+      "fills": 100.0,
+      "YES": 0.0,
+      "NO": 100.0,
+      "forecast": 6.6903115,
+      "per_fill": -2.51,
+      "per_event": -0.5577778,
+      "low": -3.1405414,
+      "high": 1.5329559,
+      "total": -2.51
+    },
+    "Pooled": {
+      "events": 450.0,
+      "weeks": 43.0,
+      "orders": 89.0,
+      "fills": 89.0,
+      "YES": 0.0,
+      "NO": 89.0,
+      "forecast": 7.6619358,
+      "per_fill": -0.7191011,
+      "per_event": -0.1422222,
+      "low": -2.6805629,
+      "high": 1.8708006,
+      "total": -0.64
+    },
+    "Activity": {
+      "events": 450.0,
+      "weeks": 43.0,
+      "orders": 105.0,
+      "fills": 105.0,
+      "YES": 0.0,
+      "NO": 105.0,
+      "forecast": 13.567368,
+      "per_fill": -0.4571429,
+      "per_event": -0.1066667,
+      "low": -2.0638045,
+      "high": 1.8133901,
+      "total": -0.48
+    },
+    "Vintage": {
+      "events": 450.0,
+      "weeks": 43.0,
+      "orders": 104.0,
+      "fills": 104.0,
+      "YES": 1.0,
+      "NO": 103.0,
+      "forecast": 7.985018,
+      "per_fill": 1.5192308,
+      "per_event": 0.3511111,
+      "low": -1.8223602,
+      "high": 2.1087222,
+      "total": 1.58
+    }
+  },
+  "scores": {
+    "Market": {
+      "events": 306.0,
+      "contracts": 552.0,
+      "Brier": 0.1953643,
+      "log_loss": 0.5739204,
+      "gap": 1.5940904,
+      "gain": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    "Tax": {
+      "events": 306.0,
+      "contracts": 552.0,
+      "Brier": 0.1988477,
+      "log_loss": 0.5803278,
+      "gap": -7.263817,
+      "gain": -3.4834109,
+      "low": -9.8692409,
+      "high": 4.8623455
+    },
+    "Calibrated": {
+      "events": 306.0,
+      "contracts": 552.0,
+      "Brier": 0.198758,
+      "log_loss": 0.5799089,
+      "gap": -7.4345205,
+      "gain": -3.3936883,
+      "low": -9.7824435,
+      "high": 5.0833956
+    },
+    "Base": {
+      "events": 306.0,
+      "contracts": 552.0,
+      "Brier": 0.2392613,
+      "log_loss": 0.6700855,
+      "gap": -5.4804836,
+      "gain": -43.8969973,
+      "low": -66.0148845,
+      "high": -25.4875422
+    },
+    "Joint": {
+      "events": 306.0,
+      "contracts": 552.0,
+      "Brier": 0.1992601,
+      "log_loss": 0.5797583,
+      "gap": -7.220655,
+      "gain": -3.8957687,
+      "low": -11.1619564,
+      "high": 4.3297226
+    },
+    "Pooled": {
+      "events": 306.0,
+      "contracts": 552.0,
+      "Brier": 0.1999174,
+      "log_loss": 0.5818536,
+      "gap": -7.4646124,
+      "gain": -4.5530479,
+      "low": -11.0247989,
+      "high": 3.4719713
+    },
+    "Activity": {
+      "events": 306.0,
+      "contracts": 552.0,
+      "Brier": 0.2006171,
+      "log_loss": 0.5865255,
+      "gap": -6.6581094,
+      "gain": -5.2527469,
+      "low": -16.4846027,
+      "high": 5.3613053
+    },
+    "Vintage": {
+      "events": 306.0,
+      "contracts": 552.0,
+      "Brier": 0.1947192,
+      "log_loss": 0.5695552,
+      "gap": -6.9856762,
+      "gain": 0.6451277,
+      "low": -5.9125996,
+      "high": 8.4969582
+    }
+  },
+  "late": {
+    "events": 107,
+    "weeks": 9,
+    "orders": 0.0,
+    "fills": 0,
+    "YES": 0.0,
+    "NO": 0.0,
+    "forecast": null,
+    "per_fill": null,
+    "per_event": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "total": 0.0
+  }
+}

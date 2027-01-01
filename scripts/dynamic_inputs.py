@@ -127,7 +127,7 @@ def load():
     # countdowns in the same ladder. Only use the common closing date.
     frame = frame[frame.ticker != "KXRT-INS-75"].copy()
     frame["entry_ts"] = frame.groupby(["event_id","horizon_days"]).entry_ts.transform("min")
-    frame = frame[(frame.snapshot_ts <= frame.entry_ts) & (frame.opened <= frame.entry_ts)].copy()
+    frame = frame[(frame.snapshot_ts <= frame.entry_ts) & (frame.opened <= frame.snapshot_ts)].copy()
     frame["live_drift"] = [drift(candles[r.ticker], r.entry_ts) if .05 <= r.mid_price <= .95 else 0.
                            for r in frame.itertuples()]
     return frame
@@ -145,7 +145,10 @@ def film_priors(frame):
     output = []
     for h, day in frame.groupby("horizon_days"):
         features = []
-        for r in day.sort_values("entry_ts").drop_duplicates("event_id").itertuples():
+        # An unstable time-only sort reorders tied training examples when
+        # later movies are appended. CatBoost is sensitive to example order.
+        day = day.sort_values(["entry_ts", "event_id", "strike"])
+        for r in day.drop_duplicates("event_id").itertuples():
             features.append(dict(**film.features(r.title, r.entry_ts, wiki.get(r.movie_id), prod.get(r.movie_id)),
                 entry_ts=r.entry_ts, event_id=r.event_id, label_ts=r.label_ts,
                 final_rt_score=r.actual_score, source="kalshi",
@@ -153,7 +156,7 @@ def film_priors(frame):
         history = pd.DataFrame(features).set_index("event_id")
         models, n, latest = None, 0, 0
         pure = day[day.is_festival_premiere == 0]
-        for e, g in pure.sort_values("entry_ts").groupby("event_id", sort=False):
+        for e, g in pure.groupby("event_id", sort=False):
             row = history.loc[e]
             train = film.eligible(history, row.entry_ts)
             if len(train) >= 10 and (not models or len(train)-n >= 6):
@@ -178,8 +181,10 @@ def legacy_fit(cal, entry):
 
 def predict(frame):
     frame = frame.sort_values(["entry_ts","event_id","strike"]).copy()
-    if frame.duplicated(["ticker","horizon_days"]).any() or (frame.snapshot_ts > frame.entry_ts).any():
-        raise ValueError("Repeated or late quote")
+    if frame.duplicated(["ticker","horizon_days"]).any() or not (frame.snapshot_ts <= frame.entry_ts).all():
+        raise ValueError("Repeated, undated or late quote")
+    if not (frame.entry_ts < frame.label_ts).all():
+        raise ValueError("Invalid settlement time")
     t14 = frame[frame.horizon_days == 14].set_index("ticker")
     if (frame.ticker.map(t14.entry_ts) > frame.entry_ts).any():
         raise ValueError("Lookahead in T14 drift")
@@ -215,8 +220,8 @@ def predict(frame):
                             training_events=fitted[4], max_train_ts=fitted[5], s3_train_ts=last))
     result = pd.concat(out, ignore_index=True)
     for key in ["max_train_ts", "s3_train_ts","film_train_ts","production_ts","wiki_ts"]:
-        if (result[key] >= result.entry_ts).any():
-            raise ValueError("Late "+key)
+        if not (result[key] < result.entry_ts).all():
+            raise ValueError("Missing or late "+key)
     return result
 
 

@@ -1,4 +1,4 @@
-"""Build & execute Notebook 3 (`notebooks/phase3_trading_validation_stress_tests.ipynb`):
+"""Build & execute Notebook 3 (`notebooks/01_rotten_tomatoes/rt_04_trading_tests.ipynb`):
 Dedicated Trading Validation, Backtesting Proof & Industrial Quant Stress-Test Suite.
 
 Consumes strictly out-of-sample predictions from Notebook 2 (`data/pit_store/oos_movies.parquet`
@@ -1698,7 +1698,7 @@ def execute_and_build() -> None:
         "nbformat": 4,
         "nbformat_minor": 5,
     }
-    out_path = ROOT / "notebooks" / "phase3_trading_validation_stress_tests.ipynb"
+    out_path = ROOT / "notebooks/01_rotten_tomatoes/rt_04_trading_tests.ipynb"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(nb, indent=1), encoding="utf-8")
     n_imgs = sum(

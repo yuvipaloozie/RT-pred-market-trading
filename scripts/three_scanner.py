@@ -3,6 +3,7 @@
 Run from the project root. Preview never records a decision or advances a stop.
 """
 import argparse
+from functools import lru_cache
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 import json
@@ -33,16 +34,28 @@ def _rank(rows, strategy):
     return model._legs(choices[:2])
 
 
+@lru_cache(maxsize=1)
+def _paper_panel():
+    """A research rebuild must never replace the prospective calibration sample."""
+    manifest = json.loads(Path("data/paper_s3_inputs.json").read_bytes())
+    if manifest["panel"] not in manifest["hashes"]:
+        raise ValueError("Unsigned paper calibration input")
+    for path, digest in manifest["hashes"].items():
+        if model.early.digest(Path(path)) != digest:
+            raise ValueError(f"Frozen S3 input changed: {path}")
+    return model.duckdb.read_parquet(manifest["panel"]).df(), manifest["run_id"]
+
+
 def _forecast(rows, article):
     first = rows[0]
     entry, close = first.entry_ts, model._day(first.close_ts)
-    panel, _, run = model._frozen()
+    panel, run = _paper_panel()
     records = {}
     if article and model._name(article) == model._name(first.title):
         for h in (14, 7):
             if (close-timedelta(days=h-1)).timestamp() < entry:
                 records[h] = model._safe_record(article, close, h, True)
-    meta = model._s3(panel, rows, round((first.close_ts-entry)/DAY), records)
+    meta = model._s3(panel, rows, round((first.close_ts-entry)/DAY), records, original_order=True)
     if max(meta["film_train_ts"], meta["s3_train_ts"]) >= entry:
         raise ValueError("Forecast included information from the future")
     return dict(meta, run_id=run, sources={str(h): r["source"] for h,r in records.items() if r})

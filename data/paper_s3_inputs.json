@@ -1,0 +1,19 @@
+{
+  "run_id": "5faa84842570b919",
+  "panel": "data/pit_store/paper_s3_5faa84842570b919.parquet",
+  "hashes": {
+    "data/backfill/kalshi/validated_markets.json": "52f099fb69b1554cd706ba8b9fe1a4753fa1ba3ce4420118c130b33fa145feff",
+    "data/backfill/kalshi/candles.jsonl": "af7cb160914c69c027fcc73fae38c93943369503b781e7cf287b17ae13a277c6",
+    "data/backfill/kalshi/prime_candles.jsonl": "4d98dc2729e489223a4c7cef0159a9d142424bd109172228317a91ee9e471ae0",
+    "data/backfill/festivals.json": "7dcca98a73a44779ff5537d920d30109aa528c1db9eb94afe16ef5db1a2cc412",
+    "data/backfill/production.json": "154dd0fb97faa2e9f0dc259bbaf30fc1777dcdb20409370a7536a6d5d34c3241",
+    "data/backfill/revisions.json": "49d05cd14b093e9226c52fc9afb767827f9134923fb4c71088d42b8e4f9cc4e5",
+    "data/kalshi_rt_markets.json": "c6616bc6b3b192b97b524305a3547c30f153f1304785fa59a936a2a93abf11cc",
+    "data/kalshi_rt_candles.jsonl": "5acccecc640a752c065cd0d1fd5c325617b3ff9b136ccd0f928cfc07b33c44c8",
+    "data/phase6_extra_candles.jsonl": "60e6276faf5ce9563ab7ab5ed175f0ee61edb4fd1eb7284471333d739d0b0887",
+    "data/phase2b/wiki_t14_production.parquet": "60657e04f3492354bf0ede71a71eae4f8253b2d4ff6c489fd073ce12732b5af4",
+    "data/pit_store/movies.parquet": "50f1c96f3e4677c093df25cb289c85eb0e69fe649f1fbe2ec4de3fa5200bfb46",
+    "data/pit_store/wiki_revisions_pit.parquet": "94eb477331f05a310ea8ad3f15ddb8d4cf89b321f174608a3b601563669f6e28",
+    "data/pit_store/paper_s3_5faa84842570b919.parquet": "75b9b961be61ed034e36a9812377a4bb2d9bf3868d4e85fa1a2f4938c202b829"
+  }
+}

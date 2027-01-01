@@ -164,11 +164,18 @@ def replay(data, strategy, rule, threshold, recycle=True, slip=0, delay=1, depth
             cash += proceeds
             equity += proceeds-cost
 
+    previous = data.day0*DAY
     for entry, total, legs in data.groups[strategy]:
+        if entry < previous:
+            raise ValueError("Out-of-order entry would reuse future proceeds")
+        previous = entry
         release(entry)
         budget = min(cash, equity*min(total, 3000)//100000)
         planned = []
         for t, weight in legs:
+            if not (entry == t["entry_ts"] and 0 <= entry-t["snapshot_ts"] <= DAY
+                    and entry < t["close_ts"] and entry < t["label_ts"] < (data.day0+n)*DAY):
+                raise ValueError(f"Invalid trade timeline for {t['ticker']}")
             price = round(100*t["price"])
             if recycle:
                 qty, charge = order(budget*weight//total, price, 100000)
@@ -225,7 +232,7 @@ def replay(data, strategy, rule, threshold, recycle=True, slip=0, delay=1, depth
     contracts = sum(t["qty"] for t in trades)
     result = daily.metrics(nav, balances, data.dates)
     result.update(strategy=strategy, net_pnl=(cash-START)/100, ending_equity=cash/100,
-                  capital_days=capital_days, avg_days=contract_days/contracts,
+                  capital_days=capital_days, avg_days=contract_days/contracts if contracts else None,
                   peak_exposure_pct=peak, films=len(data.groups[strategy]),
                   n_trades=len(trades), contracts=contracts,
                   triggered=sum(t["trigger_ts"] is not None for t in trades),

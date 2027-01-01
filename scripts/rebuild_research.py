@@ -45,6 +45,8 @@ def main(full):
     execute(ROOT,"final_stops.py")
     execute(ROOT,"stop_caps.py")
     execute(ROOT,"ml_attribution.py")
+    execute(ROOT,"paper_rules_chart.py")
+    execute(ROOT,"audit_paper_timing.py")
     if not full:
         execute(ROOT,"publish_research.py")
         execute(ROOT,"check_phase6.py")
@@ -55,7 +57,8 @@ def main(full):
         for folder in ("scripts","src","data","assets"):
             shutil.copytree(ROOT/folder,work/folder,ignore=shutil.ignore_patterns(
                 "__pycache__","paper_ledger*","phase6_forward*","*.pkl","*.duckdb*"))
-        (work/"notebooks").mkdir()
+        for folder in ("00_shared_eda", "01_rotten_tomatoes"):
+            (work/"notebooks"/folder).mkdir(parents=True)
         for script in ("phase0_analysis", "build_rich_phase0_notebook",
                        "build_phase0_5_screener", "build_phase0_5b_deep_audit",
                        "run_phase1_2_evaluation", "build_phase1_2_notebook",

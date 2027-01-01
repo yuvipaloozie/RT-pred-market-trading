@@ -1,8 +1,8 @@
 """Export both Phase 0 and Phase 1-2 Jupyter notebooks to standalone Robinhood-minimalist HTML reports.
 
 Outputs:
-  - phase0_rt_market_audit.html       (from notebooks/phase0_rt_market_audit.ipynb)
-  - phase1_2_distributional_model.html (from notebooks/phase1_2_distributional_model.ipynb)
+  - notebooks/01_rotten_tomatoes/rt_01_market_audit.html       (from notebooks/01_rotten_tomatoes/rt_01_market_audit.ipynb)
+  - notebooks/01_rotten_tomatoes/rt_02_score_forecasts.html (from notebooks/01_rotten_tomatoes/rt_02_score_forecasts.ipynb)
 """
 
 from __future__ import annotations
@@ -234,10 +234,10 @@ def _render_code_outputs(cell: dict) -> str:
 
 
 def main() -> None:
-    # 1. Phase 0 Notebook -> phase0_rt_market_audit.html
+    # 1. Phase 0 Notebook -> notebooks/01_rotten_tomatoes/rt_01_market_audit.html
     render_notebook_to_html(
-        ROOT / "notebooks" / "phase0_rt_market_audit.ipynb",
-        ROOT / "phase0_rt_market_audit.html",
+        ROOT / "notebooks" / "01_rotten_tomatoes" / "rt_01_market_audit.ipynb",
+        ROOT / "notebooks/01_rotten_tomatoes/rt_01_market_audit.html",
         title="RT Markets · Phase 0 Institutional Audit",
         brand_sub="Phase 0 Institutional Market Audit",
         meta_date="Apr 2024 &ndash; Dec 2026 &middot; Kalshi + Polymarket",
@@ -256,10 +256,10 @@ def main() -> None:
         ],
     )
 
-    # 2. Phase 1 & 2 Notebook -> phase1_2_distributional_model.html
+    # 2. Phase 1 & 2 Notebook -> notebooks/01_rotten_tomatoes/rt_02_score_forecasts.html
     render_notebook_to_html(
-        ROOT / "notebooks" / "phase1_2_distributional_model.ipynb",
-        ROOT / "phase1_2_distributional_model.html",
+        ROOT / "notebooks" / "01_rotten_tomatoes" / "rt_02_score_forecasts.ipynb",
+        ROOT / "notebooks/01_rotten_tomatoes/rt_02_score_forecasts.html",
         title="RT Markets · Notebook 2: Distributional ML & PIT Corpus (Phase 1 & 2)",
         brand_sub="Notebook 2 &middot; PIT Data Warehouse &amp; 10-Model Distributional ML",
         meta_date="2,323 Films &middot; 20,444 Wikimedia Rows &middot; 32 PIT Features",
@@ -278,12 +278,12 @@ def main() -> None:
         ],
     )
 
-    # 3. Phase 3 Notebook -> phase3_trading_validation_stress_tests.html
-    nb3_path = ROOT / "notebooks" / "phase3_trading_validation_stress_tests.ipynb"
+    # 3. Phase 3 Notebook -> notebooks/01_rotten_tomatoes/rt_04_trading_tests.html
+    nb3_path = ROOT / "notebooks" / "01_rotten_tomatoes" / "rt_04_trading_tests.ipynb"
     if nb3_path.exists():
         render_notebook_to_html(
             nb3_path,
-            ROOT / "phase3_trading_validation_stress_tests.html",
+            ROOT / "notebooks/01_rotten_tomatoes/rt_04_trading_tests.html",
             title="RT Markets · Notebook 3: Trading Validation & Industrial Stress-Test Suite",
             brand_sub="Notebook 3 &middot; Walk-Forward Backtest &amp; Monte Carlo Stress Suite",
             meta_date="Walk-Forward OOS &middot; 2,000-Path Monte Carlo &middot; Slippage Breakeven",

@@ -1,7 +1,7 @@
 """
 Generates minimalist, Robinhood-inspired Phase 0 artifacts (zero AI-slop):
-  1. phase0_rt_market_audit.html  (clean editorial quant tearsheet / notebook view)
-  2. phase0_rt_market_audit.ipynb (standard nbformat v4 Jupyter Notebook with crisp light-mode SVG charts)
+  1. notebooks/01_rotten_tomatoes/rt_01_market_audit.html  (clean editorial quant tearsheet / notebook view)
+  2. notebooks/01_rotten_tomatoes/rt_01_market_audit.ipynb (standard nbformat v4 Jupyter Notebook with crisp light-mode SVG charts)
 """
 import json
 import html
@@ -475,7 +475,7 @@ def main():
         },
         "cells": cells
     }
-    with open("phase0_rt_market_audit.ipynb", "w", encoding="utf-8") as f:
+    with open("notebooks/01_rotten_tomatoes/rt_01_market_audit.ipynb", "w", encoding="utf-8") as f:
         json.dump(nb, f, indent=2)
 
     # Build clean Robinhood-style editorial HTML tearsheet
@@ -706,9 +706,9 @@ def main():
 </body>
 </html>"""
 
-    with open("phase0_rt_market_audit.html", "w", encoding="utf-8") as f:
+    with open("notebooks/01_rotten_tomatoes/rt_01_market_audit.html", "w", encoding="utf-8") as f:
         f.write(page)
-    print("Wrote Robinhood-minimalist phase0_rt_market_audit.html & .ipynb")
+    print("Wrote Robinhood-minimalist notebooks/01_rotten_tomatoes/rt_01_market_audit.html & .ipynb")
 
 if __name__ == "__main__":
     main()

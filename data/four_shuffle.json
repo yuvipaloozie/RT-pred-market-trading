@@ -1,5 +1,5 @@
 {
-  "early_run": "5faa84842570b919",
+  "early_run": "ba273c571a0d62fe",
   "seed": 60121,
   "draws": 4999,
   "results": [
@@ -97,14 +97,14 @@
     },
     {
       "strategy": "S3-NO",
-      "net_pnl": 4187.7,
+      "net_pnl": 4215.79,
       "shuffle": {
-        "p_raw": 0.0052,
-        "p05": -1276.964,
-        "median": 549.07,
-        "p95": 2724.698,
-        "observed": 4187.7,
-        "p_adj": 0.0208
+        "p_raw": 0.005,
+        "p05": -1265.109,
+        "median": 559.18,
+        "p95": 2741.3679999999968,
+        "observed": 4215.79,
+        "p_adj": 0.02
       },
       "top5": [
         {
@@ -115,7 +115,7 @@
         {
           "event_id": "KXRT-DIG",
           "title": "Digger",
-          "pnl": 527.63
+          "pnl": 545.31
         },
         {
           "event_id": "KXRT-STA",
@@ -133,13 +133,13 @@
           "pnl": 438.01
         }
       ],
-      "top5_gross_share": 0.21138632156262685,
-      "dd95_pct": 17.848120766026657,
-      "dd20_probability": 0.0227,
+      "top5_gross_share": 0.2123249483454134,
+      "dd95_pct": 17.854335700689873,
+      "dd20_probability": 0.0225,
       "observed_weekly_dd_pct": 10.982942089336467,
-      "drop1": 3513.46,
-      "drop3": 2490.73,
-      "drop5": 1522.0
+      "drop1": 3540.27,
+      "drop3": 2498.53,
+      "drop5": 1530.53
     },
     {
       "strategy": "T21",
@@ -202,21 +202,21 @@
     {
       "strategy": "S3-NO",
       "control": "A2",
-      "p_raw": 0.5042,
-      "p05": -3776.407,
-      "median": -1685.69,
-      "p95": 240.35999999999956,
-      "observed": -1699.21,
+      "p_raw": 0.4974,
+      "p05": -3762.946,
+      "median": -1679.9,
+      "p95": 261.1689999999972,
+      "observed": -1671.12,
       "p_adj": 1.0
     },
     {
       "strategy": "S3-NO",
       "control": "Price",
-      "p_raw": 0.371,
-      "p05": -3190.989,
-      "median": -1252.94,
-      "p95": 593.2859999999988,
-      "observed": -888.18,
+      "p_raw": 0.366,
+      "p05": -3174.301,
+      "median": -1247.14,
+      "p95": 624.4619999999992,
+      "observed": -860.09,
       "p_adj": 1.0
     },
     {
@@ -242,11 +242,11 @@
     {
       "strategy": "T21",
       "control": "S3-NO",
-      "p_raw": 0.48,
-      "p05": -2531.886,
-      "median": -211.24,
-      "p95": 2301.662,
-      "observed": -137.35,
+      "p_raw": 0.4824,
+      "p05": -2546.518,
+      "median": -223.04,
+      "p95": 2285.754999999998,
+      "observed": -165.44,
       "p_adj": 1.0
     }
   ],
@@ -259,11 +259,11 @@
   "method": "Hold the original signals, entry times, strikes and prices fixed. Shuffle realized RT scores across movies within close year and ten-point first-ladder mean bands. One donor score per film applies to all its strikes and strategies. Recompute fees, contracts and locked cash chronologically. One-sided plus-one probabilities compare observed net dollars with the placebo. Holm correction applies separately to four portfolios and six ordered differences.",
   "limitations": "Conditional diagnostic only. Films may not be exchangeable within bins. Signals were trained on historical outcomes and are not refit under the null. Winner deletion removes films selected in hindsight and resizes remaining positions. Drawdown resamples four consecutive settlement-week returns in circular blocks including quiet weeks. It omits intraweek losses, open-position marks and future regime shifts.",
   "hashes": {
-    "data/early.json": "891958901d68e5df1e3344fd7894a42f9afdc067c221fada3ebc6cd1853b9557",
-    "data/pit_store/dynamic_pure.parquet": "75b9b961be61ed034e36a9812377a4bb2d9bf3868d4e85fa1a2f4938c202b829",
+    "data/early.json": "29fda4d785a397a44fbb4ee8d397c3c8ede2d5fed5d617cc84d33b202c8e87ca",
+    "data/pit_store/dynamic_pure.parquet": "25c32a22a288debaf50badfeaec278ef9a364e2f9c24f648dcf773069a65e672",
     "scripts/four_shuffle.py": "e74437a7bdb1a66b959a42bcd4714397d5598b336a0813310bcf04f6b6b346f3",
     "scripts/dynamic_replay.py": "6b85f215742d5c1dfb4ad07dd5751d546adebcffd5201044a8ff4b743fab1f45",
     "scripts/veto_study.py": "36b3f6393854bafa5c76afb9124583df1e46376e4a4bc465e2eb61821351b12f"
   },
-  "run_id": "fe8d426502f85821"
+  "run_id": "c57d2fb5053c91e2"
 }

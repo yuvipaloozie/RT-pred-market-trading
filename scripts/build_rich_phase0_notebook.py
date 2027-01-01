@@ -2,8 +2,8 @@
 Full Phase 0 Statistical EDA Engine & Rich Notebook Builder:
 - Computes Univariate, Bivariate, and Multivariate analyses (including Movie-Clustered OLS & Correlation Matrix)
 - Generates 9 minimalist Robinhood-style SVG charts (zero clipping, pure light canvas)
-- Writes REAL, full, runnable Python code into every cell of notebooks/phase0_rt_market_audit.ipynb
-- Renders the matching Robinhood-minimalist HTML tearsheet (phase0_rt_market_audit.html)
+- Writes REAL, full, runnable Python code into every cell of notebooks/01_rotten_tomatoes/rt_01_market_audit.ipynb
+- Renders the matching Robinhood-minimalist HTML tearsheet (notebooks/01_rotten_tomatoes/rt_01_market_audit.html)
 """
 import html
 import json
@@ -762,7 +762,7 @@ for h in (14, 7):
         },
     ]
 
-    # Write rich .ipynb (both root and notebooks/)
+    # Write rich .ipynb
     def to_valid_svg_xml(raw_svg: str) -> str:
         # Replace HTML-only named entities with Unicode so strict XML parsers (VS Code/GitHub) render cleanly
         rep = {
@@ -810,7 +810,7 @@ for h in (14, 7):
         },
         "cells": cells
     }
-    for nb_path in ["phase0_rt_market_audit.ipynb", "notebooks/phase0_rt_market_audit.ipynb"]:
+    for nb_path in ["notebooks/01_rotten_tomatoes/rt_01_market_audit.ipynb"]:
         with open(nb_path, "w", encoding="utf-8") as f:
             json.dump(nb, f, indent=2)
 
@@ -888,9 +888,9 @@ for h in (14, 7):
   </div>
 </div></body></html>"""
 
-    with open("phase0_rt_market_audit.html", "w", encoding="utf-8") as f:
+    with open("notebooks/01_rotten_tomatoes/rt_01_market_audit.html", "w", encoding="utf-8") as f:
         f.write(page)
-    print("Wrote 10-plot full-code notebooks/phase0_rt_market_audit.ipynb & phase0_rt_market_audit.html")
+    print("Wrote 10-plot full-code notebooks/01_rotten_tomatoes/rt_01_market_audit.ipynb & notebooks/01_rotten_tomatoes/rt_01_market_audit.html")
 
 
 if __name__ == "__main__":

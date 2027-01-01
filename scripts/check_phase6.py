@@ -8,6 +8,11 @@ from pathlib import Path
 
 import duckdb
 
+if __package__:
+    from .research_layout import BOOKS, SHARED, RT, notebook_path, report_path
+else:
+    from research_layout import BOOKS, SHARED, RT, notebook_path, report_path
+
 
 def read(path):
     return json.loads(Path(path).read_text(encoding="utf8"))
@@ -16,7 +21,7 @@ def read(path):
 def check_variants(rid, study="variants"):
     report = read(f"data/{study}.json")
     assert report["phase6_run"] == rid and report["capital"] == 10000
-    assert report["run_id"] in Path("phase6_independent_validation.html").read_text(encoding="utf8")
+    assert report["run_id"] in report_path("phase6_independent_validation").read_text(encoding="utf8")
     for path, digest in report["hashes"].items():
         assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, path
     count = {"sizing":28, "veto":24, "variants":16}[study]
@@ -75,7 +80,7 @@ def check_dynamic(rid):
     data = read("data/dynamic.json")
     coverage = read("data/dynamic_inputs.json")
     assert data["phase6_run"] == rid and data["capital"] == 10000
-    assert data["run_id"] in Path("phase6_independent_validation.html").read_text(encoding="utf8")
+    assert data["run_id"] in report_path("phase6_independent_validation").read_text(encoding="utf8")
     for report in (coverage, data):
         for path, digest in report["hashes"].items():
             assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, path
@@ -92,7 +97,7 @@ def check_dynamic(rid):
     assert set(data["trades"]) == {"A1","A2","S3-1","S3-2","S3-L"}
     overlay = read("data/overlays.json")
     assert overlay["dynamic_run"] == data["run_id"] and overlay["phase6_run"] == rid
-    assert overlay["run_id"] in Path("phase6_independent_validation.html").read_text(encoding="utf8")
+    assert overlay["run_id"] in report_path("phase6_independent_validation").read_text(encoding="utf8")
     assert overlay["metrics"] == read("data/overlay_metrics.json")
     for report in (overlay, overlay["metrics"]):
         for path,digest in report["hashes"].items():
@@ -113,7 +118,7 @@ def check_dynamic(rid):
     portfolios.extend((r,overlay["control_trades"][s]) for s,r in overlay["controls"].items())
     early = read("data/early.json")
     assert early["overlay_run"] == overlay["run_id"] and early["dynamic_run"] == data["run_id"]
-    assert early["run_id"] in Path("phase6_independent_validation.html").read_text(encoding="utf8")
+    assert early["run_id"] in report_path("phase6_independent_validation").read_text(encoding="utf8")
     for path,digest in early["hashes"].items():
         assert hashlib.sha256(Path(path).read_bytes()).hexdigest()==digest, path
     for key in ("A2","S3-NO"):
@@ -168,7 +173,7 @@ def check_dynamic(rid):
             assert locked <= equity+1e-8
             assert max(t["stake"] for t in legs) <= equity*.03+1e-8
             assert sum(t["stake"] for t in legs) <= equity*(.06 if key=="S3-L" else .03)+1e-8
-    book = read("notebooks/phase6_independent_validation.ipynb")
+    book = read(notebook_path("phase6_independent_validation"))
     pngs = [o["data"]["image/png"] for c in book["cells"] for o in c.get("outputs",[])
             if "image/png" in o.get("data",{})]
     for i,name in enumerate(("early_accuracy","early_returns","overlay_results","overlay_quality","dynamic_equity","dynamic_coverage",
@@ -183,22 +188,22 @@ def check_dynamic(rid):
     else:
         from read_tearsheets import load
     report = load(".")
-    assert report["run_id"] in Path("phase6_independent_validation.html").read_text(encoding="utf8")
+    assert report["run_id"] in report_path("phase6_independent_validation").read_text(encoding="utf8")
     if __package__:
         from . import read_risk
     else:
         import read_risk
-    assert read_risk.load(".")["run_id"] in Path("phase6_independent_validation.html").read_text(encoding="utf8")
+    assert read_risk.load(".")["run_id"] in report_path("phase6_independent_validation").read_text(encoding="utf8")
     if __package__:
         from . import read_exits
     else:
         import read_exits
-    assert read_exits.load(".")["run_id"] in Path("phase6_independent_validation.html").read_text(encoding="utf8")
+    assert read_exits.load(".")["run_id"] in report_path("phase6_independent_validation").read_text(encoding="utf8")
     if __package__:
         from . import final_stops, stop_caps, ml_attribution
     else:
         import final_stops, stop_caps, ml_attribution
-    html = Path("phase6_independent_validation.html").read_text(encoding="utf8")
+    html = report_path("phase6_independent_validation").read_text(encoding="utf8")
     for study in (final_stops, stop_caps, ml_attribution):
         assert study.load(".")["run_id"] in html
     audit = data["coverage"]
@@ -262,10 +267,13 @@ def check():
                 assert sum(t["stake"] for t in group)<=available*.03+1e-7
                 locked = sum(t["stake"] for t in trades if t["entry_ts"]<=entry<=t["label_ts"])
                 assert locked<=available+1e-7
-    for path in Path("notebooks").glob("phase*.ipynb"):
+    published = [k for k, row in BOOKS.items() if row[0] in (SHARED, RT)]
+    assert len(published) == 7
+    for stem in published:
+        path = notebook_path(stem)
         book = read(path)
         assert book["metadata"]["phase6_run"]==rid, path
-        assert rid in Path(path.stem+".html").read_text(encoding="utf8"), path
+        assert rid in report_path(stem).read_text(encoding="utf8"), path
         assert all(o["output_type"]!="error" for c in book["cells"] for o in c.get("outputs",[]))
     print(rid, len(books), "portfolios reconciled")
 

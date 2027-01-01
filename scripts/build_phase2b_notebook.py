@@ -1,5 +1,5 @@
-"""Build & execute `notebooks/phase2b_baserate_v2_research.ipynb` and export
-standalone Robinhood-minimalist HTML (`phase2b_baserate_v2_research.html`).
+"""Build & execute `notebooks/01_rotten_tomatoes/rt_03_base_rates.ipynb` and export
+standalone Robinhood-minimalist HTML (`notebooks/01_rotten_tomatoes/rt_03_base_rates.html`).
 
 Reads strictly from `data/pit_store/` (read-only) and `data/phase2b/` R&D artifacts.
 Does NOT touch Notebooks 1-3 or Phase 4 live files.
@@ -532,7 +532,7 @@ def execute_and_build_notebook() -> Path:
         cell.outputs = outputs
         nb.cells.append(cell)
 
-    nb_path = ROOT / "notebooks" / "phase2b_baserate_v2_research.ipynb"
+    nb_path = ROOT / "notebooks/01_rotten_tomatoes/rt_03_base_rates.ipynb"
     nbf.write(nb, str(nb_path))
     print(f"Wrote executed notebook: {nb_path} ({len(nb.cells)} cells)")
 
@@ -547,7 +547,7 @@ def execute_and_build_notebook() -> Path:
         ("Continuous CRPS", f"{v2m['crps']:.2f}", "pos", f"−{(1 - v2m['crps']/v1m['crps'])*100:.1f}% vs v1 ({v1m['crps']:.2f})"),
         ("Fresh ≥60 ROC-AUC", f"{v2m['auc_60']:.3f}", "pos", f"F1={v2m['f1_60']:.3f} | v1 AUC={v1m['auc_60']:.3f}"),
     ]
-    html_path = ROOT / "phase2b_baserate_v2_research.html"
+    html_path = ROOT / "notebooks/01_rotten_tomatoes/rt_03_base_rates.html"
     render_notebook_to_html(
         nb_path,
         html_path,

@@ -14,8 +14,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import nbformat as nb
 
-from export_notebooks_html import CSS
+from research_layout import REPORT_CSS, notebook_path, top_bar, report_links, prepare_book
 from reader_guide import annotate
+from report_charts import CHART_THEME, chart_view
 
 INTRO = {
     "phase0_rt_market_audit": ("When does the market overprice YES?",
@@ -31,20 +32,6 @@ INTRO = {
     "phase3_trading_validation_stress_tests": ("What survives the timing checks?",
         "The first chart compares forecasts. The earlier simulations settle trades in closing order. Phase 6 tracks cash as trades open and close."),
 }
-
-
-CHART_THEME = """
-import matplotlib.pyplot as plt
-plt.rcParams.update({
-    'figure.facecolor':'white', 'axes.facecolor':'white', 'axes.edgecolor':'#E5E7EB',
-    'axes.spines.top':False, 'axes.spines.right':False, 'axes.labelcolor':'#525965',
-    'axes.titlecolor':'#0A0B0D', 'axes.titlesize':12, 'axes.labelsize':11, 'font.size':10.5, 'axes.titleweight':'semibold',
-    'xtick.color':'#525965', 'ytick.color':'#525965', 'legend.frameon':False,
-    'grid.color':'#E6EAEE', 'grid.linewidth':.9, 'axes.axisbelow':True,
-    'font.sans-serif':['Segoe UI', 'DejaVu Sans', 'Arial'], 'figure.dpi':140,
-    'axes.prop_cycle':plt.cycler(color=['#00C805','#2563EB','#6B7280','#FF5000']),
-})
-"""
 
 
 def add_analysis(book, heading, note, code, namespace):
@@ -130,70 +117,29 @@ def hero_strip(metrics):
     return '<div class="metrics">' + "".join(cells) + '</div>'
 
 
-def chart_view(graphic, heading):
-    """Let readers enlarge charts on small screens without moving the page."""
-    label = html.escape(heading, quote=True)
-    return (f'<div class="chart"><label><input type="checkbox"> Enlarge chart</label>'
-            f'<div tabindex="0" role="region" aria-label="{label}">{graphic}</div></div>')
-
-
 def publish(book, stem, rid):
-    filename = Path("notebooks") / (stem+".ipynb")
+    filename = notebook_path(stem)
+    filename.parent.mkdir(parents=True, exist_ok=True)
     title = book.cells[0].source.splitlines()[0].strip("# ")
     phase = PHASES[stem]
     metrics = diagnostic_metrics(book, phase) if stem in INTRO else book.metadata["hero_metrics"]
     annotate(book, phase)
+    if __package__:
+        from .research_layout import timing_note
+    else:
+        from research_layout import timing_note
     strip = hero_strip(metrics)
     chapters = dict(book.metadata.get("chapters", []))
     if chapters:
         strip += '<nav class="chapters" aria-label="Topics">' + "".join(
             f'<a href="#s{i}">{label}</a>' for i, label in chapters.items()) + '</nav>'
-    nav = " ".join(f'<a href="{key}.html" title="{html.escape(INTRO[key][0]) if key in INTRO else "Independent validation"}">{label}</a>'
-                   if key != stem else f'<strong aria-current="page">{label}</strong>' for key,label in PHASES.items())
     page = [f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>
-<style>{CSS}pre{{overflow:auto;font:13px/1.6 Consolas,monospace;padding:14px;background:#f6f8f9}}
-details{{margin:16px 0;color:#52606b}}summary{{cursor:pointer}}img,svg{{max-width:100%;height:auto}}
-h2{{margin-top:38px}}a{{color:#2254BF}}
-.hero-kicker,.m-val.pos{{color:#008004}}.m-val.neg{{color:#D93800}}
-.m-lbl,.m-sub,.code-toggle{{color:#565E6C}}.metrics>div{{min-width:0;overflow-wrap:anywhere}}
-.section h3{{margin:28px 0 8px;padding:10px 14px;border-left:3px solid #0A0B0D;background:#F9FAFB;font-size:14px}}
-.top-bar,nav{{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:13px}}
-nav a,nav strong{{padding:5px 3px;text-underline-offset:4px}}nav strong{{border-bottom:2px solid #008a04}}
-.hero p,.section p{{font-size:14px;color:#374151;max-width:78ch;margin:8px 0 16px}}
-.section details + p{{border-left:2px solid #2563EB;padding-left:14px;margin-top:16px}}
-.section table{{display:block;max-width:100%;overflow-x:auto}}
-.section .trade-tbl{{display:table}}
-summary{{padding:6px 0}}img,svg{{display:block;margin:16px auto}}
-footer{{padding-top:26px;font-size:12px;color:#52606b;overflow-wrap:anywhere}}
-table{{width:100%;border-collapse:collapse;font-size:12px}}td,th{{padding:7px 9px;border-bottom:1px solid #e5e7eb}}
-@media(max-width:640px){{.wrap{{padding:18px 14px}}.hero h1{{font-size:25px}}nav{{gap:9px}}}}
-@media print{{details,nav{{display:none}}pre{{white-space:pre-wrap}}h2{{break-after:avoid}}}}
-body{{font-family:"Google Sans","Segoe UI",sans-serif}}
-.wrap{{max-width:1030px;padding-top:22px}}
-.top-bar{{background:#0a0b0d;color:white;border-radius:10px;padding:10px 16px;align-items:center}}
-.brand span,.top-bar a{{color:#f0f4f7}}nav strong{{background:#96ed6b;color:#102408;border:0;border-radius:5px;padding:5px 10px}}
-.hero p,.section p{{font-size:16px;line-height:1.58;max-width:76ch}}
-.section h2{{font-size:21px;line-height:1.32}}
-.section .chapter{{color:#087037;font-size:14px;font-weight:600}}
-.chapters{{margin-top:16px;gap:6px 20px}}
-.chapters a{{font-size:15px;font-weight:500}}
-.section details{{margin:3px 0;font-size:14px}}
-.section summary{{width:fit-content;color:#384e6a}}
-.section img,.section svg{{max-width:100%;height:auto}}
-.section,.hero{{overflow-wrap:anywhere}}
-.section{{scroll-margin-top:12px}}
-.metrics{{font-variant-numeric:tabular-nums;gap:14px}}
-@media(max-width:710px){{.metrics{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}.m-val{{font-size:21px}}.section h2{{font-size:19px}}.section p,.hero p{{font-size:15px}}}}
-.chart>div{{overflow-x:auto}}
-.chart label{{display:none}}
-@media screen and (max-width:800px){{
-.chart label{{display:inline-flex;align-items:center;gap:6px;color:#2254BF;font-size:14px;cursor:pointer;padding:7px 0}}
-.chart:has(input:checked) :is(img,svg){{min-width:900px}}
-}}
-</style><body><main class="wrap">
-<div class="top-bar"><span class="brand">RT Markets <span>Notebook {phase}</span></span><nav aria-label="Research phases"><a href="research_guide.html">Start here</a> Phase {nav}</nav></div>
+<style>{REPORT_CSS}</style><body><main class="wrap">
+{top_bar(stem)}
 <header class="hero"><div class="hero-kicker">{KICKER[phase]}</div>"""]
+    if stem.startswith("phase0"):
+        strip += report_links(stem)
     count = 0
     closing = "</header>"
     heading = title
@@ -212,6 +158,13 @@ body{{font-family:"Google Sans","Segoe UI",sans-serif}}
             if c.source.startswith("## ") and number in chapters:
                 c.source += f'\n\n<a id="s{number}"></a>'
             if c is book.cells[0]:
+                if timing_note(stem) and "Timing audit.</strong>" not in c.source:
+                    page.append(timing_note(stem))
+                    c.source += "\n\n" + timing_note(stem)
+                if stem.startswith("phase0_5"):
+                    warning = '<p><strong>Earnings follow-up.</strong> Sorting by final close favored NO outcomes. On the same 21 calls, including all priced phrases above the same volume threshold reduced the simulated NO return from 25.19¢ to 0.76¢ per contract. <a href="../02_mentions/01_combined_research/mn_04_trading_tests.html#s11">See the matched comparison in MN-04</a>.</p>'
+                    page.append(warning)
+                    c.source += "\n\n" + warning
                 page.append(strip)
                 # Notebook viewers do not load the standalone HTML stylesheet.
                 summary = "".join(
@@ -245,17 +198,15 @@ body{{font-family:"Google Sans","Segoe UI",sans-serif}}
                         output = f'<details><summary>Values and calculations</summary>{output}</details>'
                     page.append(output)
         page.append(code)
-    page.append(f'{closing}<footer>Run {html.escape(rid)} · <a href="{filename.as_posix()}">Download notebook</a></footer>')
+    page.append(f'{closing}<footer>Run {html.escape(rid)} · <a href="{filename.name}">Download notebook</a></footer>')
     book.metadata["phase6_run"] = rid
     # Keep links to notebook cells stable between publications.
     for i, cell in enumerate(book.cells):
         cell.id = f"report-{i:03}"
+    prepare_book(book,stem)
     nb.validate(book)
     nb.write(book, filename)
-    if stem == "phase0_rt_market_audit":
-        book.cells[0].source = book.cells[0].source.replace("../research_guide.html", "research_guide.html")
-        nb.write(book, Path(filename.name))
-    Path(stem+".html").write_text("\n".join(page)+"</main></body></html>", encoding="utf8")
+    filename.with_suffix(".html").write_text("\n".join(page)+"</main></body></html>", encoding="utf8")
     print(stem, count, "code cells")
 
 
@@ -277,7 +228,7 @@ ARCHIVE_INTRO = "### Earlier study\n\nThese results use the original rules. Phas
 
 def refresh_archive(stem, rid):
     """Rebuild reading notes while retaining executed code and outputs."""
-    book = nb.read(Path("notebooks") / (stem + ".ipynb"), as_version=4)
+    book = nb.read(notebook_path(stem), as_version=4)
     if book.metadata["phase6_run"] != rid:
         raise ValueError(f"{stem} belongs to another run")
     title, note = INTRO[stem]
@@ -296,7 +247,10 @@ def refresh_archive(stem, rid):
 
 def historical(source, stem, rid):
     title, note = INTRO[stem]
-    original = nb.read(source/"notebooks"/(stem+".ipynb"), as_version=4)
+    path = source / notebook_path(stem)
+    if not path.exists():  # Older archived inputs used flat phase names.
+        path = source / "notebooks" / (stem+".ipynb")
+    original = nb.read(path, as_version=4)
     book = nb.v4.new_notebook(cells=[nb.v4.new_markdown_cell(f"# {title}\n\n{note}")])
     add_analysis(book, *WEEK_INTRO,
         SETUP+f"from phase6_diagnostics import diagnostic\ndiagnostic('{stem}')\n"

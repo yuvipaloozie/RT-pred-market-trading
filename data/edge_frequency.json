@@ -1024,10 +1024,10 @@
       "total": {
         "opportunities": 118,
         "films": 89,
-        "net_pnl": 4187.7,
-        "per_opportunity": 35.488983050847466,
-        "roi_pct": 14.56880146672558,
-        "cost": 28744.3
+        "net_pnl": 4215.79,
+        "per_opportunity": 35.72703389830509,
+        "roi_pct": 14.648734277278633,
+        "cost": 28779.21
       },
       "annual": [
         {
@@ -1055,10 +1055,10 @@
           "listings": 110,
           "opportunities": 76,
           "films": 63,
-          "net_pnl": 3276.68,
-          "per_opportunity": 43.114210526315794,
-          "roi_pct": 15.731094438032546,
-          "cost": 20829.32
+          "net_pnl": 3304.77,
+          "per_opportunity": 43.48381578947368,
+          "roi_pct": 15.83940552802572,
+          "cost": 20864.23
         }
       ],
       "rolling": [
@@ -1797,243 +1797,243 @@
           "listings": 94,
           "opportunities": 61,
           "films": 54,
-          "net_pnl": 1249.62,
-          "per_opportunity": 20.485573770491797,
-          "roi_pct": 6.992297181303289,
-          "cost": 17871.38
+          "net_pnl": 1249.21,
+          "per_opportunity": 20.47885245901639,
+          "roi_pct": 6.990233783733118,
+          "cost": 17870.79
         },
         {
           "date": "2026-08-23",
           "listings": 95,
           "opportunities": 63,
           "films": 55,
-          "net_pnl": 1447.58,
-          "per_opportunity": 22.977460317460306,
-          "roi_pct": 7.938287135695251,
-          "cost": 18235.42
+          "net_pnl": 1447.17,
+          "per_opportunity": 22.970952380952372,
+          "roi_pct": 7.93629553990906,
+          "cost": 18234.83
         },
         {
           "date": "2026-08-30",
           "listings": 94,
           "opportunities": 63,
           "films": 55,
-          "net_pnl": 1378.0,
-          "per_opportunity": 21.873015873015863,
-          "roi_pct": 7.5391180654338505,
-          "cost": 18278.0
+          "net_pnl": 1377.59,
+          "per_opportunity": 21.86650793650793,
+          "roi_pct": 7.537118224080978,
+          "cost": 18277.41
         },
         {
           "date": "2026-09-06",
           "listings": 96,
           "opportunities": 65,
           "films": 57,
-          "net_pnl": 2145.04,
-          "per_opportunity": 33.00061538461539,
-          "roi_pct": 11.284362742622426,
-          "cost": 19008.96
+          "net_pnl": 2145.88,
+          "per_opportunity": 33.01353846153847,
+          "roi_pct": 11.2857181925853,
+          "cost": 19014.12
         },
         {
           "date": "2026-09-13",
           "listings": 101,
           "opportunities": 66,
           "films": 57,
-          "net_pnl": 2145.04,
-          "per_opportunity": 32.50060606060607,
-          "roi_pct": 11.284362742622429,
-          "cost": 19008.96
+          "net_pnl": 2145.88,
+          "per_opportunity": 32.513333333333335,
+          "roi_pct": 11.285718192585298,
+          "cost": 19014.12
         },
         {
           "date": "2026-09-20",
           "listings": 102,
           "opportunities": 67,
           "films": 58,
-          "net_pnl": 1880.81,
-          "per_opportunity": 28.071791044776113,
-          "roi_pct": 9.758685510805421,
-          "cost": 19273.19
+          "net_pnl": 1878.98,
+          "per_opportunity": 28.044477611940295,
+          "roi_pct": 9.745231320749626,
+          "cost": 19281.02
         },
         {
           "date": "2026-09-27",
           "listings": 103,
           "opportunities": 69,
           "films": 60,
-          "net_pnl": 2727.3,
-          "per_opportunity": 39.52608695652175,
-          "roi_pct": 13.707298195178101,
-          "cost": 19896.7
+          "net_pnl": 2759.56,
+          "per_opportunity": 39.993623188405806,
+          "roi_pct": 13.845956235788073,
+          "cost": 19930.44
         },
         {
           "date": "2026-10-04",
           "listings": 101,
           "opportunities": 71,
           "films": 62,
-          "net_pnl": 3239.53,
-          "per_opportunity": 45.627183098591544,
-          "roi_pct": 15.789899529499957,
-          "cost": 20516.47
+          "net_pnl": 3273.46,
+          "per_opportunity": 46.10507042253521,
+          "roi_pct": 15.928052107044046,
+          "cost": 20551.54
         },
         {
           "date": "2026-10-11",
           "listings": 104,
           "opportunities": 73,
           "films": 64,
-          "net_pnl": 3440.71,
-          "per_opportunity": 47.13301369863014,
-          "roi_pct": 16.30414025490812,
-          "cost": 21103.29
+          "net_pnl": 3469.74,
+          "per_opportunity": 47.53068493150685,
+          "roi_pct": 16.420716072589737,
+          "cost": 21130.26
         },
         {
           "date": "2026-10-18",
           "listings": 102,
           "opportunities": 75,
           "films": 64,
-          "net_pnl": 3365.0,
-          "per_opportunity": 44.86666666666667,
-          "roi_pct": 16.0207579508665,
-          "cost": 21004.0
+          "net_pnl": 3389.27,
+          "per_opportunity": 45.19026666666666,
+          "roi_pct": 16.1203972655059,
+          "cost": 21024.73
         },
         {
           "date": "2026-10-25",
           "listings": 109,
           "opportunities": 76,
           "films": 64,
-          "net_pnl": 3365.0,
-          "per_opportunity": 44.276315789473685,
-          "roi_pct": 16.0207579508665,
-          "cost": 21004.0
+          "net_pnl": 3389.27,
+          "per_opportunity": 44.59565789473684,
+          "roi_pct": 16.120397265505908,
+          "cost": 21024.73
         },
         {
           "date": "2026-11-01",
           "listings": 109,
           "opportunities": 75,
           "films": 62,
-          "net_pnl": 3589.02,
-          "per_opportunity": 47.85359999999999,
-          "roi_pct": 17.620028101554418,
-          "cost": 20368.98
+          "net_pnl": 3613.29,
+          "per_opportunity": 48.177200000000006,
+          "roi_pct": 17.721144636191493,
+          "cost": 20389.71
         },
         {
           "date": "2026-11-08",
           "listings": 109,
           "opportunities": 75,
           "films": 62,
-          "net_pnl": 3145.56,
-          "per_opportunity": 41.940799999999996,
-          "roi_pct": 15.37611744186956,
-          "cost": 20457.44
+          "net_pnl": 3178.26,
+          "per_opportunity": 42.376799999999996,
+          "roi_pct": 15.50692973271519,
+          "cost": 20495.74
         },
         {
           "date": "2026-11-15",
           "listings": 110,
           "opportunities": 76,
           "films": 62,
-          "net_pnl": 3145.56,
-          "per_opportunity": 41.38894736842105,
-          "roi_pct": 15.37611744186956,
-          "cost": 20457.44
+          "net_pnl": 3178.26,
+          "per_opportunity": 41.819210526315786,
+          "roi_pct": 15.50692973271519,
+          "cost": 20495.74
         },
         {
           "date": "2026-11-22",
           "listings": 110,
           "opportunities": 77,
           "films": 63,
-          "net_pnl": 3322.03,
-          "per_opportunity": 43.14324675324676,
-          "roi_pct": 15.82901200125602,
-          "cost": 20986.97
+          "net_pnl": 3354.37,
+          "per_opportunity": 43.56324675324675,
+          "roi_pct": 15.952960602816525,
+          "cost": 21026.63
         },
         {
           "date": "2026-11-29",
           "listings": 110,
           "opportunities": 78,
           "films": 64,
-          "net_pnl": 3467.08,
-          "per_opportunity": 44.4497435897436,
-          "roi_pct": 16.393650361342335,
-          "cost": 21148.92
+          "net_pnl": 3495.17,
+          "per_opportunity": 44.809871794871796,
+          "roi_pct": 16.49923550179548,
+          "cost": 21183.83
         },
         {
           "date": "2026-12-06",
           "listings": 113,
           "opportunities": 77,
           "films": 63,
-          "net_pnl": 3276.68,
-          "per_opportunity": 42.55428571428572,
-          "roi_pct": 15.731094438032546,
-          "cost": 20829.32
+          "net_pnl": 3304.77,
+          "per_opportunity": 42.91909090909091,
+          "roi_pct": 15.83940552802572,
+          "cost": 20864.23
         }
       ],
       "low": {
         "opportunities": 64,
         "films": 44,
-        "net_pnl": 1176.23,
-        "per_opportunity": 18.378593750000004,
-        "roi_pct": 8.447033595527971,
-        "cost": 13924.77
+        "net_pnl": 1171.98,
+        "per_opportunity": 18.312187500000004,
+        "roi_pct": 8.419384454907394,
+        "cost": 13920.02
       },
       "high": {
         "opportunities": 54,
         "films": 45,
-        "net_pnl": 3011.47,
-        "per_opportunity": 55.76796296296297,
-        "roi_pct": 20.320954848095724,
-        "cost": 14819.53
+        "net_pnl": 3043.81,
+        "per_opportunity": 56.36685185185185,
+        "roi_pct": 20.48436018383236,
+        "cost": 14859.19
       },
       "blocks": 36,
       "busy_per_opportunity_ci": [
-        -16.12101639344263,
-        124.49538447111777
+        -15.55520619877049,
+        125.65744758064515
       ],
       "busy_roi_pct_ci": [
-        -5.455218215772362,
-        44.147785482202245
+        -5.386535480678696,
+        44.33613582612012
       ],
       "delta": {
-        "per_opportunity": 37.389369212962976,
-        "roi_pct": 11.873921252567756,
+        "per_opportunity": 38.054664351851834,
+        "roi_pct": 12.06497572892496,
         "per_opportunity_ci": [
-          -39.80300835026885,
-          111.36907462444955
+          -39.544593062770566,
+          112.77039983358934
         ],
         "roi_pct_ci": [
-          -17.77611194427735,
-          39.090716255102585
+          -17.653695113424384,
+          39.37014521575821
         ]
       },
       "adjusted": {
-        "per_opportunity": 35.276602995594125,
+        "per_opportunity": 35.886114984157985,
         "per_opportunity_ci": [
-          -51.14089052183559,
-          118.51949759648048
+          -50.78533740822011,
+          119.73489983672441
         ]
       },
       "sensitivity_13w": {
         "blocks": 11,
         "busy_per_opportunity_ci": [
-          28.6901724137931,
-          98.02785714285717
+          28.65862068965517,
+          99.85839285714285
         ],
         "busy_roi_pct_ci": [
-          8.938723042634898,
-          41.70308065368933
+          8.925138800889183,
+          42.175876937279256
         ],
         "delta": {
-          "per_opportunity": 37.38936921296296,
-          "roi_pct": 11.87392125256775,
+          "per_opportunity": 38.05466435185185,
+          "roi_pct": 12.06497572892497,
           "per_opportunity_ci": [
-            -6.439209038220558,
-            84.49881329365081
+            -6.4630699691138105,
+            86.28564999999999
           ],
           "roi_pct_ci": [
-            -8.624851932161697,
-            34.42777716589744
+            -8.578956921119051,
+            34.968106055513836
           ]
         },
         "adjusted": {
-          "per_opportunity": 35.27660299559411,
+          "per_opportunity": 35.88611498415802,
           "per_opportunity_ci": [
-            4.796053252341286,
-            72.53593039452834
+            4.9731276520417715,
+            74.3516750807107
           ]
         }
       }
@@ -2042,10 +2042,10 @@
       "total": {
         "opportunities": 118,
         "films": 91,
-        "net_pnl": 3069.02,
-        "per_opportunity": 26.008644067796606,
-        "roi_pct": 10.71548529414845,
-        "cost": 28640.98
+        "net_pnl": 3097.41,
+        "per_opportunity": 26.249237288135586,
+        "roi_pct": 10.801179638164784,
+        "cost": 28676.59
       },
       "annual": [
         {
@@ -2073,10 +2073,10 @@
           "listings": 110,
           "opportunities": 76,
           "films": 65,
-          "net_pnl": 2158.0,
-          "per_opportunity": 28.394736842105257,
-          "roi_pct": 10.41204284473608,
-          "cost": 20726.0
+          "net_pnl": 2186.39,
+          "per_opportunity": 28.768289473684202,
+          "roi_pct": 10.530927033115445,
+          "cost": 20761.61
         }
       ],
       "rolling": [
@@ -2815,256 +2815,256 @@
           "listings": 94,
           "opportunities": 61,
           "films": 56,
-          "net_pnl": 321.71,
-          "per_opportunity": 5.273934426229504,
-          "roi_pct": 1.7660566449040926,
-          "cost": 18216.29
+          "net_pnl": 321.97,
+          "per_opportunity": 5.278196721311471,
+          "roi_pct": 1.767412141276595,
+          "cost": 18217.03
         },
         {
           "date": "2026-08-23",
           "listings": 95,
           "opportunities": 63,
           "films": 57,
-          "net_pnl": 503.8,
-          "per_opportunity": 7.996825396825393,
-          "roi_pct": 2.715727284488333,
-          "cost": 18551.2
+          "net_pnl": 504.06,
+          "per_opportunity": 8.000952380952377,
+          "roi_pct": 2.717020430208376,
+          "cost": 18551.94
         },
         {
           "date": "2026-08-30",
           "listings": 94,
           "opportunities": 63,
           "films": 57,
-          "net_pnl": 432.7,
-          "per_opportunity": 6.868253968253966,
-          "roi_pct": 2.3306922053508417,
-          "cost": 18565.3
+          "net_pnl": 432.96,
+          "per_opportunity": 6.87238095238095,
+          "roi_pct": 2.3319997156097894,
+          "cost": 18566.04
         },
         {
           "date": "2026-09-06",
           "listings": 96,
           "opportunities": 65,
           "films": 59,
-          "net_pnl": 1151.17,
-          "per_opportunity": 17.710307692307687,
-          "roi_pct": 5.987310440670665,
-          "cost": 19226.83
+          "net_pnl": 1153.17,
+          "per_opportunity": 17.741076923076914,
+          "roi_pct": 5.995529751484751,
+          "cost": 19233.83
         },
         {
           "date": "2026-09-13",
           "listings": 101,
           "opportunities": 66,
           "films": 59,
-          "net_pnl": 1151.17,
-          "per_opportunity": 17.4419696969697,
-          "roi_pct": 5.987310440670668,
-          "cost": 19226.83
+          "net_pnl": 1153.17,
+          "per_opportunity": 17.472272727272728,
+          "roi_pct": 5.995529751484753,
+          "cost": 19233.83
         },
         {
           "date": "2026-09-20",
           "listings": 102,
           "opportunities": 67,
           "films": 60,
-          "net_pnl": 907.86,
-          "per_opportunity": 13.550149253731343,
-          "roi_pct": 4.662832419284093,
-          "cost": 19470.14
+          "net_pnl": 907.54,
+          "per_opportunity": 13.54537313432836,
+          "roi_pct": 4.658958718568173,
+          "cost": 19479.46
         },
         {
           "date": "2026-09-27",
           "listings": 103,
           "opportunities": 69,
           "films": 62,
-          "net_pnl": 1687.0,
-          "per_opportunity": 24.449275362318836,
-          "roi_pct": 8.416483735781279,
-          "cost": 20044.0
+          "net_pnl": 1718.43,
+          "per_opportunity": 24.904782608695648,
+          "roi_pct": 8.558954096536578,
+          "cost": 20077.57
         },
         {
           "date": "2026-10-04",
           "listings": 101,
           "opportunities": 71,
           "films": 64,
-          "net_pnl": 2158.15,
-          "per_opportunity": 30.396478873239438,
-          "roi_pct": 10.469417406258412,
-          "cost": 20613.85
+          "net_pnl": 2191.71,
+          "per_opportunity": 30.869154929577466,
+          "roi_pct": 10.613972683806562,
+          "cost": 20649.29
         },
         {
           "date": "2026-10-11",
           "listings": 104,
           "opportunities": 73,
           "films": 66,
-          "net_pnl": 2343.24,
-          "per_opportunity": 32.09917808219177,
-          "roi_pct": 11.077179659786246,
-          "cost": 21153.76
+          "net_pnl": 2372.27,
+          "per_opportunity": 32.49684931506848,
+          "roi_pct": 11.199604564877369,
+          "cost": 21181.73
         },
         {
           "date": "2026-10-18",
           "listings": 102,
           "opportunities": 75,
           "films": 66,
-          "net_pnl": 2254.55,
-          "per_opportunity": 30.06066666666667,
-          "roi_pct": 10.716840681736619,
-          "cost": 21037.45
+          "net_pnl": 2279.25,
+          "per_opportunity": 30.39,
+          "roi_pct": 10.822778048172461,
+          "cost": 21059.75
         },
         {
           "date": "2026-10-25",
           "listings": 109,
           "opportunities": 76,
           "films": 66,
-          "net_pnl": 2254.55,
-          "per_opportunity": 29.665131578947378,
-          "roi_pct": 10.71684068173662,
-          "cost": 21037.45
+          "net_pnl": 2279.25,
+          "per_opportunity": 29.99013157894737,
+          "roi_pct": 10.82277804817246,
+          "cost": 21059.75
         },
         {
           "date": "2026-11-01",
           "listings": 109,
           "opportunities": 75,
           "films": 64,
-          "net_pnl": 2478.57,
-          "per_opportunity": 33.047599999999996,
-          "roi_pct": 12.148405851655902,
-          "cost": 20402.43
+          "net_pnl": 2503.27,
+          "per_opportunity": 33.376933333333334,
+          "roi_pct": 12.256073886900829,
+          "cost": 20424.73
         },
         {
           "date": "2026-11-08",
           "listings": 109,
           "opportunities": 75,
           "films": 64,
-          "net_pnl": 2055.64,
-          "per_opportunity": 27.40853333333333,
-          "roi_pct": 10.060215255836532,
-          "cost": 20433.36
+          "net_pnl": 2088.06,
+          "per_opportunity": 27.840799999999998,
+          "roi_pct": 10.199619576845183,
+          "cost": 20471.94
         },
         {
           "date": "2026-11-15",
           "listings": 110,
           "opportunities": 76,
           "films": 64,
-          "net_pnl": 2055.64,
-          "per_opportunity": 27.04789473684211,
-          "roi_pct": 10.060215255836535,
-          "cost": 20433.36
+          "net_pnl": 2088.06,
+          "per_opportunity": 27.474473684210526,
+          "roi_pct": 10.199619576845185,
+          "cost": 20471.94
         },
         {
           "date": "2026-11-22",
           "listings": 110,
           "opportunities": 77,
           "films": 65,
-          "net_pnl": 2214.69,
-          "per_opportunity": 28.762207792207786,
-          "roi_pct": 10.598474084658966,
-          "cost": 20896.31
+          "net_pnl": 2246.86,
+          "per_opportunity": 29.179999999999996,
+          "roi_pct": 10.731968739223179,
+          "cost": 20936.14
         },
         {
           "date": "2026-11-29",
           "listings": 110,
           "opportunities": 78,
           "films": 66,
-          "net_pnl": 2348.4,
-          "per_opportunity": 30.107692307692304,
-          "roi_pct": 11.158626981411793,
-          "cost": 21045.6
+          "net_pnl": 2376.79,
+          "per_opportunity": 30.47166666666666,
+          "roi_pct": 11.274447719082536,
+          "cost": 21081.21
         },
         {
           "date": "2026-12-06",
           "listings": 113,
           "opportunities": 77,
           "films": 65,
-          "net_pnl": 2158.0,
-          "per_opportunity": 28.02597402597402,
-          "roi_pct": 10.41204284473608,
-          "cost": 20726.0
+          "net_pnl": 2186.39,
+          "per_opportunity": 28.394675324675315,
+          "roi_pct": 10.530927033115445,
+          "cost": 20761.61
         }
       ],
       "low": {
         "opportunities": 64,
         "films": 45,
-        "net_pnl": 149.53,
-        "per_opportunity": 2.336406250000005,
-        "roi_pct": 1.0602355306885491,
-        "cost": 14103.47
+        "net_pnl": 145.75,
+        "per_opportunity": 2.2773437500000044,
+        "roi_pct": 1.0337429295884553,
+        "cost": 14099.25
       },
       "high": {
         "opportunities": 54,
         "films": 46,
-        "net_pnl": 2919.49,
-        "per_opportunity": 54.06462962962963,
-        "roi_pct": 20.082462540008567,
-        "cost": 14537.51
+        "net_pnl": 2951.66,
+        "per_opportunity": 54.660370370370366,
+        "roi_pct": 20.248275748524765,
+        "cost": 14577.34
       },
       "blocks": 36,
       "busy_per_opportunity_ci": [
-        -16.06789066496164,
-        120.90398650070127
+        -15.61894100197759,
+        122.07475947580643
       ],
       "busy_roi_pct_ci": [
-        -5.373462740299501,
-        43.89605946235452
+        -5.224182724678762,
+        44.05505749847631
       ],
       "delta": {
-        "per_opportunity": 51.728223379629625,
-        "roi_pct": 19.022227009320023,
+        "per_opportunity": 52.383026620370366,
+        "roi_pct": 19.214532818936313,
         "per_opportunity_ci": [
-          -24.227960620915038,
-          120.53898032467528
+          -23.69717018933281,
+          121.78925731936603
         ],
         "roi_pct_ci": [
-          -11.406414867074169,
-          44.12023373379487
+          -11.237963864976438,
+          44.28492383498412
         ]
       },
       "adjusted": {
-        "per_opportunity": 69.45630576084241,
+        "per_opportunity": 70.04546489003678,
         "per_opportunity_ci": [
-          -22.47087814304949,
-          145.65799898856793
+          -21.942714581587605,
+          146.49898335080232
         ]
       },
       "sensitivity_13w": {
         "blocks": 11,
         "busy_per_opportunity_ci": [
-          29.421379310344822,
-          90.82839285714286
+          29.415862068965513,
+          92.56892857142857
         ],
         "busy_roi_pct_ci": [
-          9.163786492646159,
-          41.35071350120035
+          9.15748477796003,
+          41.83183856864109
         ],
         "delta": {
-          "per_opportunity": 51.728223379629625,
-          "roi_pct": 19.022227009320023,
+          "per_opportunity": 52.383026620370366,
+          "roi_pct": 19.21453281893631,
           "per_opportunity_ci": [
-            6.601319444444449,
-            91.33559461997011
+            6.620587590034052,
+            92.58857199677932
           ],
           "roi_pct_ci": [
-            -2.356117846852892,
-            37.60529258983047
+            -2.2963202147460855,
+            38.09333095283186
           ]
         },
         "adjusted": {
-          "per_opportunity": 69.45630576084235,
+          "per_opportunity": 70.04546489003671,
           "per_opportunity_ci": [
-            21.25064900012666,
-            107.42254254397504
+            21.426109789251555,
+            108.06237702447989
           ]
         }
       }
     }
   },
-  "early_run": "5faa84842570b919",
-  "dynamic_run": "0d1468846de73d91",
+  "early_run": "ba273c571a0d62fe",
+  "dynamic_run": "e9edebf40f2b6e45",
   "hashes": {
     "data/kalshi_rt_markets.json": "c6616bc6b3b192b97b524305a3547c30f153f1304785fa59a936a2a93abf11cc",
     "data/backfill/kalshi/missing_markets.json": "fd4043b0dd6fc769965cd9290a2d6b36d6e182e446100bc7daa4d9300b67e2aa",
-    "data/pit_store/dynamic_pure.parquet": "75b9b961be61ed034e36a9812377a4bb2d9bf3868d4e85fa1a2f4938c202b829",
-    "data/early.json": "891958901d68e5df1e3344fd7894a42f9afdc067c221fada3ebc6cd1853b9557",
-    "data/dynamic.json": "5610af650d854fbd26cc8d632f78918a90260b2343554efbe8179a5e5a9482a2",
+    "data/pit_store/dynamic_pure.parquet": "25c32a22a288debaf50badfeaec278ef9a364e2f9c24f648dcf773069a65e672",
+    "data/early.json": "29fda4d785a397a44fbb4ee8d397c3c8ede2d5fed5d617cc84d33b202c8e87ca",
+    "data/dynamic.json": "3f560f9dd98d5b738742d4cea9a2d0775bb70a04ac76069a37a466f1019f7639",
     "scripts/edge_frequency.py": "38727028e5c293aee1af2c9d16b4e309659904710f67ed58965e486c40e73af1"
   },
   "seed": 88391,

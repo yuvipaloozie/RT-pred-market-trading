@@ -2,7 +2,7 @@
 
 **Decision. Keep the four strategies in forward paper testing.** The simplest rule earned the most in this sample. The richer model bought NO on every one of its 30 seven-day trades. It selected exactly the same contracts as the market-only model on all 30. One additional losing trade in *Weapons* accounts for $37.67 of the $38.22 difference between them.
 
-[Interactive notebook export](phase6_independent_validation.html) · [Run 428bbf3add7b4988](data/phase6/428bbf3add7b4988/summary.json) · [All 48 books](data/phase6/428bbf3add7b4988/ledgers.json) · [ML tests](data/phase6_ml_gate.json) · [Forward progress](data/phase6_forward.json) · [Becker coverage](BECKER.md)
+[Interactive notebook export](notebooks/01_rotten_tomatoes/rt_05_independent_validation.html) · [Run 428bbf3add7b4988](data/phase6/428bbf3add7b4988/summary.json) · [All 48 books](data/phase6/428bbf3add7b4988/ledgers.json) · [ML tests](data/phase6_ml_gate.json) · [Forward progress](data/phase6_forward.json) · [Becker coverage](BECKER.md)
 
 ## Before and after
 
@@ -71,13 +71,13 @@ The historical sections reproduce earlier definitions for comparison. The new op
 
 | Report | Main question and finding |
 |---|---|
-| [Market audit](phase0_rt_market_audit.html) | The YES pricing gap was strongest at T−14. Calendar overlap and different listings make a simple comparison of means across horizons unreliable. |
-| [Cross-market screen](phase0_5_cross_vertical_screener.html) | Earnings mentions had a −31.08 percentage point YES gap on 21 events, adjusted p=.0444. Only six groups had enough weeks for the new test. |
-| [Companion markets](phase0_5b_companion_verticals_eda.html) | After modeled fees and one adverse cent, earnings NO averaged +25.19 cents per contract over eight weeks. Media averaged +4.01 cents over three weeks and awards −5.78 cents over three weeks. Liquidity remains unverified. |
-| [Forecast comparison](phase1_2_distributional_model.html) | On the earlier 83-event universe, the market beat the fundamental ensemble by 5.10 CRPS points. Regime A trailed by 0.275 with the weekly interval including zero. |
-| [Film features](phase2b_baserate_v2_research.html) | The original feature study improved mean absolute error by about 1.74 points. Rolling data availability and overlapping evaluation prevent treating this as prospective evidence. |
-| [Earlier trading simulation](phase3_trading_validation_stress_tests.html) | The original local T−14 equity figure reproduced. The new Brier checks found no clear M3 improvement over M2 after adjustment across horizons. |
-| [Phase 6](phase6_independent_validation.html) | Matched film and ticker tests, weekly intervals, trade attribution, omission tests, depth, slippage, account size and feature ablations. |
+| [Market audit](notebooks/01_rotten_tomatoes/rt_01_market_audit.html) | The YES pricing gap was strongest at T−14. Calendar overlap and different listings make a simple comparison of means across horizons unreliable. |
+| [Cross-market screen](notebooks/00_shared_eda/eda_01_market_screen.html) | Earnings mentions had a −31.08 percentage point YES gap on 21 events, adjusted p=.0444. Only six groups had enough weeks for the new test. |
+| [Companion markets](notebooks/00_shared_eda/eda_02_trading_costs.html) | After modeled fees and one adverse cent, earnings NO averaged +25.19 cents per contract over eight weeks. Media averaged +4.01 cents over three weeks and awards −5.78 cents over three weeks. Liquidity remains unverified. [MN-04](notebooks/02_mentions/01_combined_research/mn_04_trading_tests.html#s11) finds that ranking on final close biased the earnings screen. Expanding to all priced volume-qualified phrases gives +0.76¢ on the same calls. |
+| [Forecast comparison](notebooks/01_rotten_tomatoes/rt_02_score_forecasts.html) | On the earlier 83-event universe, the market beat the fundamental ensemble by 5.10 CRPS points. Regime A trailed by 0.275 with the weekly interval including zero. |
+| [Film features](notebooks/01_rotten_tomatoes/rt_03_base_rates.html) | The original feature study improved mean absolute error by about 1.74 points. Rolling data availability and overlapping evaluation prevent treating this as prospective evidence. |
+| [Earlier trading simulation](notebooks/01_rotten_tomatoes/rt_04_trading_tests.html) | The original local T−14 equity figure reproduced. The new Brier checks found no clear M3 improvement over M2 after adjustment across horizons. |
+| [Phase 6](notebooks/01_rotten_tomatoes/rt_05_independent_validation.html) | Matched film and ticker tests, weekly intervals, trade attribution, omission tests, depth, slippage, account size and feature ablations. |
 
 ## Reproduction
 
@@ -98,3 +98,37 @@ A second isolated replay of those four files reproduced the same trades, balance
 On December 21, 2026 UTC, the scan found four eligible events. It recorded 19 full fills and one partial across the four paper strategies. One quote changed and one had no verified depth. The NO contract above 50 for *The Angry Birds Movie 3* had only three contracts at the quoted price against a 17-contract request. Its neighboring strike above 45 had 2,513 available. None of the four films had settled.
 
 The first review requires at least 50 completed eligible events and ten closing weeks. That threshold is a review date, not a power calculation. New ML work remains gated on better probability scores, positive lower bounds against both controls under both sizing rules, and independent forward evidence. No review automatically authorizes capital.
+
+## Historical information audit
+
+See the [shared EDA and RT timing audit](research_guide.html#timing-audit) for findings and portfolio sensitivities. The original studies remain archived. Phase 6 uses later checks for RT-01 and RT-04 opening comparisons. Do not promote archived estimates to a prospective benchmark.
+
+Run [audit_research_timing.py](scripts/audit_research_timing.py) from the root alongside [check_phase6.py](scripts/check_phase6.py). Both use saved data. The audit requires DuckDB, pandas, NumPy, SciPy and scikit-learn. With the bundled Python 3.12 interpreter and local libraries use
+
+~~~powershell
+$env:PYTHONPATH = "$PWD\.venv\plot_libs;$PWD\.venv\audit_libs;$PWD\.venv\rt_local;$PWD\src;$PWD\scripts;$PWD"
+$env:PYTHONUTF8 = "1"
+$py = "$HOME\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
+& $py scripts/audit_research_timing.py
+& $py scripts/check_phase6.py
+~~~
+
+The timing audit reproduces the archived calibration and holds its inputs fixed when enforcing the settlement gate. Its diagnostic exposure counts use the first closing time within a movie and horizon. The T−7 calibration comparison uses each contract’s actual entry. The release-date screen counts only venue labels that can be linked to the stored event. Other historical scores can have additional reporting delays. The available records cannot reconstruct a publication time for each historical feature.
+
+### Three-account timing audit
+
+Run these from the project root with the local archive and CatBoost installed.
+
+```powershell
+& $py -m scripts.audit_dynamic_training
+& $py scripts/audit_paper_timing.py
+& $py scripts/check_notebooks.py
+```
+
+The first command refits the dynamic forecasts from source, checks them against the stored panel and removes later observations at four cutoffs. It also refits under two eligibility assumptions. The second rebuilds orders, fees, settlements, cash and daily marks and tests changes to future outcomes and prices. It writes [entry sensitivities](data/rt_timing.json). The schedule row in that file restricts entries only. The full refit also excludes conflicting schedules from training.
+
+The original three-account paper experiment uses [pinned inputs](data/paper_s3_inputs.json) and the original fitting order. The local file `data/pit_store/paper_s3_5faa84842570b919.parquet` is a byte copy of the pre-audit dynamic panel. Preserve it with the raw archive. A missing or changed file blocks the ML decision. Never substitute a new research panel. Paper decisions, positions and cash stay in the existing ledger.
+
+CI runs synthetic timing tests, a small replay fixture, and checks every published account against its stop study without the raw archive. Refresh the derived fixture after a research rebuild with `python -m tests.build_replay_fixture`.
+
+The cash and order mutation test for the older study covers T−7 NO, M2 and M3 under each sensitivity. The eight core prediction panels are tested at the first, second and third entry-time quartiles. Auxiliary panels receive timestamp checks. These tests do not certify every alternate strategy, input vintage or live system.
