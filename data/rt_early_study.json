@@ -1,0 +1,4814 @@
+{
+  "results": {
+    "S3-NO": {
+      "brier": 0.14697828358919082,
+      "log_loss": 0.44106201838879205,
+      "bias": 0.04155772222050063,
+      "mae": 20.986221693839976,
+      "score_error": 3.0302425176685426,
+      "next_move": 6.768435119974563,
+      "prob_move": 0.03448874185326141,
+      "edge_move": 0.013710113934652532,
+      "rmse": 24.83041553063716,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.14087553750367524,
+      "warm_brier": 0.1451953180956475,
+      "late_brier": 0.1541960617310543,
+      "scenarios": {
+        "base": {
+          "ending_equity": 17443.64,
+          "net_pnl": 7443.64,
+          "return_pct": 74.4364,
+          "max_dd_pct": 9.342081965343585,
+          "sharpe": 1.8162869300268152,
+          "peak_exposure_pct": 16.566345758836874,
+          "films": 89,
+          "n_trades": 138,
+          "contracts": 55909,
+          "triggered": 40,
+          "exited": 34,
+          "entry_fees": 858.94,
+          "exit_fees": 112.77
+        },
+        "depth100": {
+          "ending_equity": 11446.93,
+          "net_pnl": 1446.93,
+          "return_pct": 14.469299999999997,
+          "max_dd_pct": 3.1708208774712476,
+          "sharpe": 1.4683686196772199,
+          "peak_exposure_pct": 5.86012385656291,
+          "films": 89,
+          "n_trades": 138,
+          "contracts": 13800,
+          "triggered": 40,
+          "exited": 34,
+          "entry_fees": 207.52,
+          "exit_fees": 25.55
+        },
+        "no_conflict": {
+          "ending_equity": 16888.03,
+          "net_pnl": 6888.03,
+          "return_pct": 68.88029999999998,
+          "max_dd_pct": 9.578846533576456,
+          "sharpe": 1.7158183546923813,
+          "peak_exposure_pct": 16.563042383294356,
+          "films": 88,
+          "n_trades": 136,
+          "contracts": 54181,
+          "triggered": 40,
+          "exited": 34,
+          "entry_fees": 831.25,
+          "exit_fees": 111.48
+        },
+        "fresh12h": {
+          "ending_equity": 17443.64,
+          "net_pnl": 7443.64,
+          "return_pct": 74.4364,
+          "max_dd_pct": 9.342081965343585,
+          "sharpe": 1.8162869300268152,
+          "peak_exposure_pct": 16.566345758836874,
+          "films": 89,
+          "n_trades": 138,
+          "contracts": 55909,
+          "triggered": 40,
+          "exited": 34,
+          "entry_fees": 858.94,
+          "exit_fees": 112.77
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "S3-NO",
+      "mae_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0
+      },
+      "brier_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0
+      },
+      "log_loss_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0
+      },
+      "next_move_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0
+      },
+      "prob_move_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0
+      },
+      "edge_move_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0
+      },
+      "profit_test": {
+        "delta": 0.0,
+        "weeks": 81,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0
+      },
+      "late_profit_delta": 0.0,
+      "top3_removed_delta": 0.0,
+      "changed_films": 0
+    },
+    "compact_ridge": {
+      "brier": 0.1464382099975167,
+      "log_loss": 0.4388514606011967,
+      "bias": 0.039917382929580546,
+      "mae": 21.319117600399245,
+      "score_error": 6.45423701417928,
+      "next_move": 3.0489413349941485,
+      "prob_move": 0.03384852637035845,
+      "edge_move": 0.011864879259283591,
+      "rmse": 25.259238795688386,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.1403298315611382,
+      "warm_brier": 0.14462284008847293,
+      "late_brier": 0.15311345958304082,
+      "scenarios": {
+        "base": {
+          "ending_equity": 18112.25,
+          "net_pnl": 8112.25,
+          "return_pct": 81.1225,
+          "max_dd_pct": 9.340919727558505,
+          "sharpe": 1.8545589349443747,
+          "peak_exposure_pct": 16.679524318921832,
+          "films": 91,
+          "n_trades": 140,
+          "contracts": 58107,
+          "triggered": 42,
+          "exited": 35,
+          "entry_fees": 892.69,
+          "exit_fees": 112.11
+        },
+        "depth100": {
+          "ending_equity": 11385.2,
+          "net_pnl": 1385.2,
+          "return_pct": 13.851999999999997,
+          "max_dd_pct": 4.422987904929032,
+          "sharpe": 1.35435683947609,
+          "peak_exposure_pct": 6.018928598937071,
+          "films": 91,
+          "n_trades": 140,
+          "contracts": 14000,
+          "triggered": 42,
+          "exited": 35,
+          "entry_fees": 210.85,
+          "exit_fees": 25.95
+        },
+        "no_conflict": {
+          "ending_equity": 17534.31,
+          "net_pnl": 7534.31,
+          "return_pct": 75.34310000000002,
+          "max_dd_pct": 9.578894585960917,
+          "sharpe": 1.7581685793609334,
+          "peak_exposure_pct": 16.673319093108972,
+          "films": 90,
+          "n_trades": 138,
+          "contracts": 56307,
+          "triggered": 42,
+          "exited": 35,
+          "entry_fees": 863.89,
+          "exit_fees": 110.88
+        },
+        "fresh12h": {
+          "ending_equity": 18112.25,
+          "net_pnl": 8112.25,
+          "return_pct": 81.1225,
+          "max_dd_pct": 9.340919727558505,
+          "sharpe": 1.8545589349443747,
+          "peak_exposure_pct": 16.679524318921832,
+          "films": 91,
+          "n_trades": 140,
+          "contracts": 58107,
+          "triggered": 42,
+          "exited": 35,
+          "entry_fees": 892.69,
+          "exit_fees": 112.11
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "S3-NO",
+      "mae_test": {
+        "delta": 0.3328959065592675,
+        "weeks": 75,
+        "ci": [
+          -1.1826201684153224,
+          1.783657596047483
+        ],
+        "omit_week": [
+          0.061364268209195494,
+          0.6256425245865828
+        ],
+        "p": 0.6668,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": -0.000540073591674141,
+        "weeks": 75,
+        "ci": [
+          -0.0018674704605475892,
+          0.0009342941180470105
+        ],
+        "omit_week": [
+          -0.0009070862909615219,
+          -0.0003011859742843685
+        ],
+        "p": 0.46885,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": -0.002210557787595411,
+        "weeks": 75,
+        "ci": [
+          -0.006181146240894498,
+          0.0018895989786478246
+        ],
+        "omit_week": [
+          -0.003102732951927046,
+          -0.001429099175176378
+        ],
+        "p": 0.30135
+      },
+      "next_move_test": {
+        "delta": -3.719493784980415,
+        "weeks": 75,
+        "ci": [
+          -4.880041495446881,
+          -2.6134677554334935
+        ],
+        "omit_week": [
+          -3.890966508155309,
+          -3.529400010451128
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "prob_move_test": {
+        "delta": -0.0006402154829029591,
+        "weeks": 75,
+        "ci": [
+          -0.0022034010412783265,
+          0.0008937659734088534
+        ],
+        "omit_week": [
+          -0.0008599451142848422,
+          -0.0002815882661117255
+        ],
+        "p": 0.4289,
+        "holm": 1.0
+      },
+      "edge_move_test": {
+        "delta": -0.001845234675368941,
+        "weeks": 75,
+        "ci": [
+          -0.003613023721312734,
+          -0.00021810139308137575
+        ],
+        "omit_week": [
+          -0.002054080645866243,
+          -0.0013838421170969668
+        ],
+        "p": 0.03915,
+        "holm": 0.43065
+      },
+      "profit_test": {
+        "delta": 5.666186440677964,
+        "weeks": 81,
+        "ci": [
+          -5.178651235962311,
+          18.303874900846107
+        ],
+        "omit_week": [
+          1.7891304347826067,
+          8.084956521739128
+        ],
+        "p": 0.3746,
+        "holm": 1.0
+      },
+      "late_profit_delta": 668.6099999999998,
+      "top3_removed_delta": -284.8700000000002,
+      "changed_films": 52
+    },
+    "t30_s3": {
+      "brier": 0.1485282589910331,
+      "log_loss": 0.4443455606027094,
+      "bias": 0.04154873158211398,
+      "mae": 20.157289925643273,
+      "score_error": 3.434500153913263,
+      "next_move": 3.977916597840956,
+      "prob_move": 0.03471638909014257,
+      "edge_move": 0.011868524610663178,
+      "rmse": 24.177543538270996,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.1410169468204445,
+      "warm_brier": 0.14683829202160034,
+      "late_brier": 0.1550664566525087,
+      "scenarios": {
+        "base": {
+          "ending_equity": 17183.46,
+          "net_pnl": 7183.46,
+          "return_pct": 71.8346,
+          "max_dd_pct": 9.614988774694478,
+          "sharpe": 1.7423837155272872,
+          "peak_exposure_pct": 16.621113234158194,
+          "films": 89,
+          "n_trades": 140,
+          "contracts": 55990,
+          "triggered": 43,
+          "exited": 38,
+          "entry_fees": 865.85,
+          "exit_fees": 118.54
+        },
+        "depth100": {
+          "ending_equity": 11437.83,
+          "net_pnl": 1437.83,
+          "return_pct": 14.3783,
+          "max_dd_pct": 3.206670832409242,
+          "sharpe": 1.442408271771898,
+          "peak_exposure_pct": 5.473301502474922,
+          "films": 89,
+          "n_trades": 140,
+          "contracts": 14000,
+          "triggered": 43,
+          "exited": 38,
+          "entry_fees": 212.57,
+          "exit_fees": 26.6
+        },
+        "no_conflict": {
+          "ending_equity": 16637.38,
+          "net_pnl": 6637.38,
+          "return_pct": 66.37380000000002,
+          "max_dd_pct": 9.860865514962969,
+          "sharpe": 1.6429510136983747,
+          "peak_exposure_pct": 16.616360550314997,
+          "films": 88,
+          "n_trades": 138,
+          "contracts": 54266,
+          "triggered": 43,
+          "exited": 38,
+          "entry_fees": 838.01,
+          "exit_fees": 117.06
+        },
+        "fresh12h": {
+          "ending_equity": 17183.46,
+          "net_pnl": 7183.46,
+          "return_pct": 71.8346,
+          "max_dd_pct": 9.614988774694478,
+          "sharpe": 1.7423837155272872,
+          "peak_exposure_pct": 16.621113234158194,
+          "films": 89,
+          "n_trades": 140,
+          "contracts": 55990,
+          "triggered": 43,
+          "exited": 38,
+          "entry_fees": 865.85,
+          "exit_fees": 118.54
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "S3-NO",
+      "mae_test": {
+        "delta": -0.8289317681966993,
+        "weeks": 75,
+        "ci": [
+          -2.7880749589087492,
+          1.0637575227565406
+        ],
+        "omit_week": [
+          -1.1780224857727393,
+          -0.5151242145281663
+        ],
+        "p": 0.39665,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": 0.0015499754018422898,
+        "weeks": 75,
+        "ci": [
+          -0.0005022418311156684,
+          0.003644919357058624
+        ],
+        "omit_week": [
+          0.001118496092839861,
+          0.0018978581425964254
+        ],
+        "p": 0.15335,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": 0.0032835422139173573,
+        "weeks": 75,
+        "ci": [
+          -0.0026456077081672964,
+          0.0092249517039001
+        ],
+        "omit_week": [
+          0.002253070328713909,
+          0.004336669721863973
+        ],
+        "p": 0.28655
+      },
+      "next_move_test": {
+        "delta": -2.790518522133608,
+        "weeks": 75,
+        "ci": [
+          -4.204021165491472,
+          -1.4277281596887095
+        ],
+        "omit_week": [
+          -3.020011632951621,
+          -2.548517596709653
+        ],
+        "p": 0.0002,
+        "holm": 0.0036000000000000003
+      },
+      "prob_move_test": {
+        "delta": 0.00022764723688116145,
+        "weeks": 75,
+        "ci": [
+          -0.0014843116588024062,
+          0.0019529755454151603
+        ],
+        "omit_week": [
+          -4.488042886581089e-06,
+          0.000574005833725766
+        ],
+        "p": 0.793,
+        "holm": 1.0
+      },
+      "edge_move_test": {
+        "delta": -0.0018415893239893545,
+        "weeks": 75,
+        "ci": [
+          -0.004025486171531737,
+          0.00022121691234219096
+        ],
+        "omit_week": [
+          -0.002124671864938158,
+          -0.0012296321149507774
+        ],
+        "p": 0.0968,
+        "holm": 0.7911
+      },
+      "profit_test": {
+        "delta": -2.2049152542372905,
+        "weeks": 81,
+        "ci": [
+          -11.078355691056913,
+          6.515404102224792
+        ],
+        "omit_week": [
+          -4.188017241379312,
+          0.4155172413793083
+        ],
+        "p": 0.6493,
+        "holm": 1.0
+      },
+      "late_profit_delta": -260.1800000000004,
+      "top3_removed_delta": -836.1900000000002,
+      "changed_films": 50
+    },
+    "t30_ridge": {
+      "brier": 0.14732948181391192,
+      "log_loss": 0.4412031094210123,
+      "bias": 0.042253318487742046,
+      "mae": 20.55501195877261,
+      "score_error": 5.041188276036684,
+      "next_move": 4.389831241437554,
+      "prob_move": 0.03453626105917731,
+      "edge_move": 0.012715604240126063,
+      "rmse": 24.69772307787677,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.14041006203155812,
+      "warm_brier": 0.1455675882138519,
+      "late_brier": 0.15387771437320868,
+      "scenarios": {
+        "base": {
+          "ending_equity": 18326.25,
+          "net_pnl": 8326.25,
+          "return_pct": 83.26249999999999,
+          "max_dd_pct": 10.42832172016529,
+          "sharpe": 1.879329851998425,
+          "peak_exposure_pct": 16.61605331072265,
+          "films": 91,
+          "n_trades": 142,
+          "contracts": 58179,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 898.96,
+          "exit_fees": 111.83
+        },
+        "depth100": {
+          "ending_equity": 11380.72,
+          "net_pnl": 1380.72,
+          "return_pct": 13.807199999999998,
+          "max_dd_pct": 4.80038945705159,
+          "sharpe": 1.346034397537509,
+          "peak_exposure_pct": 6.273295236987384,
+          "films": 91,
+          "n_trades": 142,
+          "contracts": 14200,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 214.19,
+          "exit_fees": 26.09
+        },
+        "no_conflict": {
+          "ending_equity": 17745.92,
+          "net_pnl": 7745.92,
+          "return_pct": 77.45919999999997,
+          "max_dd_pct": 10.666534670590133,
+          "sharpe": 1.7841456458865457,
+          "peak_exposure_pct": 16.617876252318005,
+          "films": 90,
+          "n_trades": 140,
+          "contracts": 56387,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 870.17,
+          "exit_fees": 110.61
+        },
+        "fresh12h": {
+          "ending_equity": 18326.25,
+          "net_pnl": 8326.25,
+          "return_pct": 83.26249999999999,
+          "max_dd_pct": 10.42832172016529,
+          "sharpe": 1.879329851998425,
+          "peak_exposure_pct": 16.61605331072265,
+          "films": 91,
+          "n_trades": 142,
+          "contracts": 58179,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 898.96,
+          "exit_fees": 111.83
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "compact_ridge",
+      "mae_test": {
+        "delta": -0.7641056416266344,
+        "weeks": 75,
+        "ci": [
+          -1.8049935128846664,
+          0.25092030040034036
+        ],
+        "omit_week": [
+          -0.9143400698195558,
+          -0.5658230068873503
+        ],
+        "p": 0.1517,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": 0.0008912718163952496,
+        "weeks": 75,
+        "ci": [
+          -0.0005072271002184871,
+          0.0023472110515213463
+        ],
+        "omit_week": [
+          0.00047053163835678524,
+          0.0011870446204596753
+        ],
+        "p": 0.2348,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": 0.00235164881981564,
+        "weeks": 75,
+        "ci": [
+          -0.001295933081067545,
+          0.0062775597998898786
+        ],
+        "omit_week": [
+          0.0012039753301983488,
+          0.0030670228606623396
+        ],
+        "p": 0.23805
+      },
+      "next_move_test": {
+        "delta": 1.3408899064434054,
+        "weeks": 75,
+        "ci": [
+          0.513357550938241,
+          2.2035751163183286
+        ],
+        "omit_week": [
+          1.1481004551785667,
+          1.4767841716412073
+        ],
+        "p": 0.00265,
+        "holm": 0.0424
+      },
+      "prob_move_test": {
+        "delta": 0.0006877346888188623,
+        "weeks": 75,
+        "ci": [
+          -0.0004472857218277822,
+          0.0019773673364245838
+        ],
+        "omit_week": [
+          0.0004083357782504517,
+          0.0008477071768659204
+        ],
+        "p": 0.27945,
+        "holm": 1.0
+      },
+      "edge_move_test": {
+        "delta": 0.000850724980842471,
+        "weeks": 75,
+        "ci": [
+          -0.00034211296929399554,
+          0.002163057129083626
+        ],
+        "omit_week": [
+          0.0005660451227581873,
+          0.0010337252053453268
+        ],
+        "p": 0.19235,
+        "holm": 0.96175
+      },
+      "profit_test": {
+        "delta": 1.8135593220338997,
+        "weeks": 81,
+        "ci": [
+          -8.235397897951849,
+          15.601701957982543
+        ],
+        "omit_week": [
+          -3.505982905982905,
+          3.779396551724139
+        ],
+        "p": 0.857,
+        "holm": 1.0
+      },
+      "late_profit_delta": 214.00000000000017,
+      "top3_removed_delta": -679.7699999999999,
+      "changed_films": 40
+    },
+    "early_s3": {
+      "brier": 0.14800323653691502,
+      "log_loss": 0.4431561781738399,
+      "bias": 0.042113579491192966,
+      "mae": 20.40156588131,
+      "score_error": 3.36685059483089,
+      "next_move": 3.7701570705315484,
+      "prob_move": 0.034625887710229813,
+      "edge_move": 0.012019184808526486,
+      "rmse": 24.30202289804177,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.1409688451575697,
+      "warm_brier": 0.14628176822023517,
+      "late_brier": 0.1547799336588548,
+      "scenarios": {
+        "base": {
+          "ending_equity": 16606.91,
+          "net_pnl": 6606.91,
+          "return_pct": 66.06909999999999,
+          "max_dd_pct": 9.404990685776493,
+          "sharpe": 1.674403581595687,
+          "peak_exposure_pct": 16.6171864727381,
+          "films": 89,
+          "n_trades": 138,
+          "contracts": 54847,
+          "triggered": 44,
+          "exited": 38,
+          "entry_fees": 841.18,
+          "exit_fees": 118.13
+        },
+        "depth100": {
+          "ending_equity": 11232.72,
+          "net_pnl": 1232.72,
+          "return_pct": 12.327199999999984,
+          "max_dd_pct": 4.044942165811882,
+          "sharpe": 1.2716362996663906,
+          "peak_exposure_pct": 5.512070030342902,
+          "films": 89,
+          "n_trades": 138,
+          "contracts": 13800,
+          "triggered": 44,
+          "exited": 38,
+          "entry_fees": 207.01,
+          "exit_fees": 27.27
+        },
+        "no_conflict": {
+          "ending_equity": 16079.25,
+          "net_pnl": 6079.25,
+          "return_pct": 60.792500000000004,
+          "max_dd_pct": 9.636851483931741,
+          "sharpe": 1.5730331855871011,
+          "peak_exposure_pct": 16.61685071574642,
+          "films": 88,
+          "n_trades": 136,
+          "contracts": 53157,
+          "triggered": 44,
+          "exited": 38,
+          "entry_fees": 814.16,
+          "exit_fees": 116.7
+        },
+        "fresh12h": {
+          "ending_equity": 16606.91,
+          "net_pnl": 6606.91,
+          "return_pct": 66.06909999999999,
+          "max_dd_pct": 9.404990685776493,
+          "sharpe": 1.674403581595687,
+          "peak_exposure_pct": 16.6171864727381,
+          "films": 89,
+          "n_trades": 138,
+          "contracts": 54847,
+          "triggered": 44,
+          "exited": 38,
+          "entry_fees": 841.18,
+          "exit_fees": 118.13
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "S3-NO",
+      "mae_test": {
+        "delta": -0.5846558125299732,
+        "weeks": 75,
+        "ci": [
+          -2.5654275265311894,
+          1.319901950260744
+        ],
+        "omit_week": [
+          -0.8827574857277101,
+          -0.25270664508739105
+        ],
+        "p": 0.55365,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": 0.001024952947724215,
+        "weeks": 75,
+        "ci": [
+          -0.0009415083226167053,
+          0.003084393190932613
+        ],
+        "omit_week": [
+          0.0005490857839576184,
+          0.0013643679830787655
+        ],
+        "p": 0.33305,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": 0.002094159785047849,
+        "weeks": 75,
+        "ci": [
+          -0.003585093800835382,
+          0.007919239949459346
+        ],
+        "omit_week": [
+          0.0009684968570901633,
+          0.003251990399563188
+        ],
+        "p": 0.48755
+      },
+      "next_move_test": {
+        "delta": -2.9982780494430155,
+        "weeks": 75,
+        "ci": [
+          -4.315625054846556,
+          -1.7426547880876606
+        ],
+        "omit_week": [
+          -3.18434767164631,
+          -2.8162133241582437
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "prob_move_test": {
+        "delta": 0.00013714585696841312,
+        "weeks": 75,
+        "ci": [
+          -0.001561431216871737,
+          0.0018274332656854414
+        ],
+        "omit_week": [
+          -0.00011053281515307218,
+          0.0005045204621025709
+        ],
+        "p": 0.87495,
+        "holm": 1.0
+      },
+      "edge_move_test": {
+        "delta": -0.0016909291261260476,
+        "weeks": 75,
+        "ci": [
+          -0.0037466344915358285,
+          0.00020931375708577903
+        ],
+        "omit_week": [
+          -0.001964029919048955,
+          -0.0011395915598856519
+        ],
+        "p": 0.10455,
+        "holm": 0.7911
+      },
+      "profit_test": {
+        "delta": -7.0909322033898325,
+        "weeks": 81,
+        "ci": [
+          -17.681357499999997,
+          2.593745283018864
+        ],
+        "omit_week": [
+          -9.158275862068967,
+          -3.5456896551724157
+        ],
+        "p": 0.207,
+        "holm": 1.0
+      },
+      "late_profit_delta": -836.7300000000002,
+      "top3_removed_delta": -1244.42,
+      "changed_films": 50
+    },
+    "early_ridge": {
+      "brier": 0.14660154402502887,
+      "log_loss": 0.4394644820549906,
+      "bias": 0.04159993940572537,
+      "mae": 20.81961228358862,
+      "score_error": 5.596996280505954,
+      "next_move": 3.8880163221134687,
+      "prob_move": 0.03472319328202116,
+      "edge_move": 0.012688253572465311,
+      "rmse": 24.929067903902965,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.1403422382627162,
+      "warm_brier": 0.1447959741576358,
+      "late_brier": 0.1537162194192219,
+      "scenarios": {
+        "base": {
+          "ending_equity": 18124.8,
+          "net_pnl": 8124.8,
+          "return_pct": 81.24799999999999,
+          "max_dd_pct": 10.519493957261727,
+          "sharpe": 1.8222608186556093,
+          "peak_exposure_pct": 16.67865226254876,
+          "films": 91,
+          "n_trades": 141,
+          "contracts": 58154,
+          "triggered": 42,
+          "exited": 35,
+          "entry_fees": 897.47,
+          "exit_fees": 106.99
+        },
+        "depth100": {
+          "ending_equity": 11433.5,
+          "net_pnl": 1433.5,
+          "return_pct": 14.335000000000008,
+          "max_dd_pct": 4.797444602219125,
+          "sharpe": 1.3638814890632869,
+          "peak_exposure_pct": 6.042601232781511,
+          "films": 91,
+          "n_trades": 141,
+          "contracts": 14100,
+          "triggered": 42,
+          "exited": 35,
+          "entry_fees": 213.16,
+          "exit_fees": 24.34
+        },
+        "no_conflict": {
+          "ending_equity": 17552.63,
+          "net_pnl": 7552.63,
+          "return_pct": 75.5263,
+          "max_dd_pct": 10.747059863255092,
+          "sharpe": 1.728797320233996,
+          "peak_exposure_pct": 16.678657571261613,
+          "films": 90,
+          "n_trades": 139,
+          "contracts": 56362,
+          "triggered": 42,
+          "exited": 35,
+          "entry_fees": 868.72,
+          "exit_fees": 105.91
+        },
+        "fresh12h": {
+          "ending_equity": 18124.8,
+          "net_pnl": 8124.8,
+          "return_pct": 81.24799999999999,
+          "max_dd_pct": 10.519493957261727,
+          "sharpe": 1.8222608186556093,
+          "peak_exposure_pct": 16.67865226254876,
+          "films": 91,
+          "n_trades": 141,
+          "contracts": 58154,
+          "triggered": 42,
+          "exited": 35,
+          "entry_fees": 897.47,
+          "exit_fees": 106.99
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "compact_ridge",
+      "mae_test": {
+        "delta": -0.4995053168106242,
+        "weeks": 75,
+        "ci": [
+          -1.4281028358068113,
+          0.4214541457114905
+        ],
+        "omit_week": [
+          -0.6436203018263114,
+          -0.3636439001388745
+        ],
+        "p": 0.29575,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": 0.00016333402751215762,
+        "weeks": 75,
+        "ci": [
+          -0.0010299615332453637,
+          0.001268360308778687
+        ],
+        "omit_week": [
+          8.103824341984187e-07,
+          0.000489024929840539
+        ],
+        "p": 0.78265,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": 0.0006130214537939288,
+        "weeks": 75,
+        "ci": [
+          -0.002405975197865671,
+          0.003455640860257104
+        ],
+        "omit_week": [
+          0.00017616217489474452,
+          0.0013979461793410925
+        ],
+        "p": 0.68695
+      },
+      "next_move_test": {
+        "delta": 0.83907498711932,
+        "weeks": 75,
+        "ci": [
+          0.06667793386903524,
+          1.5848175520330896
+        ],
+        "omit_week": [
+          0.7282023871649108,
+          0.985996308176198
+        ],
+        "p": 0.03625,
+        "holm": 0.49950000000000006
+      },
+      "prob_move_test": {
+        "delta": 0.0008746669116627169,
+        "weeks": 75,
+        "ci": [
+          -0.00012960652972155378,
+          0.0019861131683844217
+        ],
+        "omit_week": [
+          0.0005642033505622448,
+          0.001019921727584794
+        ],
+        "p": 0.1123,
+        "holm": 1.0
+      },
+      "edge_move_test": {
+        "delta": 0.0008233743131817212,
+        "weeks": 75,
+        "ci": [
+          -0.00025615764487887374,
+          0.002006241245934367
+        ],
+        "omit_week": [
+          0.0004990161747159646,
+          0.0009891634307513176
+        ],
+        "p": 0.1554,
+        "holm": 0.9324000000000001
+      },
+      "profit_test": {
+        "delta": 0.10635593220339161,
+        "weeks": 81,
+        "ci": [
+          -8.113953748716192,
+          6.753884078099841
+        ],
+        "omit_week": [
+          -1.4331034482758602,
+          3.291637931034484
+        ],
+        "p": 0.98515,
+        "holm": 1.0
+      },
+      "late_profit_delta": 12.55000000000021,
+      "top3_removed_delta": -401.7199999999998,
+      "changed_films": 42
+    },
+    "trend_ridge": {
+      "brier": 0.14698312916296818,
+      "log_loss": 0.4403578413184662,
+      "bias": 0.04235282142945351,
+      "mae": 20.73959676345688,
+      "score_error": 5.159067408546386,
+      "next_move": 4.492296819160844,
+      "prob_move": 0.03463985131025279,
+      "edge_move": 0.012696464429823343,
+      "rmse": 24.88424887423961,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.14037774153268318,
+      "warm_brier": 0.14520045440385151,
+      "late_brier": 0.15386969101666448,
+      "scenarios": {
+        "base": {
+          "ending_equity": 17687.21,
+          "net_pnl": 7687.21,
+          "return_pct": 76.8721,
+          "max_dd_pct": 10.42832172016529,
+          "sharpe": 1.8067024893863948,
+          "peak_exposure_pct": 16.61605331072265,
+          "films": 91,
+          "n_trades": 142,
+          "contracts": 57236,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 881.04,
+          "exit_fees": 111.72
+        },
+        "depth100": {
+          "ending_equity": 11323.25,
+          "net_pnl": 1323.25,
+          "return_pct": 13.232500000000002,
+          "max_dd_pct": 4.786033289743341,
+          "sharpe": 1.3054727990679467,
+          "peak_exposure_pct": 6.273295236987384,
+          "films": 91,
+          "n_trades": 142,
+          "contracts": 14200,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 213.66,
+          "exit_fees": 26.09
+        },
+        "no_conflict": {
+          "ending_equity": 17124.3,
+          "net_pnl": 7124.3,
+          "return_pct": 71.243,
+          "max_dd_pct": 10.666534670590133,
+          "sharpe": 1.709088535825161,
+          "peak_exposure_pct": 16.617876252318005,
+          "films": 90,
+          "n_trades": 140,
+          "contracts": 55470,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 852.69,
+          "exit_fees": 110.52
+        },
+        "fresh12h": {
+          "ending_equity": 17687.21,
+          "net_pnl": 7687.21,
+          "return_pct": 76.8721,
+          "max_dd_pct": 10.42832172016529,
+          "sharpe": 1.8067024893863948,
+          "peak_exposure_pct": 16.61605331072265,
+          "films": 91,
+          "n_trades": 142,
+          "contracts": 57236,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 881.04,
+          "exit_fees": 111.72
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "early_ridge",
+      "mae_test": {
+        "delta": -0.08001552013174189,
+        "weeks": 75,
+        "ci": [
+          -0.5091137201812764,
+          0.32528707536213014
+        ],
+        "omit_week": [
+          -0.12976573080086537,
+          0.011686449896092944
+        ],
+        "p": 0.7101,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": 0.00038158513793934326,
+        "weeks": 75,
+        "ci": [
+          -0.00018957762346298682,
+          0.0010238703124028157
+        ],
+        "omit_week": [
+          0.00019141327051007954,
+          0.0004574038880217128
+        ],
+        "p": 0.2287,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": 0.0008933592634757138,
+        "weeks": 75,
+        "ci": [
+          -0.0005655547007113349,
+          0.0025611781320350807
+        ],
+        "omit_week": [
+          0.00037708949374634106,
+          0.001076357199876884
+        ],
+        "p": 0.28285
+      },
+      "next_move_test": {
+        "delta": 0.6042804970473742,
+        "weeks": 75,
+        "ci": [
+          0.2574498826297063,
+          0.973793007036226
+        ],
+        "omit_week": [
+          0.5175715267996882,
+          0.6558247341968956
+        ],
+        "p": 0.00125,
+        "holm": 0.02125
+      },
+      "prob_move_test": {
+        "delta": -8.33419717683735e-05,
+        "weeks": 75,
+        "ci": [
+          -0.0004993786757652611,
+          0.000387586987862519
+        ],
+        "omit_week": [
+          -0.00021363408554039262,
+          -1.8861264675437072e-05
+        ],
+        "p": 0.722,
+        "holm": 1.0
+      },
+      "edge_move_test": {
+        "delta": 8.2108573580277e-06,
+        "weeks": 75,
+        "ci": [
+          -0.00045057430904218445,
+          0.0004915546410796892
+        ],
+        "omit_week": [
+          -0.00012120094074931449,
+          9.172708773601288e-05
+        ],
+        "p": 0.9753,
+        "holm": 1.0
+      },
+      "profit_test": {
+        "delta": -3.708389830508474,
+        "weeks": 81,
+        "ci": [
+          -15.0922795897145,
+          10.740906060606045
+        ],
+        "omit_week": [
+          -8.953418803418803,
+          -0.8883478260869563
+        ],
+        "p": 0.62835,
+        "holm": 1.0
+      },
+      "late_profit_delta": -437.5899999999999,
+      "top3_removed_delta": -1222.2800000000002,
+      "changed_films": 42
+    },
+    "pca_ridge": {
+      "brier": 0.14582565280643506,
+      "log_loss": 0.43768996837475554,
+      "bias": 0.041461432531849834,
+      "mae": 20.820482379365387,
+      "score_error": 5.4500484394801205,
+      "next_move": 3.9162724784385774,
+      "prob_move": 0.0344585405202712,
+      "edge_move": 0.012779888440594137,
+      "rmse": 25.045367990053023,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.140271159858439,
+      "warm_brier": 0.1439735294659264,
+      "late_brier": 0.15303405150115212,
+      "scenarios": {
+        "base": {
+          "ending_equity": 17493.79,
+          "net_pnl": 7493.79,
+          "return_pct": 74.9379,
+          "max_dd_pct": 8.022935930146458,
+          "sharpe": 1.8249119983517024,
+          "peak_exposure_pct": 16.681177853965814,
+          "films": 90,
+          "n_trades": 139,
+          "contracts": 56040,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 849.79,
+          "exit_fees": 108.96
+        },
+        "depth100": {
+          "ending_equity": 11299.52,
+          "net_pnl": 1299.52,
+          "return_pct": 12.995200000000008,
+          "max_dd_pct": 4.256051446613918,
+          "sharpe": 1.298864072489336,
+          "peak_exposure_pct": 6.008434779432824,
+          "films": 90,
+          "n_trades": 139,
+          "contracts": 13900,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 207.27,
+          "exit_fees": 26.21
+        },
+        "no_conflict": {
+          "ending_equity": 16947.2,
+          "net_pnl": 6947.2,
+          "return_pct": 69.472,
+          "max_dd_pct": 8.190849637503872,
+          "sharpe": 1.7270990168497555,
+          "peak_exposure_pct": 16.677191916608045,
+          "films": 89,
+          "n_trades": 137,
+          "contracts": 54301,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 822.2,
+          "exit_fees": 107.62
+        },
+        "fresh12h": {
+          "ending_equity": 17493.79,
+          "net_pnl": 7493.79,
+          "return_pct": 74.9379,
+          "max_dd_pct": 8.022935930146458,
+          "sharpe": 1.8249119983517024,
+          "peak_exposure_pct": 16.681177853965814,
+          "films": 90,
+          "n_trades": 139,
+          "contracts": 56040,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 849.79,
+          "exit_fees": 108.96
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "trend_ridge",
+      "mae_test": {
+        "delta": 0.0808856159085072,
+        "weeks": 75,
+        "ci": [
+          -0.7096362322689671,
+          0.8657123343931679
+        ],
+        "omit_week": [
+          -0.05722428578361142,
+          0.18972816288960548
+        ],
+        "p": 0.84485,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": -0.001157476356533111,
+        "weeks": 75,
+        "ci": [
+          -0.002208094041907783,
+          -0.00020491548473284402
+        ],
+        "omit_week": [
+          -0.0013166594521319688,
+          -0.0008977883461769823
+        ],
+        "p": 0.02765,
+        "holm": 0.58065
+      },
+      "log_loss_test": {
+        "delta": -0.002667872943710724,
+        "weeks": 75,
+        "ci": [
+          -0.005453727195892137,
+          -0.00010524915204332988
+        ],
+        "omit_week": [
+          -0.0031345926682789706,
+          -0.002001758663763649
+        ],
+        "p": 0.06055
+      },
+      "next_move_test": {
+        "delta": -0.5760243407222659,
+        "weeks": 75,
+        "ci": [
+          -1.3445559427622886,
+          0.2152216987439786
+        ],
+        "omit_week": [
+          -0.7332356096972681,
+          -0.46545158443777185
+        ],
+        "p": 0.1529,
+        "holm": 1.0
+      },
+      "prob_move_test": {
+        "delta": -0.00018131078998158642,
+        "weeks": 75,
+        "ci": [
+          -0.001045196145725285,
+          0.0007119780654951773
+        ],
+        "omit_week": [
+          -0.0003695503384019468,
+          -2.542749510972058e-05
+        ],
+        "p": 0.68605,
+        "holm": 1.0
+      },
+      "edge_move_test": {
+        "delta": 8.342401077079804e-05,
+        "weeks": 75,
+        "ci": [
+          -0.0008720310990051323,
+          0.0010711761736250144
+        ],
+        "omit_week": [
+          -0.0001022700107192509,
+          0.00024444778721067134
+        ],
+        "p": 0.8727,
+        "holm": 1.0
+      },
+      "profit_test": {
+        "delta": -1.6391525423728819,
+        "weeks": 81,
+        "ci": [
+          -17.222846963330788,
+          11.369972512582265
+        ],
+        "omit_week": [
+          -4.355565217391304,
+          3.56017094017094
+        ],
+        "p": 0.84415,
+        "holm": 1.0
+      },
+      "late_profit_delta": -193.42000000000002,
+      "top3_removed_delta": -889.9800000000002,
+      "changed_films": 46
+    },
+    "robust_ridge": {
+      "brier": 0.1469788822563644,
+      "log_loss": 0.44034437001162796,
+      "bias": 0.041586937384813644,
+      "mae": 20.979645337178955,
+      "score_error": 5.74568176995579,
+      "next_move": 4.252414383356746,
+      "prob_move": 0.03456494134106439,
+      "edge_move": 0.012484621100021869,
+      "rmse": 25.144198147921298,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.14037792082185743,
+      "warm_brier": 0.14519595268285151,
+      "late_brier": 0.15395801289201164,
+      "scenarios": {
+        "base": {
+          "ending_equity": 17728.15,
+          "net_pnl": 7728.15,
+          "return_pct": 77.28150000000002,
+          "max_dd_pct": 10.42832172016529,
+          "sharpe": 1.8111244829400066,
+          "peak_exposure_pct": 16.61605331072265,
+          "films": 91,
+          "n_trades": 143,
+          "contracts": 57293,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 882.64,
+          "exit_fees": 111.72
+        },
+        "depth100": {
+          "ending_equity": 11359.6,
+          "net_pnl": 1359.6,
+          "return_pct": 13.596000000000007,
+          "max_dd_pct": 4.786033289743341,
+          "sharpe": 1.3294527236070033,
+          "peak_exposure_pct": 6.273295236987384,
+          "films": 91,
+          "n_trades": 143,
+          "contracts": 14300,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 215.31,
+          "exit_fees": 26.09
+        },
+        "no_conflict": {
+          "ending_equity": 17163.13,
+          "net_pnl": 7163.13,
+          "return_pct": 71.63130000000002,
+          "max_dd_pct": 10.666534670590133,
+          "sharpe": 1.7135194574593617,
+          "peak_exposure_pct": 16.617876252318005,
+          "films": 90,
+          "n_trades": 141,
+          "contracts": 55525,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 854.27,
+          "exit_fees": 110.53
+        },
+        "fresh12h": {
+          "ending_equity": 17728.15,
+          "net_pnl": 7728.15,
+          "return_pct": 77.28150000000002,
+          "max_dd_pct": 10.42832172016529,
+          "sharpe": 1.8111244829400066,
+          "peak_exposure_pct": 16.61605331072265,
+          "films": 91,
+          "n_trades": 143,
+          "contracts": 57293,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 882.64,
+          "exit_fees": 111.72
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "trend_ridge",
+      "mae_test": {
+        "delta": 0.24004857372207608,
+        "weeks": 75,
+        "ci": [
+          0.019449921551904798,
+          0.4750352134464313
+        ],
+        "omit_week": [
+          0.19209511216238268,
+          0.2773953447962201
+        ],
+        "p": 0.0415,
+        "holm": 0.8715
+      },
+      "brier_test": {
+        "delta": -4.246906603756802e-06,
+        "weeks": 75,
+        "ci": [
+          -0.00023716719330802862,
+          0.00022857682717378815
+        ],
+        "omit_week": [
+          -4.8425934121934296e-05,
+          5.7248460303040704e-05
+        ],
+        "p": 0.97455,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": -1.3471306838402985e-05,
+        "weeks": 75,
+        "ci": [
+          -0.0006287059322978664,
+          0.0006109310061123081
+        ],
+        "omit_week": [
+          -0.00013808495757087572,
+          0.00015515746681912028
+        ],
+        "p": 0.96775
+      },
+      "next_move_test": {
+        "delta": -0.2398824358040972,
+        "weeks": 75,
+        "ci": [
+          -0.449343225366981,
+          -0.020577104886463797
+        ],
+        "omit_week": [
+          -0.2867590259977397,
+          -0.21145500040668175
+        ],
+        "p": 0.0333,
+        "holm": 0.49950000000000006
+      },
+      "prob_move_test": {
+        "delta": -7.490996918840608e-05,
+        "weeks": 75,
+        "ci": [
+          -0.0003045607075245884,
+          0.0001331490475977398
+        ],
+        "omit_week": [
+          -0.00010555043559041929,
+          -2.8634911344131823e-05
+        ],
+        "p": 0.5103,
+        "holm": 1.0
+      },
+      "edge_move_test": {
+        "delta": -0.0002118433298014732,
+        "weeks": 75,
+        "ci": [
+          -0.00045228538310875243,
+          1.75983389419109e-05
+        ],
+        "omit_week": [
+          -0.00023908726358152894,
+          -0.00015367808883986193
+        ],
+        "p": 0.0879,
+        "holm": 0.7911
+      },
+      "profit_test": {
+        "delta": 0.34694915254237224,
+        "weeks": 81,
+        "ci": [
+          -0.21450710928319802,
+          1.1619360902255622
+        ],
+        "omit_week": [
+          -0.013652173913044284,
+          0.46658119658119673
+        ],
+        "p": 0.4957,
+        "holm": 1.0
+      },
+      "late_profit_delta": 40.93999999999993,
+      "top3_removed_delta": -5.690000000000097,
+      "changed_films": 17
+    },
+    "pooled_mean": {
+      "brier": 0.1467152953237222,
+      "log_loss": 0.4395393579686602,
+      "bias": 0.04447217831464895,
+      "mae": 20.686197634677377,
+      "score_error": 2.9811915393536172,
+      "next_move": 4.9548379555697935,
+      "prob_move": 0.0342529093155647,
+      "edge_move": 0.012771807371880637,
+      "rmse": 24.33581058792827,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.140354525463254,
+      "warm_brier": 0.1449165505342508,
+      "late_brier": 0.1534516701641717,
+      "scenarios": {
+        "base": {
+          "ending_equity": 17287.01,
+          "net_pnl": 7287.01,
+          "return_pct": 72.87009999999998,
+          "max_dd_pct": 11.007280154683496,
+          "sharpe": 1.7069104707877094,
+          "peak_exposure_pct": 16.698646966907745,
+          "films": 90,
+          "n_trades": 135,
+          "contracts": 56096,
+          "triggered": 42,
+          "exited": 35,
+          "entry_fees": 858.44,
+          "exit_fees": 107.85
+        },
+        "depth100": {
+          "ending_equity": 11254.95,
+          "net_pnl": 1254.95,
+          "return_pct": 12.549500000000013,
+          "max_dd_pct": 4.456209548507739,
+          "sharpe": 1.2496467957793036,
+          "peak_exposure_pct": 6.158281740703628,
+          "films": 90,
+          "n_trades": 135,
+          "contracts": 13500,
+          "triggered": 42,
+          "exited": 35,
+          "entry_fees": 201.64,
+          "exit_fees": 24.41
+        },
+        "no_conflict": {
+          "ending_equity": 16736.64,
+          "net_pnl": 6736.64,
+          "return_pct": 67.3664,
+          "max_dd_pct": 11.237190122141882,
+          "sharpe": 1.6112448660745369,
+          "peak_exposure_pct": 16.692975338289546,
+          "films": 89,
+          "n_trades": 133,
+          "contracts": 54360,
+          "triggered": 42,
+          "exited": 35,
+          "entry_fees": 830.75,
+          "exit_fees": 106.75
+        },
+        "fresh12h": {
+          "ending_equity": 17287.01,
+          "net_pnl": 7287.01,
+          "return_pct": 72.87009999999998,
+          "max_dd_pct": 11.007280154683496,
+          "sharpe": 1.7069104707877094,
+          "peak_exposure_pct": 16.698646966907745,
+          "films": 90,
+          "n_trades": 135,
+          "contracts": 56096,
+          "triggered": 42,
+          "exited": 35,
+          "entry_fees": 858.44,
+          "exit_fees": 107.85
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "compact_ridge",
+      "mae_test": {
+        "delta": -0.6329199657218696,
+        "weeks": 75,
+        "ci": [
+          -1.3854146634236477,
+          0.1592709108117756
+        ],
+        "omit_week": [
+          -0.7632546938161511,
+          -0.5404011168035396
+        ],
+        "p": 0.10675,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": 0.0002770853262055279,
+        "weeks": 75,
+        "ci": [
+          -0.0006360344140993809,
+          0.0011178508009129131
+        ],
+        "omit_week": [
+          0.0001616775551081762,
+          0.0005180746523276833
+        ],
+        "p": 0.54315,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": 0.0006878973674635235,
+        "weeks": 75,
+        "ci": [
+          -0.0018898240824684462,
+          0.003019643572417872
+        ],
+        "omit_week": [
+          0.00039226883312779823,
+          0.0014940347802625785
+        ],
+        "p": 0.6047
+      },
+      "next_move_test": {
+        "delta": 1.9058966205756445,
+        "weeks": 75,
+        "ci": [
+          1.3280673990232,
+          2.4600538882824754
+        ],
+        "omit_week": [
+          1.8275648275112546,
+          2.002195996609091
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "prob_move_test": {
+        "delta": 0.00040438294520624585,
+        "weeks": 75,
+        "ci": [
+          -0.0004901955205812881,
+          0.0012624557838554766
+        ],
+        "omit_week": [
+          0.00026581539732646787,
+          0.0006195506574700085
+        ],
+        "p": 0.37435,
+        "holm": 1.0
+      },
+      "edge_move_test": {
+        "delta": 0.0009069281125970448,
+        "weeks": 75,
+        "ci": [
+          -1.214399989093504e-05,
+          0.001846028980550732
+        ],
+        "omit_week": [
+          0.0007014199215275009,
+          0.00101038347906551
+        ],
+        "p": 0.0609,
+        "holm": 0.609
+      },
+      "profit_test": {
+        "delta": -6.993559322033897,
+        "weeks": 81,
+        "ci": [
+          -16.111656594352617,
+          0.19132150819672025
+        ],
+        "omit_week": [
+          -8.245391304347825,
+          -3.7152586206896534
+        ],
+        "p": 0.09865,
+        "holm": 1.0
+      },
+      "late_profit_delta": -825.24,
+      "top3_removed_delta": -1025.16,
+      "changed_films": 41
+    },
+    "shrink_ridge": {
+      "brier": 0.1466049641041363,
+      "log_loss": 0.439293049780705,
+      "bias": 0.044143962217397116,
+      "mae": 20.867955388286394,
+      "score_error": 3.3972071364112013,
+      "next_move": 4.518580962446555,
+      "prob_move": 0.034112637886720705,
+      "edge_move": 0.0125024432869587,
+      "rmse": 24.558232493153934,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.14034446653284724,
+      "warm_brier": 0.14479959944148968,
+      "late_brier": 0.1533733785869718,
+      "scenarios": {
+        "base": {
+          "ending_equity": 17260.73,
+          "net_pnl": 7260.73,
+          "return_pct": 72.6073,
+          "max_dd_pct": 11.007280154683496,
+          "sharpe": 1.702785438518078,
+          "peak_exposure_pct": 16.698646966907745,
+          "films": 90,
+          "n_trades": 137,
+          "contracts": 55961,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 854.74,
+          "exit_fees": 109.94
+        },
+        "depth100": {
+          "ending_equity": 11226.06,
+          "net_pnl": 1226.06,
+          "return_pct": 12.2606,
+          "max_dd_pct": 4.456209548507739,
+          "sharpe": 1.2170060881396974,
+          "peak_exposure_pct": 6.158281740703628,
+          "films": 90,
+          "n_trades": 137,
+          "contracts": 13700,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 204.49,
+          "exit_fees": 25.45
+        },
+        "no_conflict": {
+          "ending_equity": 16713.17,
+          "net_pnl": 6713.17,
+          "return_pct": 67.13169999999997,
+          "max_dd_pct": 11.237190122141882,
+          "sharpe": 1.607386525994691,
+          "peak_exposure_pct": 16.692975338289546,
+          "films": 89,
+          "n_trades": 135,
+          "contracts": 54227,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 827.14,
+          "exit_fees": 108.76
+        },
+        "fresh12h": {
+          "ending_equity": 17260.73,
+          "net_pnl": 7260.73,
+          "return_pct": 72.6073,
+          "max_dd_pct": 11.007280154683496,
+          "sharpe": 1.702785438518078,
+          "peak_exposure_pct": 16.698646966907745,
+          "films": 90,
+          "n_trades": 137,
+          "contracts": 55961,
+          "triggered": 43,
+          "exited": 36,
+          "entry_fees": 854.74,
+          "exit_fees": 109.94
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "early_ridge",
+      "mae_test": {
+        "delta": 0.048343104697771366,
+        "weeks": 75,
+        "ci": [
+          -0.8877742614988123,
+          1.0043589347242723
+        ],
+        "omit_week": [
+          -0.08654494334851703,
+          0.18616511912152411
+        ],
+        "p": 0.92115,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": 3.420079107439757e-06,
+        "weeks": 75,
+        "ci": [
+          -0.0011863697150680912,
+          0.0011185748224030352
+        ],
+        "omit_week": [
+          -0.00018191288296815432,
+          0.00026097634973406295
+        ],
+        "p": 0.99565,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": -0.00017143227428560856,
+        "weeks": 75,
+        "ci": [
+          -0.003413610588217285,
+          0.0029103030154925143
+        ],
+        "omit_week": [
+          -0.0007225200630609166,
+          0.000560134010213944
+        ],
+        "p": 0.9136
+      },
+      "next_move_test": {
+        "delta": 0.6305646403330866,
+        "weeks": 75,
+        "ci": [
+          0.04231993913731049,
+          1.2274026428881621
+        ],
+        "omit_week": [
+          0.542800013053647,
+          0.7135443683754232
+        ],
+        "p": 0.03355,
+        "holm": 0.49950000000000006
+      },
+      "prob_move_test": {
+        "delta": -0.0006105553953004565,
+        "weeks": 75,
+        "ci": [
+          -0.0015244620378222638,
+          0.000215047735392374
+        ],
+        "omit_week": [
+          -0.0007518276073575214,
+          -0.0004225819780436646
+        ],
+        "p": 0.1801,
+        "holm": 1.0
+      },
+      "edge_move_test": {
+        "delta": -0.00018581028550661364,
+        "weeks": 75,
+        "ci": [
+          -0.0011597992122588145,
+          0.0007463794411081753
+        ],
+        "omit_week": [
+          -0.0003341650869643825,
+          6.2472193443497644e-06
+        ],
+        "p": 0.7094,
+        "holm": 1.0
+      },
+      "profit_test": {
+        "delta": -7.322627118644071,
+        "weeks": 81,
+        "ci": [
+          -19.406844038061255,
+          2.273848219383384
+        ],
+        "omit_week": [
+          -9.383448275862072,
+          -2.841293103448279
+        ],
+        "p": 0.2166,
+        "holm": 1.0
+      },
+      "late_profit_delta": -864.0700000000002,
+      "top3_removed_delta": -1273.9199999999998,
+      "changed_films": 40
+    },
+    "aligned_S3-NO": {
+      "brier": 0.1442175645413623,
+      "log_loss": 0.4351202543454381,
+      "bias": 0.02365227657630786,
+      "mae": 20.986221693839976,
+      "score_error": 3.0302425176685426,
+      "next_move": 6.768435119974563,
+      "prob_move": 0.045723972849622305,
+      "edge_move": 0.026816664135392358,
+      "rmse": 24.83041553063716,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.14065541068802584,
+      "warm_brier": 0.14226895590494928,
+      "late_brier": 0.1514068200092785,
+      "scenarios": {
+        "base": {
+          "ending_equity": 19436.87,
+          "net_pnl": 9436.87,
+          "return_pct": 94.36869999999999,
+          "max_dd_pct": 9.619695236658753,
+          "sharpe": 1.980241109380147,
+          "peak_exposure_pct": 18.507530594708836,
+          "films": 97,
+          "n_trades": 152,
+          "contracts": 64808,
+          "triggered": 46,
+          "exited": 40,
+          "entry_fees": 1013.29,
+          "exit_fees": 141.66
+        },
+        "depth100": {
+          "ending_equity": 11739.07,
+          "net_pnl": 1739.07,
+          "return_pct": 17.390700000000002,
+          "max_dd_pct": 3.1894117592691007,
+          "sharpe": 1.632297931644864,
+          "peak_exposure_pct": 6.205285595078838,
+          "films": 97,
+          "n_trades": 152,
+          "contracts": 15200,
+          "triggered": 46,
+          "exited": 40,
+          "entry_fees": 233.45,
+          "exit_fees": 29.48
+        },
+        "no_conflict": {
+          "ending_equity": 18815.19,
+          "net_pnl": 8815.19,
+          "return_pct": 88.1519,
+          "max_dd_pct": 9.862540191349067,
+          "sharpe": 1.8875707028532573,
+          "peak_exposure_pct": 18.50224423538525,
+          "films": 96,
+          "n_trades": 150,
+          "contracts": 62783,
+          "triggered": 46,
+          "exited": 40,
+          "entry_fees": 980.45,
+          "exit_fees": 139.38
+        },
+        "fresh12h": {
+          "ending_equity": 19436.87,
+          "net_pnl": 9436.87,
+          "return_pct": 94.36869999999999,
+          "max_dd_pct": 9.619695236658753,
+          "sharpe": 1.980241109380147,
+          "peak_exposure_pct": 18.507530594708836,
+          "films": 97,
+          "n_trades": 152,
+          "contracts": 64808,
+          "triggered": 46,
+          "exited": 40,
+          "entry_fees": 1013.29,
+          "exit_fees": 141.66
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "S3-NO",
+      "mae_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": -0.002760719047828512,
+        "weeks": 75,
+        "ci": [
+          -0.007155747390710237,
+          0.001219331474600402
+        ],
+        "omit_week": [
+          -0.0032287526415344468,
+          -0.001541975837605566
+        ],
+        "p": 0.21295,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": -0.005941764043354004,
+        "weeks": 75,
+        "ci": [
+          -0.017163710698852034,
+          0.0042267300339201876
+        ],
+        "omit_week": [
+          -0.007014535277135682,
+          -0.0030706715739020705
+        ],
+        "p": 0.2906
+      },
+      "next_move_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "prob_move_test": {
+        "delta": 0.0112352309963609,
+        "weeks": 75,
+        "ci": [
+          0.007373443236818125,
+          0.015244231626991766
+        ],
+        "omit_week": [
+          0.010721494785562943,
+          0.012152937389627695
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "edge_move_test": {
+        "delta": 0.013106550200739829,
+        "weeks": 75,
+        "ci": [
+          0.009412478159754769,
+          0.01696134442596094
+        ],
+        "omit_week": [
+          0.012527231906044971,
+          0.013607807691616526
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "profit_test": {
+        "delta": 16.89177966101695,
+        "weeks": 81,
+        "ci": [
+          -6.177208638443933,
+          41.53099940960375
+        ],
+        "omit_week": [
+          10.499230769230769,
+          20.714017094017095
+        ],
+        "p": 0.17745,
+        "holm": 1.0
+      },
+      "late_profit_delta": 2368.4300000000003,
+      "top3_removed_delta": 293.79,
+      "changed_films": 97
+    },
+    "aligned_compact_ridge": {
+      "brier": 0.14384718463506535,
+      "log_loss": 0.4336861356060142,
+      "bias": 0.022910981448971614,
+      "mae": 21.319117600399245,
+      "score_error": 6.45423701417928,
+      "next_move": 3.0489413349941485,
+      "prob_move": 0.04568307300184679,
+      "edge_move": 0.026001115927525575,
+      "rmse": 25.259238795688386,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.14012312696554535,
+      "warm_brier": 0.14187635320427452,
+      "late_brier": 0.1504742457150941,
+      "scenarios": {
+        "base": {
+          "ending_equity": 18197.64,
+          "net_pnl": 8197.64,
+          "return_pct": 81.9764,
+          "max_dd_pct": 12.90081269970409,
+          "sharpe": 1.7946477232422258,
+          "peak_exposure_pct": 18.32699041166415,
+          "films": 94,
+          "n_trades": 148,
+          "contracts": 60493,
+          "triggered": 46,
+          "exited": 41,
+          "entry_fees": 939.1,
+          "exit_fees": 136.66
+        },
+        "depth100": {
+          "ending_equity": 11665.1,
+          "net_pnl": 1665.1,
+          "return_pct": 16.650999999999993,
+          "max_dd_pct": 5.02534763460587,
+          "sharpe": 1.5513345395925557,
+          "peak_exposure_pct": 7.075872275248106,
+          "films": 94,
+          "n_trades": 148,
+          "contracts": 14800,
+          "triggered": 46,
+          "exited": 41,
+          "entry_fees": 225.87,
+          "exit_fees": 29.03
+        },
+        "no_conflict": {
+          "ending_equity": 17615.73,
+          "net_pnl": 7615.73,
+          "return_pct": 76.1573,
+          "max_dd_pct": 13.137720721374645,
+          "sharpe": 1.7016095236025015,
+          "peak_exposure_pct": 18.307517290053546,
+          "films": 93,
+          "n_trades": 146,
+          "contracts": 58605,
+          "triggered": 46,
+          "exited": 41,
+          "entry_fees": 908.58,
+          "exit_fees": 134.48
+        },
+        "fresh12h": {
+          "ending_equity": 18197.64,
+          "net_pnl": 8197.64,
+          "return_pct": 81.9764,
+          "max_dd_pct": 12.90081269970409,
+          "sharpe": 1.7946477232422258,
+          "peak_exposure_pct": 18.32699041166415,
+          "films": 94,
+          "n_trades": 148,
+          "contracts": 60493,
+          "triggered": 46,
+          "exited": 41,
+          "entry_fees": 939.1,
+          "exit_fees": 136.66
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "compact_ridge",
+      "mae_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": -0.002591025362451322,
+        "weeks": 75,
+        "ci": [
+          -0.006917719500493656,
+          0.0012802830150913107
+        ],
+        "omit_week": [
+          -0.0031536720160240963,
+          -0.0014044360920132239
+        ],
+        "p": 0.23415,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": -0.005165324995182442,
+        "weeks": 75,
+        "ci": [
+          -0.01626850612034457,
+          0.004662190203536308
+        ],
+        "omit_week": [
+          -0.006563648169608357,
+          -0.0023243042601488874
+        ],
+        "p": 0.355
+      },
+      "next_move_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "prob_move_test": {
+        "delta": 0.011834546631488342,
+        "weeks": 75,
+        "ci": [
+          0.008278232229508953,
+          0.015559589512105003
+        ],
+        "omit_week": [
+          0.011335426422229075,
+          0.012387551828113607
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "edge_move_test": {
+        "delta": 0.014136236668241986,
+        "weeks": 75,
+        "ci": [
+          0.010771491834930997,
+          0.017613817278617782
+        ],
+        "omit_week": [
+          0.013659248093951505,
+          0.014514076377797688
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "profit_test": {
+        "delta": 0.7236440677966105,
+        "weeks": 81,
+        "ci": [
+          -16.318691958554925,
+          19.649201219512193
+        ],
+        "omit_week": [
+          -5.391196581196581,
+          3.66017094017094
+        ],
+        "p": 0.94105,
+        "holm": 1.0
+      },
+      "late_profit_delta": 460.59000000000015,
+      "top3_removed_delta": -1070.6299999999997,
+      "changed_films": 94
+    },
+    "aligned_early_s3": {
+      "brier": 0.1452362442702565,
+      "log_loss": 0.43734862120712437,
+      "bias": 0.02534866814851511,
+      "mae": 20.40156588131,
+      "score_error": 3.36685059483089,
+      "next_move": 3.7701570705315484,
+      "prob_move": 0.044353947903492355,
+      "edge_move": 0.02473891045499005,
+      "rmse": 24.30202289804177,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.14074731060679951,
+      "warm_brier": 0.14334875641757713,
+      "late_brier": 0.1516762408202975,
+      "scenarios": {
+        "base": {
+          "ending_equity": 18784.87,
+          "net_pnl": 8784.87,
+          "return_pct": 87.84869999999998,
+          "max_dd_pct": 9.619695236658753,
+          "sharpe": 1.8942798300694503,
+          "peak_exposure_pct": 18.507718093757944,
+          "films": 96,
+          "n_trades": 153,
+          "contracts": 63295,
+          "triggered": 46,
+          "exited": 40,
+          "entry_fees": 986.75,
+          "exit_fees": 135.92
+        },
+        "depth100": {
+          "ending_equity": 11720.57,
+          "net_pnl": 1720.57,
+          "return_pct": 17.20569999999999,
+          "max_dd_pct": 3.3956125716873564,
+          "sharpe": 1.600652114531878,
+          "peak_exposure_pct": 6.522964029427727,
+          "films": 96,
+          "n_trades": 153,
+          "contracts": 15300,
+          "triggered": 46,
+          "exited": 40,
+          "entry_fees": 233.55,
+          "exit_fees": 28.88
+        },
+        "no_conflict": {
+          "ending_equity": 18186.75,
+          "net_pnl": 8186.75,
+          "return_pct": 81.8675,
+          "max_dd_pct": 9.862540191349067,
+          "sharpe": 1.8012273783066535,
+          "peak_exposure_pct": 18.504909372814193,
+          "films": 95,
+          "n_trades": 151,
+          "contracts": 61319,
+          "triggered": 46,
+          "exited": 40,
+          "entry_fees": 954.79,
+          "exit_fees": 133.77
+        },
+        "fresh12h": {
+          "ending_equity": 18784.87,
+          "net_pnl": 8784.87,
+          "return_pct": 87.84869999999998,
+          "max_dd_pct": 9.619695236658753,
+          "sharpe": 1.8942798300694503,
+          "peak_exposure_pct": 18.507718093757944,
+          "films": 96,
+          "n_trades": 153,
+          "contracts": 63295,
+          "triggered": 46,
+          "exited": 40,
+          "entry_fees": 986.75,
+          "exit_fees": 135.92
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "early_s3",
+      "mae_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": -0.0027669922666585423,
+        "weeks": 75,
+        "ci": [
+          -0.006991735832508705,
+          0.0010961775321283093
+        ],
+        "omit_week": [
+          -0.003365798940951377,
+          -0.0016476836202903907
+        ],
+        "p": 0.19135,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": -0.005807556966715558,
+        "weeks": 75,
+        "ci": [
+          -0.01686909877052103,
+          0.004181784929386555
+        ],
+        "omit_week": [
+          -0.00737527173846194,
+          -0.0030784374951669095
+        ],
+        "p": 0.29205
+      },
+      "next_move_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "prob_move_test": {
+        "delta": 0.009728060193262536,
+        "weeks": 75,
+        "ci": [
+          0.005931837370128184,
+          0.013500452842491299
+        ],
+        "omit_week": [
+          0.00919412388270856,
+          0.010502098998116646
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "edge_move_test": {
+        "delta": 0.012719725646463568,
+        "weeks": 75,
+        "ci": [
+          0.009372589022552232,
+          0.01615587458624144
+        ],
+        "omit_week": [
+          0.012214555349882677,
+          0.013193919350662336
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "profit_test": {
+        "delta": 18.45728813559322,
+        "weeks": 81,
+        "ci": [
+          -2.4058528528528487,
+          40.212827550069875
+        ],
+        "omit_week": [
+          12.28094017094017,
+          22.18153846153846
+        ],
+        "p": 0.1101,
+        "holm": 1.0
+      },
+      "late_profit_delta": 2553.16,
+      "top3_removed_delta": 599.1500000000003,
+      "changed_films": 93
+    },
+    "aligned_early_ridge": {
+      "brier": 0.14395677823053715,
+      "log_loss": 0.4340513938207667,
+      "bias": 0.02446957854718137,
+      "mae": 20.81961228358862,
+      "score_error": 5.596996280505954,
+      "next_move": 3.8880163221134687,
+      "prob_move": 0.044969976893357896,
+      "edge_move": 0.025112532677943385,
+      "rmse": 24.929067903902965,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.14012967010731578,
+      "warm_brier": 0.14199252241547458,
+      "late_brier": 0.15083892376155392,
+      "scenarios": {
+        "base": {
+          "ending_equity": 18157.76,
+          "net_pnl": 8157.76,
+          "return_pct": 81.57759999999999,
+          "max_dd_pct": 13.590828533198351,
+          "sharpe": 1.7813730948561353,
+          "peak_exposure_pct": 17.450762171176862,
+          "films": 94,
+          "n_trades": 148,
+          "contracts": 60087,
+          "triggered": 47,
+          "exited": 41,
+          "entry_fees": 932.19,
+          "exit_fees": 131.77
+        },
+        "depth100": {
+          "ending_equity": 11519.19,
+          "net_pnl": 1519.19,
+          "return_pct": 15.191900000000015,
+          "max_dd_pct": 5.6506971177174625,
+          "sharpe": 1.410857939170025,
+          "peak_exposure_pct": 5.766287881708078,
+          "films": 94,
+          "n_trades": 148,
+          "contracts": 14800,
+          "triggered": 47,
+          "exited": 41,
+          "entry_fees": 225.24,
+          "exit_fees": 28.57
+        },
+        "no_conflict": {
+          "ending_equity": 17579.0,
+          "net_pnl": 7579.0,
+          "return_pct": 75.79,
+          "max_dd_pct": 13.823391512293304,
+          "sharpe": 1.689007302768056,
+          "peak_exposure_pct": 17.443787897302496,
+          "films": 93,
+          "n_trades": 146,
+          "contracts": 58220,
+          "triggered": 47,
+          "exited": 41,
+          "entry_fees": 902.0,
+          "exit_fees": 129.79
+        },
+        "fresh12h": {
+          "ending_equity": 18157.76,
+          "net_pnl": 8157.76,
+          "return_pct": 81.57759999999999,
+          "max_dd_pct": 13.590828533198351,
+          "sharpe": 1.7813730948561353,
+          "peak_exposure_pct": 17.450762171176862,
+          "films": 94,
+          "n_trades": 148,
+          "contracts": 60087,
+          "triggered": 47,
+          "exited": 41,
+          "entry_fees": 932.19,
+          "exit_fees": 131.77
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "early_ridge",
+      "mae_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": -0.00264476579449169,
+        "weeks": 75,
+        "ci": [
+          -0.006855676042752548,
+          0.0011867963314326428
+        ],
+        "omit_week": [
+          -0.003261984811766791,
+          -0.0015185064348796967
+        ],
+        "p": 0.2139,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": -0.005413088234223927,
+        "weeks": 75,
+        "ci": [
+          -0.01619884817257283,
+          0.004341922568555967
+        ],
+        "omit_week": [
+          -0.007050610537448235,
+          -0.002671131544359893
+        ],
+        "p": 0.3222
+      },
+      "next_move_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "prob_move_test": {
+        "delta": 0.010246783611336727,
+        "weeks": 75,
+        "ci": [
+          0.006742322305869423,
+          0.013962649666410783
+        ],
+        "omit_week": [
+          0.009736689387385726,
+          0.010806325226965405
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "edge_move_test": {
+        "delta": 0.012424279105478074,
+        "weeks": 75,
+        "ci": [
+          0.009168610730393316,
+          0.015884848461303086
+        ],
+        "omit_week": [
+          0.011935122338201508,
+          0.012824950523789527
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "profit_test": {
+        "delta": 0.2793220338983036,
+        "weeks": 81,
+        "ci": [
+          -13.784631147540983,
+          16.898560761460754
+        ],
+        "omit_week": [
+          -5.839316239316241,
+          3.2120512820512803
+        ],
+        "p": 0.97645,
+        "holm": 1.0
+      },
+      "late_profit_delta": 408.15999999999997,
+      "top3_removed_delta": -986.78,
+      "changed_films": 94
+    },
+    "aligned_t30_s3": {
+      "brier": 0.1453984258130748,
+      "log_loss": 0.43778676754128804,
+      "bias": 0.024645108908053638,
+      "mae": 20.157289925643273,
+      "score_error": 3.434500153913263,
+      "next_move": 3.977916597840956,
+      "prob_move": 0.04472708636862065,
+      "edge_move": 0.02541260214904713,
+      "rmse": 24.177543538270996,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.14076427719443632,
+      "warm_brier": 0.1435206688529645,
+      "late_brier": 0.1516903905470259,
+      "scenarios": {
+        "base": {
+          "ending_equity": 18254.59,
+          "net_pnl": 8254.59,
+          "return_pct": 82.54589999999999,
+          "max_dd_pct": 9.615650391790155,
+          "sharpe": 1.8227130811546572,
+          "peak_exposure_pct": 18.50384183778718,
+          "films": 96,
+          "n_trades": 154,
+          "contracts": 62082,
+          "triggered": 48,
+          "exited": 42,
+          "entry_fees": 968.06,
+          "exit_fees": 138.84
+        },
+        "depth100": {
+          "ending_equity": 11601.63,
+          "net_pnl": 1601.63,
+          "return_pct": 16.016299999999983,
+          "max_dd_pct": 3.8056235931055005,
+          "sharpe": 1.4934785246404194,
+          "peak_exposure_pct": 6.567643052029614,
+          "films": 96,
+          "n_trades": 154,
+          "contracts": 15400,
+          "triggered": 48,
+          "exited": 42,
+          "entry_fees": 235.63,
+          "exit_fees": 30.74
+        },
+        "no_conflict": {
+          "ending_equity": 17676.0,
+          "net_pnl": 7676.0,
+          "return_pct": 76.76,
+          "max_dd_pct": 9.860949439096157,
+          "sharpe": 1.7294251802413292,
+          "peak_exposure_pct": 18.50603736261001,
+          "films": 95,
+          "n_trades": 152,
+          "contracts": 60154,
+          "triggered": 48,
+          "exited": 42,
+          "entry_fees": 936.72,
+          "exit_fees": 136.59
+        },
+        "fresh12h": {
+          "ending_equity": 18254.59,
+          "net_pnl": 8254.59,
+          "return_pct": 82.54589999999999,
+          "max_dd_pct": 9.615650391790155,
+          "sharpe": 1.8227130811546572,
+          "peak_exposure_pct": 18.50384183778718,
+          "films": 96,
+          "n_trades": 154,
+          "contracts": 62082,
+          "triggered": 48,
+          "exited": 42,
+          "entry_fees": 968.06,
+          "exit_fees": 138.84
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "t30_s3",
+      "mae_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": -0.003129833177958314,
+        "weeks": 75,
+        "ci": [
+          -0.007449573869418092,
+          0.0007839470889194123
+        ],
+        "omit_week": [
+          -0.0036817897725113504,
+          -0.00203036483451325
+        ],
+        "p": 0.1475,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": -0.006558793061421397,
+        "weeks": 75,
+        "ci": [
+          -0.017922283960176987,
+          0.003586276624658374
+        ],
+        "omit_week": [
+          -0.007950497184168197,
+          -0.00382769049893427
+        ],
+        "p": 0.24
+      },
+      "next_move_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "prob_move_test": {
+        "delta": 0.010010697278478075,
+        "weeks": 75,
+        "ci": [
+          0.006092096372780632,
+          0.014017521105543223
+        ],
+        "omit_week": [
+          0.009464097354797184,
+          0.010811210831080163
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "edge_move_test": {
+        "delta": 0.013544077538383962,
+        "weeks": 75,
+        "ci": [
+          0.01026463510310061,
+          0.017009345835641364
+        ],
+        "omit_week": [
+          0.013031452424894473,
+          0.013930315103642883
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "profit_test": {
+        "delta": 9.077372881355933,
+        "weeks": 81,
+        "ci": [
+          -11.513608823063521,
+          30.90881604516807
+        ],
+        "omit_week": [
+          3.0035042735042743,
+          12.620512820512822
+        ],
+        "p": 0.42,
+        "holm": 1.0
+      },
+      "late_profit_delta": 1446.3300000000002,
+      "top3_removed_delta": -407.34999999999997,
+      "changed_films": 96
+    },
+    "aligned_t30_ridge": {
+      "brier": 0.1446462343048553,
+      "log_loss": 0.4357071137880775,
+      "bias": 0.02452654517749199,
+      "mae": 20.55501195877261,
+      "score_error": 5.041188276036684,
+      "next_move": 4.389831241437554,
+      "prob_move": 0.04460913369431396,
+      "edge_move": 0.02473675429017233,
+      "rmse": 24.69772307787677,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.14019727050440636,
+      "warm_brier": 0.14272334585425184,
+      "late_brier": 0.15096182720004916,
+      "scenarios": {
+        "base": {
+          "ending_equity": 17999.62,
+          "net_pnl": 7999.62,
+          "return_pct": 79.99619999999999,
+          "max_dd_pct": 12.758398855509178,
+          "sharpe": 1.7829722402456372,
+          "peak_exposure_pct": 18.320288680206325,
+          "films": 94,
+          "n_trades": 147,
+          "contracts": 60160,
+          "triggered": 46,
+          "exited": 41,
+          "entry_fees": 932.27,
+          "exit_fees": 136.27
+        },
+        "depth100": {
+          "ending_equity": 11599.25,
+          "net_pnl": 1599.25,
+          "return_pct": 15.99250000000001,
+          "max_dd_pct": 5.132930667171909,
+          "sharpe": 1.515513103141629,
+          "peak_exposure_pct": 5.735325973396108,
+          "films": 94,
+          "n_trades": 147,
+          "contracts": 14700,
+          "triggered": 46,
+          "exited": 41,
+          "entry_fees": 223.72,
+          "exit_fees": 29.03
+        },
+        "no_conflict": {
+          "ending_equity": 17426.15,
+          "net_pnl": 7426.15,
+          "return_pct": 74.26150000000003,
+          "max_dd_pct": 12.99600391565261,
+          "sharpe": 1.6893628548438007,
+          "peak_exposure_pct": 18.32204913277022,
+          "films": 93,
+          "n_trades": 145,
+          "contracts": 58283,
+          "triggered": 46,
+          "exited": 41,
+          "entry_fees": 901.97,
+          "exit_fees": 134.11
+        },
+        "fresh12h": {
+          "ending_equity": 17999.62,
+          "net_pnl": 7999.62,
+          "return_pct": 79.99619999999999,
+          "max_dd_pct": 12.758398855509178,
+          "sharpe": 1.7829722402456372,
+          "peak_exposure_pct": 18.320288680206325,
+          "films": 94,
+          "n_trades": 147,
+          "contracts": 60160,
+          "triggered": 46,
+          "exited": 41,
+          "entry_fees": 932.27,
+          "exit_fees": 136.27
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "t30_ridge",
+      "mae_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": -0.0026832475090566485,
+        "weeks": 75,
+        "ci": [
+          -0.006906638307192905,
+          0.0011631503784326393
+        ],
+        "omit_week": [
+          -0.003294173853773712,
+          -0.0015785698317037039
+        ],
+        "p": 0.2088,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": -0.005495995632934768,
+        "weeks": 75,
+        "ci": [
+          -0.016684885745460776,
+          0.004474467318115973
+        ],
+        "omit_week": [
+          -0.00709001502300311,
+          -0.002645960865384841
+        ],
+        "p": 0.32745
+      },
+      "next_move_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "prob_move_test": {
+        "delta": 0.010072872635136659,
+        "weeks": 75,
+        "ci": [
+          0.0063314370334826035,
+          0.013972807771917027
+        ],
+        "omit_week": [
+          0.009500545883224278,
+          0.010619272134575941
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "edge_move_test": {
+        "delta": 0.01202115005004627,
+        "weeks": 75,
+        "ci": [
+          0.008749583136003812,
+          0.015433781975773796
+        ],
+        "omit_week": [
+          0.01146755673481571,
+          0.012427598642556811
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "profit_test": {
+        "delta": -2.7680508474576264,
+        "weeks": 81,
+        "ci": [
+          -15.128221238938053,
+          8.420052584611312
+        ],
+        "omit_week": [
+          -4.403130434782608,
+          0.13863247863247888
+        ],
+        "p": 0.6601,
+        "holm": 1.0
+      },
+      "late_profit_delta": 48.569999999999844,
+      "top3_removed_delta": -763.1199999999999,
+      "changed_films": 94
+    },
+    "aligned_pca_ridge": {
+      "brier": 0.14320866902044455,
+      "log_loss": 0.4323254662956585,
+      "bias": 0.023653085807150233,
+      "mae": 20.820482379365387,
+      "score_error": 5.4500484394801205,
+      "next_move": 3.9162724784385774,
+      "prob_move": 0.045421298226987226,
+      "edge_move": 0.02588407558594234,
+      "rmse": 25.045367990053023,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.14006116308912328,
+      "warm_brier": 0.14119952665277644,
+      "late_brier": 0.15019462065798939,
+      "scenarios": {
+        "base": {
+          "ending_equity": 18504.75,
+          "net_pnl": 8504.75,
+          "return_pct": 85.04750000000001,
+          "max_dd_pct": 12.90835427262481,
+          "sharpe": 1.8300605784000956,
+          "peak_exposure_pct": 17.448842246945258,
+          "films": 94,
+          "n_trades": 147,
+          "contracts": 60789,
+          "triggered": 46,
+          "exited": 41,
+          "entry_fees": 945.18,
+          "exit_fees": 136.16
+        },
+        "depth100": {
+          "ending_equity": 11651.45,
+          "net_pnl": 1651.45,
+          "return_pct": 16.51450000000001,
+          "max_dd_pct": 4.913050912468631,
+          "sharpe": 1.5520505187547358,
+          "peak_exposure_pct": 6.465792394561135,
+          "films": 94,
+          "n_trades": 147,
+          "contracts": 14700,
+          "triggered": 46,
+          "exited": 41,
+          "entry_fees": 224.52,
+          "exit_fees": 29.03
+        },
+        "no_conflict": {
+          "ending_equity": 17913.85,
+          "net_pnl": 7913.85,
+          "return_pct": 79.13849999999998,
+          "max_dd_pct": 13.146470125493137,
+          "sharpe": 1.7378944515019341,
+          "peak_exposure_pct": 17.447782309526268,
+          "films": 93,
+          "n_trades": 145,
+          "contracts": 58896,
+          "triggered": 46,
+          "exited": 41,
+          "entry_fees": 914.56,
+          "exit_fees": 134.01
+        },
+        "fresh12h": {
+          "ending_equity": 18504.75,
+          "net_pnl": 8504.75,
+          "return_pct": 85.04750000000001,
+          "max_dd_pct": 12.90835427262481,
+          "sharpe": 1.8300605784000956,
+          "peak_exposure_pct": 17.448842246945258,
+          "films": 94,
+          "n_trades": 147,
+          "contracts": 60789,
+          "triggered": 46,
+          "exited": 41,
+          "entry_fees": 945.18,
+          "exit_fees": 136.16
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "pca_ridge",
+      "mae_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": -0.0026169837859905394,
+        "weeks": 75,
+        "ci": [
+          -0.006861522839930851,
+          0.001233498968577758
+        ],
+        "omit_week": [
+          -0.003252744734474959,
+          -0.0014920441634116142
+        ],
+        "p": 0.223,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": -0.005364502079097106,
+        "weeks": 75,
+        "ci": [
+          -0.016380085463345174,
+          0.004548785827332131
+        ],
+        "omit_week": [
+          -0.007059518114656268,
+          -0.002605923768822415
+        ],
+        "p": 0.33285
+      },
+      "next_move_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "prob_move_test": {
+        "delta": 0.010962757706716028,
+        "weeks": 75,
+        "ci": [
+          0.007356564278762072,
+          0.014816014435120489
+        ],
+        "omit_week": [
+          0.010325917472376534,
+          0.011469594324302085
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "edge_move_test": {
+        "delta": 0.013104187145348202,
+        "weeks": 75,
+        "ci": [
+          0.009868195280791752,
+          0.016524933483527897
+        ],
+        "omit_week": [
+          0.012508928065156908,
+          0.013459760787257163
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "profit_test": {
+        "delta": 8.567457627118642,
+        "weeks": 81,
+        "ci": [
+          -11.845452755905509,
+          30.62100537566402
+        ],
+        "omit_week": [
+          2.4130769230769213,
+          11.571025641025638
+        ],
+        "p": 0.45835,
+        "holm": 1.0
+      },
+      "late_profit_delta": 1386.1599999999999,
+      "top3_removed_delta": -605.7700000000001,
+      "changed_films": 94
+    },
+    "t7_rolling": {
+      "brier": 0.14695275903182997,
+      "log_loss": 0.4409709917579292,
+      "bias": 0.041506717380493316,
+      "mae": 20.986221693839976,
+      "score_error": 3.0302425176685426,
+      "next_move": 6.768435119974563,
+      "prob_move": 0.03447959072292908,
+      "edge_move": 0.013728533991249082,
+      "rmse": 24.83041553063716,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.14087341310932744,
+      "warm_brier": 0.14516826206484498,
+      "late_brier": 0.15413626269406375,
+      "scenarios": {
+        "base": {
+          "ending_equity": 17444.45,
+          "net_pnl": 7444.45,
+          "return_pct": 74.4445,
+          "max_dd_pct": 9.342081965343585,
+          "sharpe": 1.8163175569116594,
+          "peak_exposure_pct": 16.566345758836874,
+          "films": 89,
+          "n_trades": 138,
+          "contracts": 55908,
+          "triggered": 40,
+          "exited": 34,
+          "entry_fees": 858.92,
+          "exit_fees": 112.76
+        },
+        "depth100": {
+          "ending_equity": 11446.93,
+          "net_pnl": 1446.93,
+          "return_pct": 14.469299999999997,
+          "max_dd_pct": 3.1708208774712476,
+          "sharpe": 1.4683686196772199,
+          "peak_exposure_pct": 5.86012385656291,
+          "films": 89,
+          "n_trades": 138,
+          "contracts": 13800,
+          "triggered": 40,
+          "exited": 34,
+          "entry_fees": 207.52,
+          "exit_fees": 25.55
+        },
+        "no_conflict": {
+          "ending_equity": 16889.35,
+          "net_pnl": 6889.35,
+          "return_pct": 68.89349999999999,
+          "max_dd_pct": 9.578846533576456,
+          "sharpe": 1.7158732263524263,
+          "peak_exposure_pct": 16.563042383294356,
+          "films": 88,
+          "n_trades": 136,
+          "contracts": 54184,
+          "triggered": 40,
+          "exited": 34,
+          "entry_fees": 831.28,
+          "exit_fees": 111.5
+        },
+        "fresh12h": {
+          "ending_equity": 17444.45,
+          "net_pnl": 7444.45,
+          "return_pct": 74.4445,
+          "max_dd_pct": 9.342081965343585,
+          "sharpe": 1.8163175569116594,
+          "peak_exposure_pct": 16.566345758836874,
+          "films": 89,
+          "n_trades": 138,
+          "contracts": 55908,
+          "triggered": 40,
+          "exited": 34,
+          "entry_fees": 858.92,
+          "exit_fees": 112.76
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "S3-NO",
+      "mae_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": -2.5524557360862356e-05,
+        "weeks": 75,
+        "ci": [
+          -7.576701414965429e-05,
+          2.08414083740663e-05
+        ],
+        "omit_week": [
+          -3.282009489873173e-05,
+          -1.3168678580199869e-05
+        ],
+        "p": 0.3143,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": -9.102663086286011e-05,
+        "weeks": 75,
+        "ci": [
+          -0.00025690069222577866,
+          4.7129924994280955e-05
+        ],
+        "omit_week": [
+          -0.00011056246382491096,
+          -3.265055572097377e-05
+        ],
+        "p": 0.2768
+      },
+      "next_move_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "prob_move_test": {
+        "delta": -9.151130332321354e-06,
+        "weeks": 75,
+        "ci": [
+          -5.6945128885627456e-05,
+          3.8668458533091816e-05
+        ],
+        "omit_week": [
+          -1.9660576348075373e-05,
+          2.105918906753598e-06
+        ],
+        "p": 0.72495,
+        "holm": 1.0
+      },
+      "edge_move_test": {
+        "delta": 1.842005659654944e-05,
+        "weeks": 75,
+        "ci": [
+          -4.1299462706977326e-05,
+          7.684448892117454e-05
+        ],
+        "omit_week": [
+          6.498794563241559e-06,
+          3.3121002981968585e-05
+        ],
+        "p": 0.5522,
+        "holm": 1.0
+      },
+      "profit_test": {
+        "delta": 0.006864406779661518,
+        "weeks": 81,
+        "ci": [
+          -0.008888888888888172,
+          0.028050847457627138
+        ],
+        "omit_week": [
+          -0.0017241379310338947,
+          0.011217391304348004
+        ],
+        "p": 0.75345,
+        "holm": 1.0
+      },
+      "late_profit_delta": 0.8100000000000591,
+      "top3_removed_delta": -0.47999999999996135,
+      "changed_films": 3
+    },
+    "t14_static": {
+      "brier": 0.14421188645814773,
+      "log_loss": 0.43510415071715053,
+      "bias": 0.023507610385395866,
+      "mae": 20.986221693839976,
+      "score_error": 3.0302425176685426,
+      "next_move": 6.768435119974563,
+      "prob_move": 0.04576530482558336,
+      "edge_move": 0.02691390442672776,
+      "rmse": 24.83041553063716,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.1406551919164744,
+      "warm_brier": 0.1422629371367418,
+      "late_brier": 0.15136451716794153,
+      "scenarios": {
+        "base": {
+          "ending_equity": 19436.87,
+          "net_pnl": 9436.87,
+          "return_pct": 94.36869999999999,
+          "max_dd_pct": 9.619695236658753,
+          "sharpe": 1.980241109380147,
+          "peak_exposure_pct": 18.507530594708836,
+          "films": 97,
+          "n_trades": 152,
+          "contracts": 64808,
+          "triggered": 46,
+          "exited": 40,
+          "entry_fees": 1013.29,
+          "exit_fees": 141.66
+        },
+        "depth100": {
+          "ending_equity": 11739.07,
+          "net_pnl": 1739.07,
+          "return_pct": 17.390700000000002,
+          "max_dd_pct": 3.1894117592691007,
+          "sharpe": 1.632297931644864,
+          "peak_exposure_pct": 6.205285595078838,
+          "films": 97,
+          "n_trades": 152,
+          "contracts": 15200,
+          "triggered": 46,
+          "exited": 40,
+          "entry_fees": 233.45,
+          "exit_fees": 29.48
+        },
+        "no_conflict": {
+          "ending_equity": 18815.19,
+          "net_pnl": 8815.19,
+          "return_pct": 88.1519,
+          "max_dd_pct": 9.862540191349067,
+          "sharpe": 1.8875707028532573,
+          "peak_exposure_pct": 18.50224423538525,
+          "films": 96,
+          "n_trades": 150,
+          "contracts": 62783,
+          "triggered": 46,
+          "exited": 40,
+          "entry_fees": 980.45,
+          "exit_fees": 139.38
+        },
+        "fresh12h": {
+          "ending_equity": 19436.87,
+          "net_pnl": 9436.87,
+          "return_pct": 94.36869999999999,
+          "max_dd_pct": 9.619695236658753,
+          "sharpe": 1.980241109380147,
+          "peak_exposure_pct": 18.507530594708836,
+          "films": 97,
+          "n_trades": 152,
+          "contracts": 64808,
+          "triggered": 46,
+          "exited": 40,
+          "entry_fees": 1013.29,
+          "exit_fees": 141.66
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "S3-NO",
+      "mae_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": -0.002766397131043119,
+        "weeks": 75,
+        "ci": [
+          -0.007168508870968915,
+          0.0012224585207027618
+        ],
+        "omit_week": [
+          -0.0032256832645789317,
+          -0.001549103040217204
+        ],
+        "p": 0.2127,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": -0.005957867671641514,
+        "weeks": 75,
+        "ci": [
+          -0.01716405705031957,
+          0.004208284088202081
+        ],
+        "omit_week": [
+          -0.006991486672476497,
+          -0.003089961763529816
+        ],
+        "p": 0.289
+      },
+      "next_move_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "prob_move_test": {
+        "delta": 0.011276562972321953,
+        "weeks": 75,
+        "ci": [
+          0.0073990350913260075,
+          0.015279989948479776
+        ],
+        "omit_week": [
+          0.010761314592725748,
+          0.012194663644148158
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "edge_move_test": {
+        "delta": 0.01320379049207523,
+        "weeks": 75,
+        "ci": [
+          0.00950999711433443,
+          0.01705951589064768
+        ],
+        "omit_week": [
+          0.012626504892456834,
+          0.013705371095383542
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "profit_test": {
+        "delta": 16.89177966101695,
+        "weeks": 81,
+        "ci": [
+          -6.177208638443933,
+          41.53099940960375
+        ],
+        "omit_week": [
+          10.499230769230769,
+          20.714017094017095
+        ],
+        "p": 0.17745,
+        "holm": 1.0
+      },
+      "late_profit_delta": 2368.4300000000003,
+      "top3_removed_delta": 293.79,
+      "changed_films": 97
+    },
+    "t14_no_film": {
+      "brier": 0.14454278673907456,
+      "log_loss": 0.435937819956405,
+      "bias": 0.023666420046951603,
+      "mae": 20.986221693839976,
+      "score_error": 3.0302425176685426,
+      "next_move": 6.768435119974563,
+      "prob_move": 0.0462359936782456,
+      "edge_move": 0.028023298252271154,
+      "rmse": 24.83041553063716,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.14069323980736512,
+      "warm_brier": 0.14261369143452426,
+      "late_brier": 0.1512975134391635,
+      "scenarios": {
+        "base": {
+          "ending_equity": 17570.12,
+          "net_pnl": 7570.12,
+          "return_pct": 75.70119999999999,
+          "max_dd_pct": 11.534127224083225,
+          "sharpe": 1.6930154075664259,
+          "peak_exposure_pct": 18.497696543492257,
+          "films": 98,
+          "n_trades": 160,
+          "contracts": 62830,
+          "triggered": 51,
+          "exited": 44,
+          "entry_fees": 979.22,
+          "exit_fees": 142.09
+        },
+        "depth100": {
+          "ending_equity": 11596.12,
+          "net_pnl": 1596.12,
+          "return_pct": 15.961200000000009,
+          "max_dd_pct": 4.288450791938548,
+          "sharpe": 1.4745307272592114,
+          "peak_exposure_pct": 6.275006170819772,
+          "films": 98,
+          "n_trades": 160,
+          "contracts": 16000,
+          "triggered": 51,
+          "exited": 44,
+          "entry_fees": 244.28,
+          "exit_fees": 31.6
+        },
+        "no_conflict": {
+          "ending_equity": 17007.89,
+          "net_pnl": 7007.89,
+          "return_pct": 70.07889999999999,
+          "max_dd_pct": 11.775332193620402,
+          "sharpe": 1.599798599799326,
+          "peak_exposure_pct": 18.49783002851789,
+          "films": 97,
+          "n_trades": 158,
+          "contracts": 60873,
+          "triggered": 51,
+          "exited": 44,
+          "entry_fees": 947.53,
+          "exit_fees": 139.75
+        },
+        "fresh12h": {
+          "ending_equity": 17570.12,
+          "net_pnl": 7570.12,
+          "return_pct": 75.70119999999999,
+          "max_dd_pct": 11.534127224083225,
+          "sharpe": 1.6930154075664259,
+          "peak_exposure_pct": 18.497696543492257,
+          "films": 98,
+          "n_trades": 160,
+          "contracts": 62830,
+          "triggered": 51,
+          "exited": 44,
+          "entry_fees": 979.22,
+          "exit_fees": 142.09
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "S3-NO",
+      "mae_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": -0.002435496850116268,
+        "weeks": 75,
+        "ci": [
+          -0.006784720329500289,
+          0.0017225843237742675
+        ],
+        "omit_week": [
+          -0.0029633679506353206,
+          -0.001639828965305972
+        ],
+        "p": 0.25775,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": -0.005124198432387065,
+        "weeks": 75,
+        "ci": [
+          -0.01707634951369823,
+          0.0062983683806603595
+        ],
+        "omit_week": [
+          -0.0066936966423890845,
+          -0.0030194211897108265
+        ],
+        "p": 0.3845
+      },
+      "next_move_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "prob_move_test": {
+        "delta": 0.0117472518249842,
+        "weeks": 75,
+        "ci": [
+          0.00729064644980554,
+          0.016284143484818627
+        ],
+        "omit_week": [
+          0.011057721574032219,
+          0.012724786901486086
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "edge_move_test": {
+        "delta": 0.014313184317618624,
+        "weeks": 75,
+        "ci": [
+          0.01050145022405968,
+          0.01826372788601141
+        ],
+        "omit_week": [
+          0.01364736249076635,
+          0.014734455518519748
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "profit_test": {
+        "delta": 1.0718644067796614,
+        "weeks": 81,
+        "ci": [
+          -19.460815566009828,
+          22.50708042472666
+        ],
+        "omit_week": [
+          -4.8422222222222215,
+          4.414358974358975
+        ],
+        "p": 0.92275,
+        "holm": 1.0
+      },
+      "late_profit_delta": 501.6799999999999,
+      "top3_removed_delta": -1183.15,
+      "changed_films": 98
+    },
+    "t14_price": {
+      "brier": 0.14453582404932888,
+      "log_loss": 0.4359207196599736,
+      "bias": 0.023544330771230006,
+      "mae": 20.986221693839976,
+      "score_error": 3.0302425176685426,
+      "next_move": 6.768435119974563,
+      "prob_move": 0.046280041627045035,
+      "edge_move": 0.028093521763646247,
+      "rmse": 24.83041553063716,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.14069294995645548,
+      "warm_brier": 0.14260631098339385,
+      "late_brier": 0.15124784318204598,
+      "scenarios": {
+        "base": {
+          "ending_equity": 17640.01,
+          "net_pnl": 7640.01,
+          "return_pct": 76.4001,
+          "max_dd_pct": 11.647632361042337,
+          "sharpe": 1.6994785349511863,
+          "peak_exposure_pct": 18.50063947278452,
+          "films": 98,
+          "n_trades": 160,
+          "contracts": 62980,
+          "triggered": 51,
+          "exited": 44,
+          "entry_fees": 982.5,
+          "exit_fees": 142.22
+        },
+        "depth100": {
+          "ending_equity": 11609.75,
+          "net_pnl": 1609.75,
+          "return_pct": 16.09750000000001,
+          "max_dd_pct": 4.324315307475679,
+          "sharpe": 1.4819676262763342,
+          "peak_exposure_pct": 6.1446057468031325,
+          "films": 98,
+          "n_trades": 160,
+          "contracts": 16000,
+          "triggered": 51,
+          "exited": 44,
+          "entry_fees": 244.65,
+          "exit_fees": 31.6
+        },
+        "no_conflict": {
+          "ending_equity": 17078.97,
+          "net_pnl": 7078.97,
+          "return_pct": 70.78970000000002,
+          "max_dd_pct": 11.889782022922669,
+          "sharpe": 1.6070508742427498,
+          "peak_exposure_pct": 18.496099848711783,
+          "films": 97,
+          "n_trades": 158,
+          "contracts": 61021,
+          "triggered": 51,
+          "exited": 44,
+          "entry_fees": 950.71,
+          "exit_fees": 139.86
+        },
+        "fresh12h": {
+          "ending_equity": 17640.01,
+          "net_pnl": 7640.01,
+          "return_pct": 76.4001,
+          "max_dd_pct": 11.647632361042337,
+          "sharpe": 1.6994785349511863,
+          "peak_exposure_pct": 18.50063947278452,
+          "films": 98,
+          "n_trades": 160,
+          "contracts": 62980,
+          "triggered": 51,
+          "exited": 44,
+          "entry_fees": 982.5,
+          "exit_fees": 142.22
+        },
+        "fresh6h": {
+          "ending_equity": 10000.0,
+          "net_pnl": 0.0,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "sharpe": null,
+          "peak_exposure_pct": 0.0,
+          "films": 0,
+          "n_trades": 0,
+          "contracts": 0,
+          "triggered": 0,
+          "exited": 0,
+          "entry_fees": 0,
+          "exit_fees": 0
+        }
+      },
+      "reference": "S3-NO",
+      "mae_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "brier_test": {
+        "delta": -0.0024424595398619174,
+        "weeks": 75,
+        "ci": [
+          -0.006783927710602623,
+          0.0017286145730746824
+        ],
+        "omit_week": [
+          -0.002982782410216108,
+          -0.0016488871998792014
+        ],
+        "p": 0.2564,
+        "holm": 1.0
+      },
+      "log_loss_test": {
+        "delta": -0.005141298728818462,
+        "weeks": 75,
+        "ci": [
+          -0.01712797868570807,
+          0.0063229670397323195
+        ],
+        "omit_week": [
+          -0.006711540128062854,
+          -0.003040992989275092
+        ],
+        "p": 0.3828
+      },
+      "next_move_test": {
+        "delta": 0.0,
+        "weeks": 75,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "omit_week": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0,
+        "holm": 1.0
+      },
+      "prob_move_test": {
+        "delta": 0.011791299773783629,
+        "weeks": 75,
+        "ci": [
+          0.007327088793551516,
+          0.016352692570572452
+        ],
+        "omit_week": [
+          0.011086339386555686,
+          0.01276642139388017
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "edge_move_test": {
+        "delta": 0.01438340782899372,
+        "weeks": 75,
+        "ci": [
+          0.010553183017363858,
+          0.018350642530255767
+        ],
+        "omit_week": [
+          0.01372199244396074,
+          0.014809872913534243
+        ],
+        "p": 5e-05,
+        "holm": 0.0010500000000000002
+      },
+      "profit_test": {
+        "delta": 1.6641525423728818,
+        "weeks": 81,
+        "ci": [
+          -19.007587982456133,
+          23.2126715628672
+        ],
+        "omit_week": [
+          -4.2652136752136744,
+          5.026495726495727
+        ],
+        "p": 0.8806,
+        "holm": 1.0
+      },
+      "late_profit_delta": 571.5699999999999,
+      "top3_removed_delta": -1118.1800000000003,
+      "changed_films": 98
+    },
+    "midpoint": {
+      "brier": 0.150795854277405,
+      "log_loss": 0.45454450590298456,
+      "bias": 0.09515356904625771,
+      "mae": 14.194575471698114,
+      "score_error": 0.9499056603773574,
+      "next_move": 1.7610613207547168,
+      "prob_move": 0.030551760805332232,
+      "edge_move": 0.0,
+      "rmse": 16.78421550428675,
+      "paired_prob": 105,
+      "paired_next": 106,
+      "all_brier": 0.1391513762769455,
+      "warm_brier": 0.1489140638673826,
+      "late_brier": 0.15607780995272844,
+      "reference": "S3-NO",
+      "mae_test": {
+        "delta": -6.791646222141864,
+        "weeks": 75,
+        "ci": [
+          -9.294104091816505,
+          -4.298226351966282
+        ],
+        "omit_week": [
+          -7.0668241465358355,
+          -6.404007933154844
+        ],
+        "p": 5e-05
+      },
+      "brier_test": {
+        "delta": 0.0038175706882141716,
+        "weeks": 75,
+        "ci": [
+          -0.0072481300273970215,
+          0.013872634033569321
+        ],
+        "omit_week": [
+          0.0020529420939380816,
+          0.006592670409090162
+        ],
+        "p": 0.4867
+      },
+      "log_loss_test": {
+        "delta": 0.013482487514192492,
+        "weeks": 75,
+        "ci": [
+          -0.017041235747070765,
+          0.04142462660289957
+        ],
+        "omit_week": [
+          0.009305607475307598,
+          0.020837206014207712
+        ],
+        "p": 0.3753
+      },
+      "next_move_test": {
+        "delta": -5.007373799219847,
+        "weeks": 75,
+        "ci": [
+          -6.4300191205861115,
+          -3.6233257019287146
+        ],
+        "omit_week": [
+          -5.251103492277562,
+          -4.793801440626535
+        ],
+        "p": 5e-05
+      },
+      "prob_move_test": {
+        "delta": -0.003936981047929171,
+        "weeks": 75,
+        "ci": [
+          -0.006280494216077731,
+          -0.0015950571431899685
+        ],
+        "omit_week": [
+          -0.004345043628908825,
+          -0.0035281674722111296
+        ],
+        "p": 0.0025
+      },
+      "edge_move_test": {
+        "delta": -0.013710113934652532,
+        "weeks": 75,
+        "ci": [
+          -0.01675759765659641,
+          -0.010993427858265868
+        ],
+        "omit_week": [
+          -0.013936220700877903,
+          -0.012869725155226611
+        ],
+        "p": 5e-05
+      }
+    }
+  },
+  "coverage": {
+    "pool": 138,
+    "matched_pool": 138,
+    "missing": [],
+    "t14_films": 106,
+    "production_before": 1,
+    "wiki_before": 0,
+    "production_after": 106,
+    "wiki_after": 106,
+    "paired_quotes": 582,
+    "films": 118,
+    "quotes": 6820,
+    "t14_quotes": 600,
+    "t14_warm": 100,
+    "t14_late": 69,
+    "first_week": "2024-04-08/2024-04-14",
+    "last_week": "2026-12-07/2026-12-13"
+  },
+  "source_id": "24e5082b574944a2",
+  "hashes": {
+    "data/early/features.json": "b4ff98da17a4d5eda5c75ac8ba15cebddce4d821b43f0648a8cc893151457e3a",
+    "data/early/identities.json": "44a410624fd86368d2f3c7de99fe9370295b7e569472e3a7eebd1b0a03e98e51",
+    "data/rt_early_extra/features.json": "3e3d51631264fde3ad1683b0b3d8ebe66ba75236e2962b430153f448b13adeea",
+    "data/rt_early_extra/identities.json": "1e3eac87902619967b0b7f1708d5acbac072c2d512ec9bdfcf9452bae13a1b23",
+    "scripts/rt_early_inputs.py": "cc4e78ad69eab8ff59667298d702934aef95068e9593e707ea708debf3970e5f",
+    "scripts/rt_early_lock.py": "dd3e6517e7d84ce5441c8eeb9adc68237fc93624682d2810a20b0cbcd8816d4c",
+    "scripts/rt_early_models.py": "b5ca7cfa2854b60ba7f1638211f6d8ad70bc90ebb052a8d9cb055f6de8a03214",
+    "scripts/rt_early_stress.py": "71e9c7e31c1c8efed62c9a9d22c786b0f9f6ca6a2ba3703adfc0411815877155",
+    "scripts/rt_early_study.py": "8c775c1e512a8d937973aabe0b8b3cdefd9f37c0bd0a4f703b59aa6b0a0ccc1d"
+  },
+  "baseline_id": "15bebb3ffa09a530",
+  "locked": {
+    "year": 2026,
+    "train_by_day": {
+      "5": 49,
+      "6": 54,
+      "7": 52,
+      "8": 51,
+      "9": 52,
+      "10": 51,
+      "11": 52,
+      "12": 53,
+      "13": 51,
+      "14": 49
+    },
+    "films": 76,
+    "first_films": 69,
+    "results": {
+      "S3-NO": {
+        "brier": 0.15430861888648176,
+        "mae": 18.830708253010137,
+        "base": {
+          "net_pnl": 4227.19,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 11.077757498090701
+        },
+        "depth100": {
+          "net_pnl": 1186.69,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 3.6808329270761164
+        }
+      },
+      "aligned_S3-NO": {
+        "brier": 0.15389943741902012,
+        "mae": 18.830708253010137,
+        "base": {
+          "net_pnl": 5000.04,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 11.557586761416749
+        },
+        "depth100": {
+          "net_pnl": 1305.18,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 3.843822340429559
+        }
+      },
+      "compact_ridge": {
+        "brier": 0.1536429889237808,
+        "mae": 19.954432616605747,
+        "base": {
+          "net_pnl": 4551.12,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 11.379536501279352
+        },
+        "depth100": {
+          "net_pnl": 1214.15,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 3.547694597206663
+        }
+      },
+      "aligned_compact_ridge": {
+        "brier": 0.1531722750497433,
+        "mae": 19.954432616605747,
+        "base": {
+          "net_pnl": 5213.62,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 11.557586761416749
+        },
+        "depth100": {
+          "net_pnl": 1327.3,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 3.843822340429559
+        }
+      },
+      "early_s3": {
+        "brier": 0.15390113438872702,
+        "mae": 18.98260746451098,
+        "base": {
+          "net_pnl": 4477.49,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 11.379536501279352
+        },
+        "depth100": {
+          "net_pnl": 1207.05,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 3.547694597206663
+        }
+      },
+      "aligned_early_s3": {
+        "brier": 0.1534704089987075,
+        "mae": 18.98260746451098,
+        "base": {
+          "net_pnl": 5193.56,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 11.557586761416749
+        },
+        "depth100": {
+          "net_pnl": 1281.18,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 3.843822340429559
+        }
+      },
+      "early_ridge": {
+        "brier": 0.1537382305715156,
+        "mae": 19.516887420354816,
+        "base": {
+          "net_pnl": 4644.81,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 11.37610808929006
+        },
+        "depth100": {
+          "net_pnl": 1226.98,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 3.5359907252702216
+        }
+      },
+      "aligned_early_ridge": {
+        "brier": 0.15318042943675494,
+        "mae": 19.516887420354816,
+        "base": {
+          "net_pnl": 5212.43,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 11.557586761416749
+        },
+        "depth100": {
+          "net_pnl": 1304.02,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 3.843822340429559
+        }
+      },
+      "t30_s3": {
+        "brier": 0.15411989089431297,
+        "mae": 18.63513357003451,
+        "base": {
+          "net_pnl": 4439.92,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 11.379536501279352
+        },
+        "depth100": {
+          "net_pnl": 1203.05,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 3.547694597206663
+        }
+      },
+      "aligned_t30_s3": {
+        "brier": 0.15359692828605417,
+        "mae": 18.63513357003451,
+        "base": {
+          "net_pnl": 4741.28,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 11.548095254288215
+        },
+        "depth100": {
+          "net_pnl": 1230.12,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 3.8543876878422867
+        }
+      },
+      "t30_ridge": {
+        "brier": 0.15374478350161014,
+        "mae": 19.121263155650798,
+        "base": {
+          "net_pnl": 4905.93,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 11.080067034875674
+        },
+        "depth100": {
+          "net_pnl": 1281.14,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 3.668689830758909
+        }
+      },
+      "aligned_t30_ridge": {
+        "brier": 0.1532380760514777,
+        "mae": 19.121263155650798,
+        "base": {
+          "net_pnl": 5212.43,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 11.557586761416749
+        },
+        "depth100": {
+          "net_pnl": 1304.02,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 3.843822340429559
+        }
+      },
+      "pca_ridge": {
+        "brier": 0.15354096624545083,
+        "mae": 19.59295901335254,
+        "base": {
+          "net_pnl": 4563.68,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 11.077757498090701
+        },
+        "depth100": {
+          "net_pnl": 1235.41,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 3.6808329270761164
+        }
+      },
+      "aligned_pca_ridge": {
+        "brier": 0.15298898401689884,
+        "mae": 19.59295901335254,
+        "base": {
+          "net_pnl": 5212.43,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 11.557586761416749
+        },
+        "depth100": {
+          "net_pnl": 1304.02,
+          "films": 73,
+          "n_trades": 132,
+          "max_dd_pct": 3.843822340429559
+        }
+      }
+    }
+  },
+  "stress": {
+    "S3-NO": {
+      "base": 7443.64,
+      "entry1": 6538.14,
+      "entry2": 5708.51,
+      "stop1": 7269.02,
+      "slip1": 6373.43,
+      "slip2": 5555.62
+    },
+    "compact_ridge": {
+      "base": 8112.25,
+      "entry1": 7138.76,
+      "entry2": 6245.3,
+      "stop1": 7928.9,
+      "slip1": 6967.58,
+      "slip2": 6086.26
+    },
+    "t30_s3": {
+      "base": 7183.46,
+      "entry1": 6285.57,
+      "entry2": 5464.22,
+      "stop1": 6994.91,
+      "slip1": 6112.01,
+      "slip2": 5298.87
+    },
+    "t30_ridge": {
+      "base": 8326.25,
+      "entry1": 7329.13,
+      "entry2": 6414.45,
+      "stop1": 8137.94,
+      "slip1": 7154.24,
+      "slip2": 6250.23
+    },
+    "early_s3": {
+      "base": 6606.91,
+      "entry1": 5759.14,
+      "entry2": 4977.18,
+      "stop1": 6422.48,
+      "slip1": 5586.69,
+      "slip2": 4818.44
+    },
+    "early_ridge": {
+      "base": 8124.8,
+      "entry1": 7142.02,
+      "entry2": 6238.73,
+      "stop1": 7943.11,
+      "slip1": 6974.57,
+      "slip2": 6083.09
+    },
+    "trend_ridge": {
+      "base": 7687.21,
+      "entry1": 6744.89,
+      "entry2": 5876.75,
+      "stop1": 7504.77,
+      "slip1": 6575.09,
+      "slip2": 5720.96
+    },
+    "pca_ridge": {
+      "base": 7493.79,
+      "entry1": 6588.02,
+      "entry2": 5753.41,
+      "stop1": 7319.18,
+      "slip1": 6427.66,
+      "slip2": 5601.51
+    },
+    "robust_ridge": {
+      "base": 7728.15,
+      "entry1": 6781.37,
+      "entry2": 5910.31,
+      "stop1": 7544.52,
+      "slip1": 6609.21,
+      "slip2": 5753.2
+    },
+    "pooled_mean": {
+      "base": 7287.01,
+      "entry1": 6380.56,
+      "entry2": 5548.35,
+      "stop1": 7111.02,
+      "slip1": 6216.76,
+      "slip2": 5393.02
+    },
+    "shrink_ridge": {
+      "base": 7260.73,
+      "entry1": 6359.39,
+      "entry2": 5529.99,
+      "stop1": 7087.54,
+      "slip1": 6196.04,
+      "slip2": 5374.26
+    },
+    "aligned_S3-NO": {
+      "base": 9436.87,
+      "entry1": 8279.14,
+      "entry2": 7228.35,
+      "stop1": 9192.44,
+      "slip1": 8056.34,
+      "slip2": 7022.26
+    },
+    "aligned_compact_ridge": {
+      "base": 8197.64,
+      "entry1": 7164.91,
+      "entry2": 6222.4,
+      "stop1": 7962.23,
+      "slip1": 6943.21,
+      "slip2": 6018.81
+    },
+    "aligned_early_s3": {
+      "base": 8784.87,
+      "entry1": 7697.61,
+      "entry2": 6706.74,
+      "stop1": 8547.8,
+      "slip1": 7478.43,
+      "slip2": 6505.65
+    },
+    "aligned_early_ridge": {
+      "base": 8157.76,
+      "entry1": 7125.96,
+      "entry2": 6183.05,
+      "stop1": 7927.31,
+      "slip1": 6913.08,
+      "slip2": 5987.49
+    },
+    "aligned_t30_s3": {
+      "base": 8254.59,
+      "entry1": 7207.76,
+      "entry2": 6252.7,
+      "stop1": 8025.54,
+      "slip1": 6993.16,
+      "slip2": 6054.96
+    },
+    "aligned_t30_ridge": {
+      "base": 7999.62,
+      "entry1": 6984.46,
+      "entry2": 6059.27,
+      "stop1": 7766.47,
+      "slip1": 6764.52,
+      "slip2": 5858.16
+    },
+    "aligned_pca_ridge": {
+      "base": 8504.75,
+      "entry1": 7442.55,
+      "entry2": 6478.69,
+      "stop1": 8261.0,
+      "slip1": 7220.08,
+      "slip2": 6272.15
+    },
+    "t7_rolling": {
+      "base": 7444.45,
+      "entry1": 6539.54,
+      "entry2": 5709.21,
+      "stop1": 7270.11,
+      "slip1": 6375.11,
+      "slip2": 5556.39
+    },
+    "t14_static": {
+      "base": 9436.87,
+      "entry1": 8279.14,
+      "entry2": 7228.35,
+      "stop1": 9192.44,
+      "slip1": 8056.34,
+      "slip2": 7022.26
+    },
+    "t14_no_film": {
+      "base": 7570.12,
+      "entry1": 6545.18,
+      "entry2": 5612.05,
+      "stop1": 7334.33,
+      "slip1": 6329.63,
+      "slip2": 5412.64
+    },
+    "t14_price": {
+      "base": 7640.01,
+      "entry1": 6612.08,
+      "entry2": 5675.35,
+      "stop1": 7403.52,
+      "slip1": 6393.1,
+      "slip2": 5472.62
+    }
+  },
+  "run_id": "ebb697c9f7596b82"
+}

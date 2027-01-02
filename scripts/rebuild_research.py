@@ -47,8 +47,15 @@ def main(full):
     execute(ROOT,"ml_attribution.py")
     execute(ROOT,"paper_rules_chart.py")
     execute(ROOT,"audit_paper_timing.py")
+    execute(ROOT,"rt_ml_study.py")
+    execute(ROOT,"rt_early_study.py")
+    execute(ROOT,"rt_window_study.py")
+    for part in ("panel","bias","calibration","accounts","shuffle","report"):
+        env=dict(os.environ,PYTHONPATH=os.pathsep.join([str(ROOT/"src"),str(ROOT/"scripts"),
+                                                      os.environ.get("PYTHONPATH","")]))
+        subprocess.run([sys.executable,"-m","scripts.rt_final_"+part],cwd=ROOT,env=env,check=True)
     if not full:
-        execute(ROOT,"publish_research.py")
+        execute(ROOT,"publish_research.py","--rt-only")
         execute(ROOT,"check_phase6.py")
         return
     with TemporaryDirectory(prefix="rt_archive_") as tmp:

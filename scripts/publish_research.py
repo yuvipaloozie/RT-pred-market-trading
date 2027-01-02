@@ -28,7 +28,7 @@ INTRO = {
     "phase1_2_distributional_model": ("How well does the market forecast the final score?",
         "These models predict a range of critic scores. We could not verify when some inputs became public."),
     "phase2b_baserate_v2_research": ("Do additional film features improve forecasts?",
-        "Compare errors on the same films. A better score forecast can still lead to worse trades. Phase 6 excludes inputs without reliable timestamps."),
+        "Start at section 14 for the repaired price history and entry tests. Sections 1–13 preserve the earlier samples. Their trading results depend on an incomplete quote archive."),
     "phase3_trading_validation_stress_tests": ("What survives the timing checks?",
         "The first chart compares forecasts. The earlier simulations settle trades in closing order. Phase 6 tracks cash as trades open and close."),
 }
@@ -124,10 +124,23 @@ def publish(book, stem, rid):
     phase = PHASES[stem]
     metrics = diagnostic_metrics(book, phase) if stem in INTRO else book.metadata["hero_metrics"]
     annotate(book, phase)
+    if phase == "2b":
+        from rt_ml_panels import append
+        book.metadata["chapters"] = [[7, "Ensembles"], [8, "Feature timing"], [9, "Trading stress"], [10, "Early snapshots"], [11, "Noise tests"], [12, "Calibration"], [13, "Locked models"],
+                                     [14, "Quote history"], [15, "Entry windows"], [16, "Liquidity"]]
+        append(book, add_analysis, CHART_THEME)
     if __package__:
         from .research_layout import timing_note
     else:
         from research_layout import timing_note
+    from rt_final_panels import attach
+    attach(book,phase,add_analysis)
+    if phase=="6":
+        final=json.loads(Path("data/rt_final_tearsheets.json").read_bytes())
+        metrics=[(k,format(v["return_pct"],"+.1f")+"%",format(v["max_dd_pct"],".1f")+"% drawdown")
+                 for k,v in final["rows"].items()]
+        book.metadata["hero_metrics"]=metrics
+        KICKER[phase]="Repaired archive · cumulative return on $10,000"
     strip = hero_strip(metrics)
     chapters = dict(book.metadata.get("chapters", []))
     if chapters:
@@ -232,7 +245,7 @@ def refresh_archive(stem, rid):
     if book.metadata["phase6_run"] != rid:
         raise ValueError(f"{stem} belongs to another run")
     title, note = INTRO[stem]
-    code = [c for c in book.cells if c.cell_type == "code"]
+    code = [c for c in book.cells if c.cell_type == "code" and not c.metadata.get("ml_comparison")]
     labels = SECTIONS[PHASES[stem]]
     setup = 1 if stem == "phase0_rt_market_audit" else 2
     if len(code) != len(labels) + setup:
@@ -288,7 +301,7 @@ def historical(source, stem, rid):
 
 def current(rid):
     book = nb.v4.new_notebook(cells=[nb.v4.new_markdown_cell(
-        "# Can we profit from overpriced YES contracts?\n\nA 60¢ YES contract needs to win more than 60% of the time to cover fees. If buyers overestimate the odds, buying NO may pay. Section 30 compares the original three paper accounts with a fourth that raises the S3-NO film cap from 3% to 6%. Historical quotes cannot confirm fills or when critics published reviews.")])
+        "# Can we profit from overpriced YES contracts?\n\nA 60¢ YES contract needs to win more than 60% of the time to cover fees. If buyers overestimate the odds, buying NO may pay. The final tearsheet compares four paper rules and one fixed-size research control. Historical quotes cannot confirm fills or when critics published reviews.")])
     from early_panels import add_early
     add_early(book, add_analysis)
     from overlay_panels import add_overlays
@@ -486,6 +499,15 @@ ax.set_xlabel('Reduction in Brier loss with M3, 95% weekly interval')
 
 if __name__ == "__main__":
     run_id=json.loads(Path("data/phase6.json").read_text())["run_id"]
+    if sys.argv[1:] == ["--ml-only"]:
+        refresh_archive("phase2b_baserate_v2_research", run_id)
+        sys.exit(0)
+    if sys.argv[1:] == ["--rt-only"]:
+        for name in INTRO:
+            if not name.startswith("phase0_5"):
+                refresh_archive(name,run_id)
+        current(run_id)
+        sys.exit(0)
     current(run_id)
     if sys.argv[1:] == ["--refresh-archive"]:
         for name in INTRO:

@@ -1,0 +1,151 @@
+{
+  "source": "cd64ac2520806339",
+  "panel_sha256": "9d8c55c1fddf92f2e3d79da508bd8708807531f54bc75bf95b7d2f154badef7f",
+  "cases": {
+    "old": {
+      "rows": 714,
+      "films": 116,
+      "median_strikes": 5.0,
+      "largest_film_share": 0.02100840336134454,
+      "median_coefficients": {
+        "constant": -0.2829241417599168,
+        "market": 1.1926220946319657,
+        "film": -0.20803184403241082,
+        "hype": 0.0,
+        "drift": 0.03292769705906823
+      },
+      "brier": 0.1485626021662005,
+      "log_loss": 0.46144020005856445,
+      "net_pnl": 6931.61,
+      "entries": 164,
+      "films_traded": 95,
+      "contracts": 56772,
+      "fees": 996.49
+    },
+    "same_rows": {
+      "rows": 714,
+      "films": 116,
+      "median_strikes": 5.0,
+      "largest_film_share": 0.02100840336134454,
+      "median_coefficients": {
+        "constant": -0.282991089256927,
+        "market": 1.2018556132511895,
+        "film": -0.23877330584236833,
+        "hype": 0.0,
+        "drift": 0.033431189662131836
+      },
+      "brier": 0.14862102539970617,
+      "log_loss": 0.4618785554705473,
+      "net_pnl": 6736.37,
+      "entries": 162,
+      "films_traded": 94,
+      "contracts": 56048,
+      "fees": 977.91
+    },
+    "fixed_mass": {
+      "rows": 1011,
+      "films": 116,
+      "median_strikes": 9.0,
+      "largest_film_share": 0.01483679525222552,
+      "median_coefficients": {
+        "constant": -0.2528797941522519,
+        "market": 1.115625176969491,
+        "film": -0.21203525389702219,
+        "hype": 0.0,
+        "drift": 0.037430577561468614
+      },
+      "brier": 0.14747417161838872,
+      "log_loss": 0.45478650726013875,
+      "net_pnl": 5199.94,
+      "entries": 158,
+      "films_traded": 93,
+      "contracts": 52418,
+      "fees": 921.97
+    },
+    "same_films": {
+      "rows": 1011,
+      "films": 116,
+      "median_strikes": 9.0,
+      "largest_film_share": 0.01483679525222552,
+      "median_coefficients": {
+        "constant": -0.1823931862457461,
+        "market": 1.1998202913434748,
+        "film": -0.2673657410862216,
+        "hype": 0.0,
+        "drift": 0.11274358062776504
+      },
+      "brier": 0.14702492536509057,
+      "log_loss": 0.4548965024941508,
+      "net_pnl": 3139.23,
+      "entries": 144,
+      "films_traded": 91,
+      "contracts": 44677,
+      "fees": 720.6
+    },
+    "new": {
+      "rows": 1021,
+      "films": 118,
+      "median_strikes": 9.0,
+      "largest_film_share": 0.014691478942213516,
+      "median_coefficients": {
+        "constant": -0.15048050133036736,
+        "market": 1.1915897135441007,
+        "film": -0.30130825400272393,
+        "hype": 0.0,
+        "drift": 0.13560825525445366
+      },
+      "brier": 0.14658063491586742,
+      "log_loss": 0.45326991983577325,
+      "net_pnl": 3792.8,
+      "entries": 137,
+      "films_traded": 86,
+      "contracts": 43135,
+      "fees": 682.32
+    }
+  },
+  "trade_changes": {
+    "shared": 90,
+    "dropped": 74,
+    "added": 47,
+    "shared_qty_old": 30241,
+    "shared_qty_new": 29491,
+    "shared_delta": -617.72,
+    "dropped_profit": 4067.46,
+    "added_profit": 1546.37
+  },
+  "offers": {
+    "n": 3111,
+    "delta_pp": 3.023672406098145,
+    "abs_delta_pp": 3.432035016667909,
+    "became_eligible": 73,
+    "became_ineligible": 570
+  },
+  "brier_test": {
+    "delta": -0.001981967250333045,
+    "weeks": 82,
+    "ci": [
+      -0.0067693186188592805,
+      0.0027046323351297935
+    ],
+    "omit_week": [
+      -0.002492169029180483,
+      -0.0009119790342748873
+    ],
+    "p": 0.4175
+  },
+  "profit_test": {
+    "delta": -26.376554621848733,
+    "weeks": 82,
+    "ci": [
+      -50.11861830357143,
+      -1.788150109649124
+    ],
+    "omit_week": [
+      -31.394741379310336,
+      -22.343391304347815
+    ],
+    "p": 0.0436
+  },
+  "worst_three_delta": -1197.78,
+  "run_id": "b6c4e55ef297612e"
+}
