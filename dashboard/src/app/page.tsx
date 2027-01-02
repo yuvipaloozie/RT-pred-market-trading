@@ -120,7 +120,7 @@ export default function DashboardPage() {
           ) : (
             <>
               {activeTab !== "overview" && <div className="record-head">
-                <h1>{activeTab==="scanner"?"Markets":"Positions"}</h1>
+                <h1>{activeTab==="scanner"?"Markets":archive?"Archive":"Positions"}</h1>
                 <div className="account-tabs" role="group" aria-label="Paper account">
                   {strategies.map(s=><button key={s} data-strategy={s} aria-pressed={!archive && strategy===s}
                     onClick={()=>{setStrategy(s);setArchive(false)}}><StrategyName id={s}>{labels[s]}</StrategyName></button>)}

@@ -30,7 +30,7 @@ function Toolbar({options,items,filter,change,query,search,placeholder}:{
 }
 
 function ExpandRow({kind, open, toggle, summary, children}:{
-  kind:"film"|"trade"; open:boolean; toggle:()=>void; summary:ReactNode; children:ReactNode
+  kind:"film"|"position"; open:boolean; toggle:()=>void; summary:ReactNode; children:ReactNode
 }) {
   const id = useId();
   const trigger=useRef<HTMLButtonElement>(null);
@@ -50,7 +50,7 @@ function ExpandRow({kind, open, toggle, summary, children}:{
   // Keep previously opened details mounted while the grid closes.
   const [visited, setVisited] = useState(open);
   return <div className="expand-row">
-    <button ref={trigger} className={kind+"-row"} aria-expanded={open} aria-controls={id} onClick={()=>{setVisited(true);toggle()}}>
+    <button ref={trigger} className={kind==="film"?"film-row":"film-row position-row"} aria-expanded={open} aria-controls={id} onClick={()=>{setVisited(true);toggle()}}>
       {summary}<ChevronDown size={16} aria-hidden="true"/>
     </button>
     <div className="row-details" id={id} inert={!open}>
@@ -68,7 +68,7 @@ function badge(d:Decision){
   return ["caution","Skipped"];
 }
 
-function positionStatus(t:Ticket) {
+function positionStatus(t:Position) {
   if (t.status==="stopped") return ["neutral","Stopped"];
   if (t.status==="settled") return t.win?["good","Won"]:["bad","Lost"];
   if (t.trigger_ts) return ["caution","Triggered"];
@@ -76,7 +76,7 @@ function positionStatus(t:Ticket) {
   return ["good","Open"];
 }
 
-function profit(t:Ticket) {
+function profit(t:Position) {
   const v = t.status==="open"?t.unrealized_pnl:t.pnl;
   return <b className={v==null?"pending":v<0?"loss":"profit"}>{v==null?"—":fmtSignedUsd(v)}</b>;
 }
@@ -149,34 +149,54 @@ export function AccountScanner({decisions,trades,report,openTrade,selected,selec
   </section>;
 }
 
-export function AccountLedger({strategy,trades,report,selected,select}:{selected:string;select:(id:string)=>void;strategy:Strategy;trades:Ticket[];report:PaperReport}) {
+type Position = Pick<Ticket, "status"|"title"|"ticker"|"price"|"qty"|"stake"|"strike"|"depth"|"pnl"|"win"|"entry_ts"|"close_ts"|"fee"|"settlement_ts"|"payout"> &
+  Partial<Pick<Ticket,"trigger_ts"|"mark_stale"|"unrealized_pnl">> & {strategy:string};
+
+function PositionList<T extends Position>({trades,selected,select,archive=false,children}:{
+  trades:T[]; selected:string; select:(id:string)=>void; archive?:boolean; children:(t:T)=>ReactNode;
+}) {
   const [filter,setFilter]=useState("all");
   const [query,setQuery]=useState("");
   const rows=trades.filter(t=>(filter==="all"||t.status===filter) &&
-    (t.title+" "+t.ticker).toLowerCase().includes(query.toLowerCase().trim()));
+    (t.title+" "+t.ticker+" "+t.strategy).toLowerCase().includes(query.toLowerCase().trim()));
+  const options:Record<string,string>={all:"All",open:"Open"};
+  if (!archive || trades.some(t=>t.status==="stopped")) options.stopped="Stopped";
+  options.settled="Settled";
   return <section className="records">
-    <Toolbar options={{all:"All",open:"Open",stopped:"Stopped",settled:"Settled"}} items={trades} filter={filter} change={setFilter}
+    <Toolbar options={options} items={trades} filter={filter} change={setFilter}
       query={query} search={setQuery} placeholder="Search film or contract"/>
     {!rows.length?<p>No positions match this filter.</p>:
       <div className="book-list">
-        <div className="trade-row book-label">{["Film","Position","Entry","Qty","Bid / exit","Cost","Status","P&L",""].map(k=><span key={k}>{k}</span>)}</div>
-        {rows.map(t=><ExpandRow key={t.ticker} kind="trade" open={selected===t.ticker}
-          toggle={()=>select(selected===t.ticker?"":t.ticker)} summary={<>
-          <span><b>{t.title}</b><small className="mobile-position">{positionStatus(t)[1]} · {t.qty} × {fmtCents(t.price,0)}</small>{depthWarning(t) && <small className="quote-warning">{t.depth ? t.qty+" bought · "+t.depth+" quoted" : "Entry size unknown"}</small>}</span>
-          <span className="tag no">NO ≤ {t.strike}%</span>
-          <span>{fmtCents(t.price,0)}</span><span>{t.qty}</span>
-          <span className={t.status==="open"&&t.mark_stale?"tag caution":""}>{t.status==="settled"?"—":t.status==="open"&&!t.mark_ts?"No bid":fmtCents(t.status==="open"?t.mark:t.exit_price,0)}</span>
-          <b>{fmtUsd(t.stake)}</b>
-          <span className={"tag "+positionStatus(t)[0]}>{positionStatus(t)[1]}</span>
-          {profit(t)}
-        </>}>
-      <aside>
-        <div className="quote-head">
-          <b>{t.ticker}</b>
-          <span>{day(t.entry_ts)} → {day(t.close_ts)}</span>
-        </div>
+        <div className="film-row position-row book-label"><span>Film</span><span>Cost</span><span>P&L</span><span>Status</span><span/></div>
+        {rows.map(t=>{
+          const id=archive?t.strategy+"/"+t.ticker:t.ticker;
+          const [tone,status]=positionStatus(t);
+          return <ExpandRow key={id} kind="position" open={selected===id}
+            toggle={()=>select(selected===id?"":id)} summary={<>
+              <span><b>{t.title}</b> <span className="strike-label">NO ≤ {t.strike}%</span>
+                <small>{archive && t.strategy+" · "}{t.qty} × {fmtCents(t.price,0)}
+                  {depthWarning(t) && <span className="depth-note"> · {t.depth?t.depth+" quoted":"Size unknown"}</span>}
+                </small>
+              </span>
+              <span>{fmtUsd(t.stake)}</span>
+              {profit(t)}
+              <span className={"tag "+tone}>{status}</span>
+            </>}>
+            <aside>
+              <div className="quote-head"><b>{t.ticker}</b><span>{day(t.entry_ts)} → {day(t.close_ts)}</span></div>
+              {depthWarning(t) && <small className="quote-warning">{depthWarning(t)}</small>}
+              {children(t)}
+            </aside>
+          </ExpandRow>;
+        })}
+      </div>}
+  </section>;
+}
+
+export function AccountLedger({strategy,trades,report,selected,select}:{selected:string;select:(id:string)=>void;strategy:Strategy;trades:Ticket[];report:PaperReport}) {
+  return <PositionList trades={trades} selected={selected} select={select}>{t=><>
         <dl>{[
-          ["Cost",fmtUsd(t.stake)],
+          ["Entry",fmtCents(t.price,0)],["Contracts",t.qty],["Cost",fmtUsd(t.stake)],
           ["Entry fee",fmtUsd(t.fee)],["Quoted size",t.depth||"Unknown"],["Target stake",fmtPct(t.fraction,2)],
           [strategy.startsWith("S3-NO")?"Model NO":"NO midpoint",fmtPct(t.prob,1)],
           ...(strategy.startsWith("S3-NO")?[["Net edge",fmtSignedCents(t.edge)]]:[]),
@@ -206,18 +226,17 @@ export function AccountLedger({strategy,trades,report,selected,select}:{selected
             {t.settlement_ts!=null && <div><dt>Settled</dt><dd>{timestamp(t.settlement_ts)}</dd></div>}
           </dl>
         </details>
-      </aside>
-        </ExpandRow>)}
-      </div>}
-  </section>;
+  </>}</PositionList>;
 }
 
 type Archived = {
   accounts:Record<string,{equity:number;open_trades:number}>;
-  trades:Ticket[]; last_scan:{ts:number}|null;
+  trades:Position[]; last_scan:{ts:number}|null;
 };
 
 export function Archive() {
+  const [account,setAccount]=useState("all");
+  const [selected,select]=useState("");
   const [legacy,setLegacy]=useState<Archived|null>(null);
   const [unavailable,setUnavailable]=useState(false);
   const [desk, setDesk] = useState<OverviewResponse | null>(null);
@@ -235,24 +254,30 @@ export function Archive() {
     read("forward").then(setForward).catch(() => {});
     return () => controller.abort();
   }, []);
+  const trades=legacy?.trades.filter(t=>account==="all" || t.strategy===account)??[];
   return <>
-    <h1 className="text-xl font-semibold">Earlier paper archive</h1>
-    <p className="my-3 text-sm text-[var(--ink-secondary)]">Archive balances stay separate from the four current accounts.</p>
-    {legacy?<section className="records">
-      <h2>Previous four accounts · Last scan {timestamp(legacy.last_scan?.ts??null)}</h2>
-      <p>{Object.entries(legacy.accounts).map(([key,a])=>key+" "+fmtUsd(a.equity)+" · "+a.open_trades+" open").join("   /   ")}</p>
-      <div className="overflow-x-auto rounded-lg bg-[var(--surface)] mb-6">
-        <table className="ladder whitespace-nowrap">
-          <thead><tr>{["Account","Film","Entered","Position","Price","Qty","Cost","Status","P&L"].map(h=><th key={h}>{h}</th>)}</tr></thead>
-          <tbody>{legacy.trades.map(t=><tr key={t.strategy+t.ticker}>
-            <td>{t.strategy}</td><td title={t.ticker}>{t.title}</td><td>{timestamp(t.entry_ts)}</td><td>NO ≤ {t.strike}%</td>
-            <td>{fmtCents(t.price,0)}</td><td>{t.qty}</td><td>{fmtUsd(t.stake)}</td><td>{positionStatus(t)[1]}</td><td>{fmtSignedUsd(t.pnl)}</td>
-          </tr>)}</tbody>
-        </table>
+    {legacy?<div className="archive-ledger">
+      <div className="archive-accounts" role="group" aria-label="Archived accounts">
+        <button aria-pressed={account==="all"} onClick={()=>setAccount("all")}>All accounts</button>
+        {Object.entries(legacy.accounts).map(([key,a])=>
+          <button key={key} aria-pressed={account===key} onClick={()=>setAccount(key)}>
+            {key} <span>{fmtUsd(a.equity)}</span>
+          </button>)}
       </div>
-    </section>:<p>{unavailable?"Previous four accounts unavailable.":"Loading prior accounts…"}</p>}
-    {forward && <ForwardProgress report={forward} />}
-    {desk ? <PaperLedgerView orders={desk.paper_orders} upcomingEvents={desk.upcoming_events} /> :
-      <p role="status">{error ? "Earlier ledger unavailable." : "Loading earlier orders…"}</p>}
+      <PositionList archive trades={trades} selected={selected} select={select}>{t=>
+        <dl>{[
+          ["Account",t.strategy],["Entered",timestamp(t.entry_ts)],["Entry",fmtCents(t.price,0)],
+          ["Contracts",t.qty],["Quoted size",t.depth||"Unknown"],["Entry fee",fmtUsd(t.fee)],
+          ["Cost",fmtUsd(t.stake)],["Market close",timestamp(t.close_ts)],
+          ...(t.settlement_ts?[["Settled",timestamp(t.settlement_ts)],["Payout",fmtUsd(t.payout)]]:[])
+        ].map(([key,value])=><div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
+      }</PositionList>
+      <div className="record-footer">Archived snapshot · {timestamp(legacy.last_scan?.ts??null)}</div>
+    </div>:<p role="status">{unavailable?"Archived accounts unavailable.":"Loading archived accounts…"}</p>}
+    <details className="archive-extra"><summary>Earlier paper orders</summary>
+      {desk ? <PaperLedgerView orders={desk.paper_orders} upcomingEvents={desk.upcoming_events} /> :
+        <p role="status">{error ? "Earlier ledger unavailable." : "Loading earlier orders…"}</p>}
+    </details>
+    {forward && <details className="archive-extra"><summary>Forward validation</summary><ForwardProgress report={forward} /></details>}
   </>;
 }

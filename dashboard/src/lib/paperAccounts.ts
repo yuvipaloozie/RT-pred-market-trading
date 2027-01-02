@@ -60,7 +60,7 @@ export type PaperReport = {
 
 export const timestamp = (ts: number | null) => ts ? new Date(1000 * ts).toLocaleString() : "—";
 
-export function depthWarning(t: Ticket) {
+export function depthWarning(t: Pick<Ticket,"qty"|"depth">) {
   if (!t.depth) return "The entry quote did not show an available quantity.";
   return t.qty > t.depth ? `The paper account bought ${t.qty} contracts. The entry quote offered ${t.depth}.` : "";
 }
