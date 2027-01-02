@@ -132,3 +132,7 @@ The original three-account paper experiment uses [pinned inputs](data/paper_s3_i
 CI runs synthetic timing tests, a small replay fixture, and checks every published account against its stop study without the raw archive. Refresh the derived fixture after a research rebuild with `python -m tests.build_replay_fixture`.
 
 The cash and order mutation test for the older study covers T−7 NO, M2 and M3 under each sensitivity. The eight core prediction panels are tested at the first, second and third entry-time quartiles. Auxiliary panels receive timestamp checks. These tests do not certify every alternate strategy, input vintage or live system.
+
+### Fourth paper account
+
+S3-NO-6 uses the same pinned forecast, half Kelly, two-strike limit and 60% stop as S3-NO. Only the per-film cap and corresponding single-strike ceiling increase to 6%. The new account starts with $10,000 and no positions. Historical sizing results in [RT-05](notebooks/01_rotten_tomatoes/rt_05_independent_validation.html#s30) assume full fills. The original timing audit covers the first three accounts.

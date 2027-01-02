@@ -288,7 +288,7 @@ def historical(source, stem, rid):
 
 def current(rid):
     book = nb.v4.new_notebook(cells=[nb.v4.new_markdown_cell(
-        "# Can we profit from overpriced YES contracts?\n\nA 60¢ YES contract needs to win more than 60% of the time to cover fees. If buyers overestimate the odds, buying NO may pay. Historical quotes cannot confirm fills or when critics published reviews.")])
+        "# Can we profit from overpriced YES contracts?\n\nA 60¢ YES contract needs to win more than 60% of the time to cover fees. If buyers overestimate the odds, buying NO may pay. Section 30 compares the original three paper accounts with a fourth that raises the S3-NO film cap from 3% to 6%. Historical quotes cannot confirm fills or when critics published reviews.")])
     from early_panels import add_early
     add_early(book, add_analysis)
     from overlay_panels import add_overlays

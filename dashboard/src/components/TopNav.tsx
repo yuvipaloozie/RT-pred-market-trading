@@ -150,7 +150,7 @@ export function TopNav({
 
           <button
             type="button"
-            title="Check settlements, stops and entries for all three paper accounts"
+            title="Check settlements, stops and entries for all four paper accounts"
             onClick={onRunScan}
             disabled={isScanning || scanUnavailable}
             style={{

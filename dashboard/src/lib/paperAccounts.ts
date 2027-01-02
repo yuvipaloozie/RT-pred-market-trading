@@ -1,15 +1,17 @@
-export const strategies = ["A2", "A2-Protected", "S3-NO"] as const;
+export const strategies = ["A2", "A2-Protected", "S3-NO", "S3-NO-6"] as const;
 export type Strategy = typeof strategies[number];
 
 export const labels: Record<Strategy, string> = {
   A2: "A2 Control",
   "A2-Protected": "A2 Protected",
   "S3-NO": "S3-NO Protected",
+  "S3-NO-6": "S3-NO Protected 6%",
 };
 export const rules: Record<Strategy, string> = {
   A2: "Buy NO at up to two thresholds nearest 50¢. Hold until settlement.",
   "A2-Protected": "Use the same entries as A2. A 60% drop triggers a sale on a later scan.",
-  "S3-NO": "Rank NO contracts by expected return after fees. Half Kelly limits the stake to half the model’s suggested bet.",
+  "S3-NO": "Rank NO contracts by expected return after fees. Half Kelly, capped at 3% per film.",
+  "S3-NO-6": "Same model, half Kelly and stop as S3-NO Protected. The film cap rises to 6%.",
 };
 
 export type Account = {

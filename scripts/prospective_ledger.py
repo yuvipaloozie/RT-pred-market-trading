@@ -22,8 +22,11 @@ POLICY = (
     ("A2", CAPITAL, None, None),
     ("A2-Protected", CAPITAL, 60, None),
     ("S3-NO", CAPITAL, 60, 50),
+    ("S3-NO-6", CAPITAL, 60, 50),
 )
 STRATEGIES = tuple(row[0] for row in POLICY)
+# Maximum per leg and per film, in the replay's 1/100,000 units.
+S3_CAPS = {"S3-NO": 3000, "S3-NO-6": 6000}
 TABLES = SCHEMA + (
     """CREATE TABLE IF NOT EXISTS accounts(
          strategy TEXT PRIMARY KEY, capital_cents INTEGER NOT NULL, stop_pct INTEGER, kelly_pct INTEGER)""",
@@ -195,20 +198,21 @@ def _entries(con, scan_id, now, decisions):
         elif any(now-_ts(t["quote_ts"])>DAY for t in legs):
             d["reason"] = "stale_quote"
         else:
+            cap = S3_CAPS.get(s, 3000)
             weights = [_num(t["fraction"]) for t in legs]
             if (len(legs)>2 or len({t["strike"] for t in legs})!=len(legs)
-                    or min(weights)<=0 or sum(weights)>Decimal(".030000000000001")):
+                    or min(weights)<=0 or sum(weights)>Decimal(cap)/100000+Decimal("1e-15")):
                 raise ValueError("Invalid film allocation")
             equity,cash = balances[s]
-            available = min(cash,equity*3//100)
+            available = min(cash,equity*cap//100000)
             limits = [available]*len(legs)
             if all("weight" in leg for leg in legs):
                 # Match the replay's two integer floors: first the film, then the split.
                 raw = [leg["weight"] for leg in legs]
-                if any(type(w) is not int or not 0<w<=3000 for w in raw):
+                if any(type(w) is not int or not 0<w<=cap for w in raw):
                     raise ValueError("Invalid allocation weight")
                 total = sum(raw)
-                budget = min(cash,equity*min(total,3000)//100000)
+                budget = min(cash,equity*min(total,cap)//100000)
                 limits = [budget*w//total for w in raw]
             reasons = []
             for leg,limit in zip(legs,limits):
@@ -287,7 +291,7 @@ def _transaction(db):
 
 
 def initialize(db=DB):
-    """Create the three independent accounts without inventing a quote or scan."""
+    """Add missing accounts without inventing quotes, scans or history."""
     with _transaction(db) as con:
         return _snapshot(con)
 

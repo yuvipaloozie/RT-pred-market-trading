@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 import sqlite3
 
-from scripts import four_ledger
+from scripts import four_ledger, prospective_ledger
 from scripts.prospective_ledger import DAY, STRATEGIES, initialize, open_positions, record_scan, snapshot
 
 T = 1800000000
@@ -41,12 +41,12 @@ def test_fresh_accounts_and_bid_marks(scan, tmp_path):
     state = snapshot(path)
     assert not path.exists()
     assert state["started_ts"] is None
-    assert len(state["accounts"])==3
+    assert len(state["accounts"])==4
     assert {a["cash"] for a in state["accounts"].values()}=={10000}
     s = start(scan)
     assert s == snapshot(path)
     assert s["started_ts"] == T
-    assert len(open_positions(path))==3
+    assert len(open_positions(path))==4
     for a in s["accounts"].values():
         assert (a["cash"],a["locked"],a["equity"]) == (9700.36,299.64,9972.49)
         assert a["realized_pnl"] == 0
@@ -63,7 +63,7 @@ def test_next_fresh_positive_bid_rounded_fees_and_no_double_count(scan):
     above = scan(1,bids=quotes(T+1,.21))
     assert not any(t["trigger_ts"] for t in above["trades"])
     triggered = scan(2,bids=quotes(T+2,.20))
-    assert [a["pending_stops"] for a in triggered["accounts"].values()]==[0,1,1]
+    assert [a["pending_stops"] for a in triggered["accounts"].values()]==[0,1,1,1]
     for i,bid in enumerate([quotes(T+2,.19),quotes(T+4,0),quotes(T+5,.19,active=False)],3):
         pending = scan(i,bids=bid)
         assert all(t["status"]=="open" for t in pending["trades"])
@@ -141,8 +141,8 @@ def test_safety_and_atomicity(scan,tmp_path):
         scan(2,[bad])
     no_ml = decision("S3-NO","C")
     no_ml["legs"][0]["prob"]=.547
-    out=scan(3,[decision("A2","B",meta={}),no_ml])
-    assert [t["ledger_reason"] for t in out["last_scan"]["decisions"]]==["review_gate","fee_edge"]
+    out=scan(3,[decision("A2","B",meta={}),no_ml,dict(no_ml,strategy="S3-NO-6")])
+    assert [t["ledger_reason"] for t in out["last_scan"]["decisions"]]==["review_gate","fee_edge","fee_edge"]
 
 
 def test_concurrent_retries_and_legacy_isolation(tmp_path,scan):
@@ -163,7 +163,7 @@ def test_initialize_without_a_fake_scan(tmp_path,scan):
     assert initialize(db)==empty
     assert initialize(db)==snapshot(db)==empty
     with sqlite3.connect(db) as con:
-        assert con.execute("SELECT sum(capital_cents) FROM accounts").fetchone()==(3_000_000,)
+        assert con.execute("SELECT sum(capital_cents) FROM accounts").fetchone()==(4_000_000,)
     state=start(scan)
     assert initialize(db)==state
     assert state["scans"]==1
@@ -176,3 +176,38 @@ def test_integer_budget_split(scan):
     item["legs"].append(dict(leg,ticker="A-80",strike=80,fraction=.02,weight=2000))
     first=scan(0,[item])
     assert [t["qty"] for t in first["trades"]]==[193,386]
+
+
+def test_add_account_without_backfill(tmp_path,scan,monkeypatch):
+    db=tmp_path/"test.db"
+    original=("A2","A2-Protected","S3-NO")
+    with monkeypatch.context() as m:
+        m.setattr(prospective_ledger,"STRATEGIES",original)
+        m.setattr(prospective_ledger,"POLICY",prospective_ledger.POLICY[:3])
+        old=scan(0,[decision(s) for s in original],quotes(T,.47))
+    state=initialize(db)
+    assert state==initialize(db)
+    new=state["accounts"].pop("S3-NO-6")
+    assert state==old
+    assert new["cash"]==new["equity"]==10000
+    assert new["history"]==[]
+    assert scan(0,[decision("S3-NO-6")])["accounts"]["S3-NO-6"]==new
+    fresh=scan(1,[decision(s,at=T+1) for s in STRATEGIES])
+    assert [d["status"] for d in fresh["last_scan"]["decisions"]]==["duplicate"]*3+["filled"]
+    assert [h["ts"] for h in fresh["accounts"]["S3-NO-6"]["history"]]==[T+1]
+
+
+def test_six_percent_film_limit(scan):
+    item=decision("S3-NO-6")
+    leg=item["legs"][0]
+    leg.update(fraction=.03,weight=6000)
+    item["legs"].append(dict(leg,ticker="A-80",strike=80))
+    for s in STRATEGIES[:-1]:
+        with pytest.raises(ValueError,match="film allocation"):
+            scan(0,[dict(item,strategy=s)])
+    leg["fraction"]=.031
+    with pytest.raises(ValueError,match="film allocation"):
+        scan(0,[item])
+    leg["fraction"]=.03
+    state=scan(0,[item])
+    assert 599 < state["accounts"]["S3-NO-6"]["locked"] <= 600

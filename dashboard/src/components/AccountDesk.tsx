@@ -16,6 +16,7 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
   select: (strategy: Strategy) => void; navigate: (tab: ActiveTab, ticker?: string) => void;
 }) {
   const account = report.accounts[strategy];
+  const firstScan = account.history[0]?.ts;
   const decisions = latestDecisions(report, strategy);
   const held = trades.filter(t => t.status === "open");
   const thin = held.filter(t => t.depth && t.qty > t.depth).length;
@@ -68,7 +69,7 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
             <Tooltip contentStyle={{background:"var(--surface)",borderRadius:8}} formatter={n=>fmtUsd(Number(n))}/>
             {lines.map(({k,i})=><Line key={k} type="linear" dataKey={k} name={labels[k]} stroke={palette[i]}
                 strokeWidth={k===strategy?2.5:1.5} strokeDasharray={i===1?"5 3":undefined}
-                dot={points.length<15?{r:2,fill:palette[i]}:false} isAnimationActive={false}/>)}
+                dot={report.accounts[k].history.length<15?{r:2,fill:palette[i]}:false} isAnimationActive={false}/>)}
           </LineChart>
         </ResponsiveContainer>}
       </div>
@@ -83,22 +84,17 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
           const a=report.accounts[k];
           return <button key={k} data-strategy={k} title={rules[k]} aria-pressed={strategy===k} onClick={()=>select(k)}>
             <span className="row"><b><StrategyName id={k}>{labels[k]}</StrategyName></b></span>
-            <small>{k==="A2"?"Hold":k==="S3-NO"?"½ Kelly · 60% stop":"60% stop"}</small>
+            <small>{k==="S3-NO-6"?"6%":"3%"} cap · {k.startsWith("S3-NO") && "½ Kelly · "}{k==="A2"?"Hold":"60% stop"}</small>
             <strong><Money value={a.equity}/></strong>
-            <span className="row"><span>{a.open_trades} open</span><b>{fmtSignedUsd(a.net_pnl)}</b></span>
+            <span className="row"><span>{a.history.length ? `${a.open_trades} open` : "Awaiting scan"}</span><b>{fmtSignedUsd(a.net_pnl)}</b></span>
+            {(a.pending_stops>0 || a.stopped_trades>0 || a.stale_marks>0) && <small>
+              {k!=="A2" && `${a.pending_stops} pending · ${a.stopped_trades} sold `}
+              {a.stale_marks>0 && <b>{a.stale_marks} stale</b>}
+            </small>}
           </button>;
         })}
       </div>
-      {strategies.some(k=>{
-        const a = report.accounts[k];
-        return a.pending_stops || a.stopped_trades || a.stale_marks;
-      }) && <div className="stop-summary">
-        {strategies.map(k=>{
-          const a=report.accounts[k];
-          return <span key={k}>{k==="A2"?"No stops":a.pending_stops+" pending · "+a.stopped_trades+" sold"}
-          {a.stale_marks>0 && <b className="block text-[var(--warning)]">{a.stale_marks} stale</b>}</span>;
-        })}
-      </div>}
+
     </section>
     <section className="depth">
       <div className="row"><h2>Entry fills</h2><span>{thin>0 && thin+" above quote"}{thin>0 && unknown>0 && " · "}{unknown>0 && unknown+" unknown"}</span></div>
@@ -145,7 +141,7 @@ export function AccountDesk({ report, strategy, trades, select, navigate }: {
     <footer>
       <div>{account.settled_films>0 && (account.film_wins+"/"+account.settled_films+" films profitable · "+account.max_dd_pct.toFixed(2)+"% drawdown")}</div>
       <ReadingGuide tab="overview"/>
-      <span>Since {report.started_ts?new Date(report.started_ts*1000).toLocaleDateString():"first scan"} · Stops on scan</span>
+      <span>{firstScan ? `Since ${new Date(firstScan*1000).toLocaleDateString()}` : "Awaiting first scan"} · {strategy==="A2"?"Hold to settlement":"Stops on scan"}</span>
     </footer>
   </div>;
 }

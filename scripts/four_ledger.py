@@ -162,7 +162,7 @@ def _fill(con,d,leg,equity,available,now):
     if qty <= 0:
         return None,"no_cash"
     fee = (7*qty*price*(100-price)+9999)//10000
-    if d["strategy"]=="S3-NO":
+    if d["strategy"] in ("S3-NO", "S3-NO-6"):
         prob = _num(leg["prob"])
         if not 0 <= prob <= 1 or prob*100*qty < (price+3)*qty+fee:
             return None,"fee_edge"

@@ -28,10 +28,12 @@ k = feed.k
 
 def _rank(rows, strategy):
     # Share the exact replay filter, EV ranking, tie break and half-Kelly weights.
+    is_s3 = strategy in ledger.S3_CAPS
+    cap = ledger.S3_CAPS.get(strategy, 3000)
     choices = [c for r in rows if (c := grid._candidate(
-        r, strategy != "S3-NO", strategy, .03, .03, .50, 3000, 35, 92, 6))]
+        r, not is_s3, "S3-NO" if is_s3 else strategy, .03, .03, .50, cap, 35, 92, 6))]
     choices.sort(key=lambda c: (-c[0], c[2].strike, c[2].ticker))
-    return model._legs(choices[:2])
+    return model._legs(choices[:2], cap)
 
 
 @lru_cache(maxsize=1)
@@ -71,7 +73,7 @@ def decisions(events, state, checks, articles, changes, now, warnings):
         prior = [d["meta"] for d in reversed(state["decisions"]) if d["strategy"]=="A2" and
                  d["event_id"]==event and 5*DAY<=d["close_ts"]-d["entry_ts"]<=14*DAY]
         reason = feed.gate(meta, prior, close-now)
-        a2, s3, unavailable = [], [], None
+        a2, s3, unavailable = [], {}, None
         if not reason:
             rows = [SimpleNamespace(**r, event_id=event, title=title, entry_ts=now,
                                     embargo_proxy_ok=True, live_drift=changes.get(r["ticker"],0.)
@@ -80,14 +82,15 @@ def decisions(events, state, checks, articles, changes, now, warnings):
             if a2:
                 try:
                     meta.update(_forecast(rows, articles.get(event)))
-                    s3 = _rank(rows, "S3-NO")
+                    s3 = {s: _rank(rows, s) for s in ledger.S3_CAPS}
                 except Exception as exc:
                     # Missing ML inputs must not affect A2 or block existing exits.
                     unavailable = "S3 model unavailable"
                     warnings.append(f"{event} {unavailable} ({type(exc).__name__})")
         for strategy in ledger.STRATEGIES:
-            legs = s3 if strategy=="S3-NO" else a2
-            why = reason or (unavailable if strategy=="S3-NO" else None)
+            is_s3 = strategy in ledger.S3_CAPS
+            legs = s3.get(strategy, []) if is_s3 else a2
+            why = reason or (unavailable if is_s3 else None)
             result.append(dict(strategy=strategy, event_id=event, title=title, close_ts=close,
                                reason=why or ("Eligible" if legs else "No qualifying contract"),
                                legs=legs, meta=meta))

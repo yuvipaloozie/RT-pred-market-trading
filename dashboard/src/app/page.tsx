@@ -27,7 +27,7 @@ export default function DashboardPage() {
       const data = await res.json().catch(() => { throw new Error("Cannot reach the paper account service."); });
       if (!res.ok) throw new Error(data.error || "Account report unavailable.");
       if (!data.paper_only || strategies.some(key => !data.accounts?.[key])) {
-        throw new Error("The three paper accounts are unavailable.");
+        throw new Error("Incomplete paper report. Check that the scanner supports all four accounts.");
       }
       if (!signal?.aborted) {
         setReport(data);
@@ -137,7 +137,7 @@ export default function DashboardPage() {
                   {report && <>
                     <div className="text-xs text-[var(--ink-secondary)] [&:not(:empty)]:mb-3" role="status">
                       {running || starting ? "Scanning… " : ""}
-                      {activeTab !== "overview" && !snapshot && "No scans yet"}
+                      {activeTab !== "overview" && !report.accounts[strategy].history.length && "Awaiting this account’s first scan."}
                       {report.last_scan?.meta?.warnings?.map(warning => (
                         <p key={warning} className="mt-2 text-[var(--negative)]">{warning}</p>
                       ))}

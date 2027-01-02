@@ -4,6 +4,7 @@ export const strategyInk = {
   A2: "var(--control)",
   "A2-Protected": "var(--protected)",
   "S3-NO": "var(--model)",
+  "S3-NO-6": "var(--model-six)",
   "S3-2": "var(--two-sided)",
 } satisfies Record<Strategy | "S3-2", string>;
 

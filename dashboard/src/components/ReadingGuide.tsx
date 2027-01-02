@@ -4,7 +4,7 @@ const notes = {
   overview: [
     ["Account value", "Cash plus the latest bids for open positions. A missing bid leaves the previous mark in place, or the entry price if no bid exists."],
     ["Order size", "Paper orders assume full fills. Green shows how much of each paper order the entry quote covered. Stripes show the excess or a missing quote size."],
-    ["Allocation", "Each account starts with $10,000 and risks up to 3% per film. The two strikes share that budget."],
+    ["Allocation", "Each account starts with $10,000. Up to two strikes share a 3% film cap. S3-NO Protected 6% raises only that cap to 6%. Half Kelly can size either model account below its cap."],
     ["Monitoring", "Scan Kalshi checks all accounts for entries, stops and settlements. Between scans, open positions keep their last recorded values."],
   ],
   scanner: [
@@ -20,7 +20,7 @@ const notes = {
     ["Order size", "A simulated order can exceed the quantity available at entry. Select a row to compare the two."],
   ],
   history: [
-    ["Historical tests", "A backtest replays past markets. It assumes orders could fill. The three paper accounts track new observations separately."],
+    ["Historical tests", "A backtest replays past markets and assumes orders could fill. Each of the four paper accounts starts tracking at its own first scan."],
     ["Risk", "Drawdown measures the fall from a previous peak. Sharpe compares average excess return with the variability of returns."],
     ["Timing", "T−7 means seven days before close. Daily valuations include open positions. Settlement accounting holds them at cost."],
     ["Sizing", "Kelly uses the estimated win probability and payout to size a trade. Half Kelly uses half that amount before limits."],

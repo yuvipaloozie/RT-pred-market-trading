@@ -86,7 +86,7 @@ body{font-family:"Google Sans","Segoe UI",sans-serif}
 <div class="top-bar"><span class="brand">Rotten Tomatoes</span><nav aria-label="Notebook order"><a href="../../research_guide.html">All notebooks</a> <a href="rt_01_market_audit.html" title="Film market audit">RT-01</a> <a href="rt_02_score_forecasts.html" title="Score forecasts">RT-02</a> <a href="rt_03_base_rates.html" title="Film base rates">RT-03</a> <a href="rt_04_trading_tests.html" title="Trading and stress tests">RT-04</a> <strong aria-current="page">RT-05</strong></nav></div>
 <header class="hero"><div class="hero-kicker">YES prices and outcomes · Historical evidence</div>
 <h1>Can we profit from overpriced YES contracts?</h1>
-<p>A 60¢ YES contract needs to win more than 60% of the time to cover fees. If buyers overestimate the odds, buying NO may pay. Historical quotes cannot confirm fills or when critics published reviews.</p>
+<p>A 60¢ YES contract needs to win more than 60% of the time to cover fees. If buyers overestimate the odds, buying NO may pay. Section 30 compares the original three paper accounts with a fourth that raises the S3-NO film cap from 3% to 6%. Historical quotes cannot confirm fills or when critics published reviews.</p>
 <p>A2 buys NO near 50¢. S3-NO ranks NO trades by expected return. S3-2 lets the model choose YES or NO. The balances below show each $10,000 account after fees at settlement. The dashboard tracks a separate paper test with stop rules.</p>
 <p><strong>Timing audit.</strong> We refit the model in time order and checked all three $10,000 accounts against the underlying quotes and settlements. Section 30 tests older quotes, schedule conflicts and smaller fills. Historical review counts and order depth remain unverified. <a href="../../research_guide.html#timing-audit">Review the evidence</a>.</p>
 <div class="metrics"><div><div class="m-lbl">Eligible films</div><div class="m-val ">118</div><div class="m-sub">Before trade filters</div></div><div><div class="m-lbl">A2</div><div class="m-val ">$15,886.91</div><div class="m-sub">Price only</div></div><div><div class="m-lbl">S3-NO</div><div class="m-val ">$14,215.79</div><div class="m-sub">Model · NO</div></div><div><div class="m-lbl">S3-2</div><div class="m-val ">$13,097.41</div><div class="m-sub">Model · both sides</div></div></div><nav class="chapters" aria-label="Topics"><a href="#s1">Forecasts</a><a href="#s9">Strategy key</a><a href="#s15">Performance</a><a href="#s19">Risk</a><a href="#s24">Exits</a><a href="#s29">Stops</a><a href="#s31">ML vs sizing</a><a href="#s32">Earlier tests</a></nav>
@@ -1220,7 +1220,8 @@ fig.tight_layout()</pre></details>
 </section><section class="section" id="s30">
 <h2>30 · Does the stop still help when capital is limited?</h2>
 <p>Keep the 60% trigger fixed. Each row compares it with holding at the same sizing settings. A2 uses a flat 3% film budget. For the two ML rules, 15%, 25% and 50% describe the fraction of Kelly used before the same 3% film limit. Every account can buy up to two strikes.</p>
-<p>The first table checks the three $10,000 accounts. We ordered tied training examples by film and strike. Four S3-NO quantities changed. The same films and strikes qualified. A six-hour limit on quote age left no trades. Those zeros reflect missing coverage. A2 Protected led with a 100-contract entry limit. It also led after refitting with festival films included or with conflicting schedules excluded. The schedule row below filters entries only. The reading guide compares full refits.</p>
+<p>The first table checks the original three $10,000 accounts. We ordered tied training examples by film and strike. Four S3-NO quantities changed. The same films and strikes qualified. A six-hour limit on quote age left no trades. Those zeros reflect missing coverage. A2 Protected led with a 100-contract entry limit. It also led after refitting with festival films included or with conflicting schedules excluded. The schedule row below filters entries only. The reading guide compares full refits.</p>
+<p>The second table changes only the film cap for S3-NO Protected. The fourth paper account starts with $10,000 and allows up to 6% per film. Half Kelly can allocate less. All five replays assume full fills on the same 138 entries. Raising the cap from 3% to 6% increased the worst drawdown from 9.34% to 17.52% and lowered daily Sharpe slightly. Larger orders may be harder to fill.</p>
 <p>The 10% portfolio limit can delay or skip entries. A sale may release room for another film. The 100% limit permits all available cash without borrowing. The charts show how much the stop changed total return and drawdown at each limit.</p>
 <details><summary>Values and calculations</summary><pre class="out-blk">Portfolio limits 9b9cf0e9bb910d13
 Entry checks · return % on $10,000, unchanged forecasts and exit rules
@@ -1232,6 +1233,15 @@ Base                       58.87         72.45            74.44
 Consistent schedules       53.64         66.84            68.88
 100 contracts              15.03         17.13            14.47
 Hours limit the age of the entry quote. The size limit applies per entry.
+S3-NO Protected · film cap sensitivity on $10,000 · historical simulation
+              ending_equity  return_pct  max_dd_pct  sharpe  weekly_sharpe  peak_exposure_pct
+film_cap_pct
+3                  17443.64       74.44        9.34    1.82           1.64              16.57
+5                  23824.17      138.24       14.91    1.78           1.63              27.72
+6                  27248.25      172.48       17.52    1.75           1.62              33.35
+8                  34708.46      247.08       22.46    1.72           1.60              43.24
+10                 40715.02      307.15       26.68    1.65           1.58              52.73
+Portfolio limits · stop versus hold at the original 3% film cap
                              Hold %  Stop %  Extra $  DD saved (pp)  Stop Sharpe  Films held  Films with stop
 setting   portfolio_cap_pct
 A2 flat   100                 58.87   72.45  1357.62           3.10         1.57         108              108
@@ -1257,6 +1267,12 @@ print(&#x27;Entry checks · return % on $10,000, unchanged forecasts and exit ru
 print(pd.DataFrame({case:{name:(row[&#x27;equity&#x27;]-10000)/100 for name,row in accounts.items()}
                     for case,accounts in audit[&#x27;cases&#x27;].items()}).T.round(2).to_string())
 print(&#x27;Hours limit the age of the entry quote. The size limit applies per entry.&#x27;)
+sizing=json.loads((root/&#x27;data/protected_sizing.json&#x27;).read_bytes())
+assert sizing[&#x27;stop_run&#x27;]==caps[&#x27;run_id&#x27;] and sizing[&#x27;run_id&#x27;]==stop_caps.fingerprint(sizing)
+print(&#x27;S3-NO Protected · film cap sensitivity on $10,000 · historical simulation&#x27;)
+sweep=pd.DataFrame(sizing[&#x27;rows&#x27;]).set_index(&#x27;film_cap_pct&#x27;)
+print(sweep[[&#x27;ending_equity&#x27;,&#x27;return_pct&#x27;,&#x27;max_dd_pct&#x27;,&#x27;sharpe&#x27;,&#x27;weekly_sharpe&#x27;,&#x27;peak_exposure_pct&#x27;]].round(2).to_string())
+print(&#x27;Portfolio limits · stop versus hold at the original 3% film cap&#x27;)
 accounts=pd.DataFrame(caps[&#x27;rows&#x27;])
 accounts[&#x27;setting&#x27;]=[x.strategy+(&#x27; flat&#x27; if pd.isna(x.kelly_pct) else &#x27; &#x27;+str(int(x.kelly_pct))+&#x27;%&#x27;) for x in accounts.itertuples()]
 keys=[&#x27;setting&#x27;,&#x27;portfolio_cap_pct&#x27;]

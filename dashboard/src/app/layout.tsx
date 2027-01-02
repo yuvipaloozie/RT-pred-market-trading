@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "RT Quant · Paper Trading Ledger",
   description:
-    "Compare three independent Kalshi Rotten Tomatoes paper accounts, scan live quotes and review historical research.",
+    "Compare four independent Kalshi Rotten Tomatoes paper accounts, scan live quotes and review historical research.",
 };
 
 const themeInitScript = `

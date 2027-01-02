@@ -1,6 +1,6 @@
 # Rotten Tomatoes prediction markets
 
-Do Kalshi traders overpay for YES before critics weigh in? Three paper accounts test buying NO, with and without model selection and stop losses.
+Do Kalshi traders overpay for YES before critics weigh in? Four $10,000 paper accounts test how model selection, stops and position size affect returns from buying NO.
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
@@ -9,35 +9,35 @@ Do Kalshi traders overpay for YES before critics weigh in? Three paper accounts 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
 [![CI](https://img.shields.io/github/actions/workflow/status/yuvipaloozie/RT-pred-market-trading/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/yuvipaloozie/RT-pred-market-trading/actions/workflows/ci.yml)
 
-[Dashboard](http://127.0.0.1:3000) · [Notebooks](#research-pipelines) · [Daily equity CSV](data/paper_rules_replay.csv) · [Setup](#run-locally)
+[Dashboard](http://127.0.0.1:3000) · [Notebooks](#research-pipelines) · [Original three · CSV](data/paper_rules_replay.csv) · [S3-NO sizing · JSON](data/protected_sizing.json) · [Setup](#run-locally)
 
 ## Paper strategy tearsheet
 
 **Historical simulation · March 25, 2024 to December 7, 2026 · $10,000 each · 118 eligible films**
 
-The [timing audit](research_guide.html#timing-audit) refit the historical model. The paper accounts retain their original calibration. At 100 contracts per entry, A2 Protected led with a 17.13% return.
+The [timing audit](research_guide.html#timing-audit) refit the historical model. The paper accounts retain their original calibration. Among the original three at 100 contracts per entry, A2 Protected led with a 17.13% return.
 
-| Metric | 🟢 A2 Control | 🔵 A2 Protected | 🟣 S3-NO Protected |
-|---|---:|---:|---:|
-| Entry | NO nearest 50¢ | Same as control | Model-ranked NO |
-| Sizing | Fixed 3% | Fixed 3% | Half Kelly, 3% cap |
-| Exit | Settlement | 60% loss trigger | 60% loss trigger |
-| **Ending equity** | **$15,886.91** | **$17,244.53** | **$17,443.64** |
-| Net profit | $5,886.91 | $7,244.53 | $7,443.64 |
-| Total return | 58.87% | 72.45% | 74.44% |
-| Annualized growth | 18.66% | 22.32% | 22.84% |
-| Annualized volatility | 15.14% | 13.44% | 11.70% |
-| Sharpe, daily / weekly | 1.21 / 1.22 | 1.57 / 1.53 | 1.82 / 1.64 |
-| Sortino / Calmar | 1.95 / 1.39 | 2.59 / 2.16 | 3.21 / 2.44 |
-| Maximum drawdown | 13.42% | 10.33% | 9.34% |
-| Films / entry orders | 108 / 176 | 108 / 176 | 89 / 138 |
-| Early sales | 0 | 51 | 34 |
+| Metric | 🟢 A2 Control | 🔵 A2 Protected | 🟣 S3-NO Protected | 🟠 S3-NO Protected 6% |
+|---|---:|---:|---:| ---: |
+| Entry | NO nearest 50¢ | Same as control | Model-ranked NO | Model-ranked NO |
+| Sizing | Fixed 3% | Fixed 3% | Half Kelly, 3% cap | Half Kelly, 6% cap |
+| Exit | Settlement | 60% loss trigger | 60% loss trigger | 60% loss trigger |
+| **Ending equity** | **$15,886.91** | **$17,244.53** | **$17,443.64** | **$27,248.25** |
+| Net profit | $5,886.91 | $7,244.53 | $7,443.64 | $17,248.25 |
+| Total return | 58.87% | 72.45% | 74.44% | 172.48% |
+| Annualized growth | 18.66% | 22.32% | 22.84% | 44.86% |
+| Annualized volatility | 15.14% | 13.44% | 11.70% | 22.58% |
+| Sharpe, daily / weekly | 1.21 / 1.22 | 1.57 / 1.53 | 1.82 / 1.64 | 1.75 / 1.62 |
+| Sortino / Calmar | 1.95 / 1.39 | 2.59 / 2.16 | 3.21 / 2.44 | 3.08 / 2.56 |
+| Maximum drawdown | 13.42% | 10.33% | 9.34% | 17.52% |
+| Films / entry orders | 108 / 176 | 108 / 176 | 89 / 138 | 89 / 138 |
+| Early sales | 0 | 51 | 34 | 34 |
 
-![Historical daily equity and drawdown for A2 Control, A2 Protected and S3-NO Protected](assets/paper_rules_replay.png)
+![Historical daily equity and drawdown for A2 Control, A2 Protected and both S3-NO caps](assets/paper_rules_replay.png)
 
-A2’s stop added **$1,357.62** over holding. S3-NO Protected earned another **$199.11** over A2 Protected.
+A2’s stop added **$1,357.62** over holding. S3-NO at 3% earned another **$199.11** over A2 Protected. Raising the cap to 6% kept the same 138 entries. Peak exposure rose from 16.57% to 33.35% and drawdown nearly doubled. Larger orders assume full fills.
 
-### ML selection vs half Kelly
+### ML selection vs half Kelly at 3%
 
 | Historical replay · same 60% stop | Net profit | Change | Sharpe |
 |---|---:|---:|---:|
@@ -49,7 +49,7 @@ S3-NO Fixed is a backtest only. Skipping 19 films saved $138.66. Shared films ad
 
 ## Trading rules
 
-- **Entry.** First eligible scan 14 to 5 days before close. Buy up to two NO strikes at 35–92¢ with a spread of at most 6¢. Both share a 3% film budget. S3-NO requires at least 3¢ of estimated edge after fees.
+- **Entry.** First eligible scan 14 to 5 days before close. Buy up to two NO strikes at 35–92¢ with a spread of at most 6¢. The two strikes share one film budget, capped at 3% of realized equity for the original accounts and 6% for the fourth. S3-NO requires at least 3¢ of estimated edge after fees.
 - **Exit.** A 50¢ purchase triggers protection at a positive bid of 20¢ or less. Sell at the next positive bid on a later scan before close. Losses can exceed 60%. Otherwise hold to settlement.
 - **Execution.** The replay includes fees, reinvests proceeds and assumes full fills. Daily midpoint marks include idle days. The paper ledger flags orders above quoted size.
 
@@ -100,13 +100,13 @@ python -m pytest tests -q
 python scripts/run_api_server.py --port 8010
 ```
 
-In a second terminal, run `cd dashboard && npm ci && npm run dev`. Open the [dashboard](http://127.0.0.1:3000) and select **Scan Kalshi** to record a paper scan. Scans are manual. No real orders are sent.
+In a second terminal, run `cd dashboard && npm ci && npm run dev`. Open the [dashboard](http://127.0.0.1:3000) and select **Scan Kalshi** to record a paper scan. The 6% account starts with $10,000 cash and no inherited trades. Compare the accounts from their first shared scan. Scans are manual. No real orders are sent.
 
 <details>
 <summary><strong>Research inputs and local storage</strong></summary>
 
 The repository includes reports and test fixtures. Raw archives and paper ledgers stay local. S3 abstains without its frozen training data. Back up `data/prospective_paper.sqlite3` separately.
 
-With the original research snapshots, run `python scripts/paper_rules_chart.py` to regenerate the chart and CSV. The script checks each account against the frozen stop study. See the [scripts guide](scripts/README.md) for the wider pipeline.
+With the original research snapshots, run `python scripts/paper_rules_chart.py` to regenerate the chart, original three-account CSV and sizing JSON. See the [scripts guide](scripts/README.md) for the wider pipeline.
 
 </details>

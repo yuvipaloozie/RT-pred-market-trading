@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 import exit_engine
+import protected_sizing
 import stop_caps
 
 
@@ -35,7 +36,7 @@ def histories():
             return metrics, trades
 
         engine = SimpleNamespace(**{**vars(exit_engine), "replay": replay})
-        row, _, _ = stop_caps.plan(engine, data, scans, strategy, kelly, 100, stop)
+        row, _, trades = stop_caps.plan(engine, data, scans, strategy, kelly, 100, stop)
         expected, = [r for r in study["rows"] if r["strategy"] == strategy
                      and r["kelly_pct"] == kelly and r["portfolio_cap_pct"] == 100
                      and r["rule"] == ("relative60" if stop else "hold")]
@@ -43,6 +44,9 @@ def histories():
             if not np.isclose(row[key], expected[key], rtol=0, atol=1e-8):
                 raise ValueError(f"{label} differs from stop study on {key}")
         frame[label] = path.pop("nav")
+        if strategy == "S3-NO":
+            frame["S3-NO Protected 6%"] = protected_sizing.build(
+                data, scans, trades, frame[label], study["run_id"])
         path.pop("cash")
         print(label, path)
     return frame
@@ -54,12 +58,15 @@ def plot(nav):
     fig.subplots_adjust(hspace=.29, left=.10, right=.97, top=.84, bottom=.10)
     fig.text(.10, .93, "Account value", fontsize=15, weight="bold")
     bottom.set_title("Drawdown", loc="left", fontsize=12, weight="bold", pad=9)
-    for label, _, _, _, color in ACCOUNTS:
+    colors = {label: color for label, _, _, _, color in ACCOUNTS}
+    colors["S3-NO Protected 6%"] = "#D1660F"
+    for label, color in colors.items():
         series = nav[label]
         drawdown = 100 * (series / series.cummax().clip(lower=10000) - 1)
-        top.plot(nav.index, series, color=color, lw=1.65, label=label)
+        legend = label + " 3%" if label == "S3-NO Protected" else label
+        top.plot(nav.index, series, color=color, lw=1.65, label=legend)
         bottom.plot(nav.index, drawdown, color=color, lw=1.25)
-    top.legend(frameon=False, ncol=3, loc="lower right", bbox_to_anchor=(1, 1.02))
+    top.legend(frameon=False, ncol=4, fontsize=9, loc="lower right", bbox_to_anchor=(1, 1.02))
     top.yaxis.set_major_formatter(StrMethodFormatter("${x:,.0f}"))
     bottom.yaxis.set_major_formatter(StrMethodFormatter("{x:.0f}%"))
     bottom.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 4, 7, 10]))
@@ -76,5 +83,5 @@ def plot(nav):
 
 if __name__ == "__main__":
     equity = histories()
-    equity.to_csv("data/paper_rules_replay.csv", float_format="%.6f")
+    equity.to_csv("data/paper_rules_replay.csv", columns=[a[0] for a in ACCOUNTS], float_format="%.6f")
     plot(equity)

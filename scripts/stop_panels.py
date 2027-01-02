@@ -57,7 +57,9 @@ fig.tight_layout()
     panel("limits", "Does the stop still help when capital is limited?",
         """Keep the 60% trigger fixed. Each row compares it with holding at the same sizing settings. A2 uses a flat 3% film budget. For the two ML rules, 15%, 25% and 50% describe the fraction of Kelly used before the same 3% film limit. Every account can buy up to two strikes.
 
-The first table checks the three $10,000 accounts. We ordered tied training examples by film and strike. Four S3-NO quantities changed. The same films and strikes qualified. A six-hour limit on quote age left no trades. Those zeros reflect missing coverage. A2 Protected led with a 100-contract entry limit. It also led after refitting with festival films included or with conflicting schedules excluded. The schedule row below filters entries only. The reading guide compares full refits.
+The first table checks the original three $10,000 accounts. We ordered tied training examples by film and strike. Four S3-NO quantities changed. The same films and strikes qualified. A six-hour limit on quote age left no trades. Those zeros reflect missing coverage. A2 Protected led with a 100-contract entry limit. It also led after refitting with festival films included or with conflicting schedules excluded. The schedule row below filters entries only. The reading guide compares full refits.
+
+The second table changes only the film cap for S3-NO Protected. The fourth paper account starts with $10,000 and allows up to 6% per film. Half Kelly can allocate less. All five replays assume full fills on the same 138 entries. Raising the cap from 3% to 6% increased the worst drawdown from 9.34% to 17.52% and lowered daily Sharpe slightly. Larger orders may be harder to fill.
 
 The 10% portfolio limit can delay or skip entries. A sale may release room for another film. The 100% limit permits all available cash without borrowing. The charts show how much the stop changed total return and drawdown at each limit.""",
         """
@@ -69,6 +71,12 @@ print('Entry checks · return % on $10,000, unchanged forecasts and exit rules')
 print(pd.DataFrame({case:{name:(row['equity']-10000)/100 for name,row in accounts.items()}
                     for case,accounts in audit['cases'].items()}).T.round(2).to_string())
 print('Hours limit the age of the entry quote. The size limit applies per entry.')
+sizing=json.loads((root/'data/protected_sizing.json').read_bytes())
+assert sizing['stop_run']==caps['run_id'] and sizing['run_id']==stop_caps.fingerprint(sizing)
+print('S3-NO Protected · film cap sensitivity on $10,000 · historical simulation')
+sweep=pd.DataFrame(sizing['rows']).set_index('film_cap_pct')
+print(sweep[['ending_equity','return_pct','max_dd_pct','sharpe','weekly_sharpe','peak_exposure_pct']].round(2).to_string())
+print('Portfolio limits · stop versus hold at the original 3% film cap')
 accounts=pd.DataFrame(caps['rows'])
 accounts['setting']=[x.strategy+(' flat' if pd.isna(x.kelly_pct) else ' '+str(int(x.kelly_pct))+'%') for x in accounts.itertuples()]
 keys=['setting','portfolio_cap_pct']

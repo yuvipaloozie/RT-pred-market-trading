@@ -178,8 +178,8 @@ export function AccountLedger({strategy,trades,report,selected,select}:{selected
         <dl>{[
           ["Cost",fmtUsd(t.stake)],
           ["Entry fee",fmtUsd(t.fee)],["Quoted size",t.depth||"Unknown"],["Target stake",fmtPct(t.fraction,2)],
-          [strategy!=="S3-NO"?"NO midpoint":"Model NO",fmtPct(t.prob,1)],
-          ...(strategy==="S3-NO"?[["Net edge",fmtSignedCents(t.edge)]]:[]),
+          [strategy.startsWith("S3-NO")?"Model NO":"NO midpoint",fmtPct(t.prob,1)],
+          ...(strategy.startsWith("S3-NO")?[["Net edge",fmtSignedCents(t.edge)]]:[]),
           ["Stop level",strategy==="A2"?"Hold":fmtCents(t.price*0.4)],
           ...(t.status==="open"?[[!t.mark_ts?"At entry · no bid":t.mark_stale?"Last bid · stale":"Last bid",fmtCents(t.mark,0)]]:[]),
           ...(t.trigger_ts?[["Stop triggered",timestamp(t.trigger_ts)],["Trigger bid",fmtCents(t.trigger_price,0)]]:[]),
@@ -237,7 +237,7 @@ export function Archive() {
   }, []);
   return <>
     <h1 className="text-xl font-semibold">Earlier paper archive</h1>
-    <p className="my-3 text-sm text-[var(--ink-secondary)]">Archive balances stay separate from the three current accounts.</p>
+    <p className="my-3 text-sm text-[var(--ink-secondary)]">Archive balances stay separate from the four current accounts.</p>
     {legacy?<section className="records">
       <h2>Previous four accounts · Last scan {timestamp(legacy.last_scan?.ts??null)}</h2>
       <p>{Object.entries(legacy.accounts).map(([key,a])=>key+" "+fmtUsd(a.equity)+" · "+a.open_trades+" open").join("   /   ")}</p>

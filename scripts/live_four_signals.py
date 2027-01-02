@@ -187,11 +187,11 @@ def _rank(rows, baseline):
     return sorted(choices,key=lambda c:(-c[0],c[2].strike,c[2].ticker))[:2]
 
 
-def _legs(choices):
+def _legs(choices, cap=3000):
     total = sum(c[1] for c in choices)
     return [dict(ticker=r.ticker, strike=float(r.strike), side="NO", price=q/100,
                  depth=int(getattr(r,"yes_bid_depth",0) or 0),quote_ts=int(r.snapshot_ts),
-                 fraction=min(.03,total/100000)*weight/total, weight=weight,prob=float(prob),
+                 fraction=min(cap,total)/100000*weight/total, weight=weight,prob=float(prob),
                  edge=float(prob-q/100-.07*q/100*(1-q/100)))
             for _,weight,r,_,prob,q in choices]
 

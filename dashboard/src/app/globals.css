@@ -157,12 +157,12 @@ html {
 .compare .action {color:var(--surface);background:var(--ink);border-color:transparent}
 .compare .action:hover {opacity:.8;background:var(--ink)}
 .choices,.totals {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
-.choices button {background:var(--wash);border-radius:8px;color:#090909;text-align:left;padding:15px;display:grid;align-content:space-between;height:162px}
+.choices {grid-template-columns:repeat(2,minmax(0,1fr))}
+.choices button {background:var(--wash);border-radius:8px;color:#090909;text-align:left;padding:12px 15px;display:grid;align-content:space-between;gap:4px;min-height:130px}
 .choices button[aria-pressed=true],.choices button:hover {outline:2px solid var(--ink);outline-offset:1px}
-.choices .row:last-child {font-size:13px}
+.choices .row:last-of-type {font-size:13px}
 .choices button small {line-height:1.3}
-.stop-summary,.film-comparison {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:12px;gap:8px;margin-top:9px}
-.stop-summary {text-align:center;color:var(--ink-secondary)}
+.film-comparison {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:12px;gap:8px;margin-top:9px}
 .film-comparison {padding:12px 0;margin-bottom:12px;border-block:1px solid var(--border)}
 .equity-key {display:flex;gap:12px;flex-wrap:wrap;margin-top:9px;font-size:12px}
 
@@ -204,7 +204,7 @@ html {
 @media(max-width:1023px){
  .desk-frame {margin:0;border-radius:0}
  .paper {grid-template-columns:minmax(0,1fr);grid-template-areas:"balance" "compare" "activity" "depth" "footer"}
- .choices button {height:130px}
+ .film-comparison {grid-template-columns:repeat(2,minmax(0,1fr))}
  .order .ticket {display:grid}
  .paper strong {font-size:25px}
  .money-line strong {font-size:32px}
@@ -213,10 +213,10 @@ html {
  .choices,.totals {gap:5px}
  .choices button,.totals>div {padding:7px;height:auto}
  .choices button {font-size:12px}
- .stop-summary {font-size:11px}
+ .choices button {min-height:110px}
  .paper .choices strong {font-size:clamp(14px,4.25vw,22px)}
  .choices strong,.totals strong {font-size:clamp(14px,4.45vw,22px);margin:13px 0}
- .choices .row:last-child {font-size:11px;flex-wrap:wrap;gap:2px}
+ .choices .row:last-of-type {font-size:11px;flex-wrap:wrap;gap:2px}
  .activity {display:flex;flex-direction:column}
  .paper .side {grid-template-columns:1fr 1fr;grid-template-rows:auto}
  .ring {display:none}
@@ -288,7 +288,8 @@ html {
 @media(max-width:660px){
  .record-head h1 {font-size:22px}
  .account-tabs,.record-tools>div {width:100%;flex-wrap:wrap;gap:2px}
- .account-tabs {display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}
+ .account-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .account-tabs button:last-child:nth-child(odd) {grid-column:1/-1}
  .account-tabs button,.record-tools button {flex:1;padding:9px 3px;font-size:13px;justify-content:center;gap:4px;white-space:nowrap}
  .account-tabs button {white-space:normal;height:100%;font-size:12px}
  .record-tools {margin-top:9px;gap:8px}
@@ -360,18 +361,20 @@ html {
 .timing summary {width:fit-content;margin-top:10px;color:var(--ink-secondary);font-size:13px;padding:5px 0}
 
 /* One identity per rule. P&L and execution warnings keep their own colors. */
-:root {--control:#317411;--protected:#185ac5;--model:#713ec1;--two-sided:#975205}
-.dark {--control:#a7ed73;--protected:#87beff;--model:#c6a2ff;--two-sided:#ffc374}
+:root {--control:#317411;--protected:#185ac5;--model:#713ec1;--model-six:#b44100;--two-sided:#975205}
+.dark {--control:#a7ed73;--protected:#87beff;--model:#c6a2ff;--model-six:#ff995c;--two-sided:#ffc374}
 [data-strategy="A2"] {--identity:var(--control);--wash:#b5ef83}
 [data-strategy="A2-Protected"] {--identity:var(--protected);--wash:#a9d5ff}
 [data-strategy="S3-NO"] {--identity:var(--model);--wash:#d9c4ff}
+[data-strategy="S3-NO-6"] {--identity:var(--model-six);--wash:#ffb981}
 [data-strategy="S3-2"] {--identity:var(--two-sided);--wash:#ffda9c}
 .strategy-name {display:inline-flex;align-items:center;gap:7px;line-height:1.3}
 .strategy-name i {width:9px;height:9px;border-radius:50%;flex:none}
 .strategy-name[data-strategy="A2-Protected"] i {border-radius:2px}
 .strategy-name[data-strategy="S3-NO"] i {border-radius:2px;transform:rotate(45deg)}
 .strategy-name[data-strategy="S3-2"] i {border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
-.choices button {--control:#317411;--protected:#185ac5;--model:#713ec1}
+.strategy-name[data-strategy="S3-NO-6"] i {border-radius:0;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.choices button {--control:#317411;--protected:#185ac5;--model:#713ec1;--model-six:#b44100}
 .account-tabs button[aria-pressed=true] {background:var(--ink);color:var(--surface)}
 .account-tabs button[data-strategy][aria-pressed=true],button[data-strategy][aria-pressed=true]:not(.choices button) {
  background:color-mix(in srgb,var(--identity) 12%,var(--surface));color:var(--ink);

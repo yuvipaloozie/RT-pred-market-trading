@@ -1,4 +1,4 @@
-"""Offline public quote and decision tests for the frozen three-account desk."""
+"""Offline public quote and decision tests for the prospective paper desk."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -28,21 +28,26 @@ def forecast(rows, article):
 
 class ScannerTests(unittest.TestCase):
     def test_entry_copies_and_half_kelly(self):
-        with patch.object(scanner,"_forecast",side_effect=forecast):
+        with patch.object(scanner,"_forecast",side_effect=forecast) as model:
             items = scanner.decisions(markets(),STATE,CHECKS,{}, {},NOW,[])
-        self.assertEqual([d["strategy"] for d in items],["A2","A2-Protected","S3-NO"])
+        model.assert_called_once()
+        self.assertEqual([d["strategy"] for d in items],["A2","A2-Protected","S3-NO","S3-NO-6"])
         self.assertEqual(items[0]["legs"],items[1]["legs"])
         self.assertEqual(items[0]["legs"][0]["price"],.49)
         self.assertEqual(items[2]["legs"][0]["prob"],.65)
         self.assertEqual(items[2]["legs"][0]["fraction"],.03)
+        self.assertEqual(items[3]["legs"],[dict(items[2]["legs"][0],fraction=.06,weight=6000)])
         weak = SimpleNamespace(strike=55,ticker="weak",yes_bid=.65,yes_ask=.67,
                                p_s3=.603,entry_ts=NOW,snapshot_ts=NOW,embargo_proxy_ok=True)
         leg, = scanner._rank([weak],"S3-NO")
         eff = .35+.07*.35*.65
         self.assertEqual(leg["weight"],round(50000*(.397-eff)/(1-eff)))
         self.assertLess(leg["fraction"],.03)
+        self.assertEqual(scanner._rank([weak],"S3-NO-6"),[leg])
         weak.p_s3 = .61
         self.assertEqual(scanner._rank([weak],"S3-NO"),[])
+        weak.p_s3 = .95
+        self.assertEqual(scanner._rank([weak],"S3-NO-6"),[])
 
     def test_review_gate_and_failed_model(self):
         with patch.object(scanner,"_forecast",side_effect=FileNotFoundError) as model:
@@ -51,7 +56,7 @@ class ScannerTests(unittest.TestCase):
             model.assert_not_called()
             warnings = []
             no_model = scanner.decisions(markets(),STATE,CHECKS,{}, {},NOW,warnings)
-        self.assertEqual([len(d["legs"]) for d in no_model],[1,1,0])
+        self.assertEqual([len(d["legs"]) for d in no_model],[1,1,0,0])
         self.assertIn("unavailable",warnings[0])
 
     def test_outside_window_is_marked_without_entry(self):
@@ -82,10 +87,10 @@ class ScannerTests(unittest.TestCase):
                 patch.object(scanner,"_research",return_value=(CHECKS,{},{})), \
                 patch.object(scanner,"_forecast",side_effect=forecast):
             db = Path(tmp)/"book.sqlite3"
-            self.assertEqual(len(scanner.scan(db=db,preview=True)),3)
+            self.assertEqual(len(scanner.scan(db=db,preview=True)),4)
             self.assertFalse(db.exists())
             state = scanner.scan(db=db,daily=True)
-            self.assertEqual(len(state["trades"]),3)
+            self.assertEqual(len(state["trades"]),4)
             self.assertEqual(scanner.scan(db=db,daily=True)["scans"],1)
             discover.side_effect = RuntimeError("unavailable")
             clock.return_value = NOW+DAY
@@ -99,3 +104,4 @@ class ScannerTests(unittest.TestCase):
             self.assertEqual(state["accounts"]["A2"]["open_trades"],1)
             self.assertEqual(state["accounts"]["A2-Protected"]["open_trades"],0)
             self.assertEqual(state["accounts"]["S3-NO"]["open_trades"],0)
+            self.assertEqual(state["accounts"]["S3-NO-6"]["open_trades"],0)
