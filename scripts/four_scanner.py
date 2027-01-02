@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import sys
 import time
+from urllib.error import HTTPError
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,11 +24,31 @@ from rt_quant.models.prior import market_ladder_to_beta
 DAY = 86400
 
 
+def _market_page():
+    """Recover the whole series when Kalshi rate-limits nested events."""
+    page = k._get_json("markets",dict(series_ticker="KXRT",status="open",limit=1000))
+    if page.get("cursor"):
+        raise RuntimeError("Incomplete fallback market list")
+    grouped = {}
+    for market in page["markets"]:
+        key = market["event_ticker"]
+        title = market["title"].removesuffix(" Rotten Tomatoes score?")
+        event = grouped.setdefault(key,dict(event_ticker=key,title=title,markets=[]))
+        event["markets"].append(market)
+    return dict(events=list(grouped.values()))
+
+
 def discover():
     params = dict(series_ticker="KXRT",status="open",with_nested_markets="true",limit=50)
     events, seen = {}, set()
     while True:
-        page = k._get_json("events",params)
+        try:
+            page = k._get_json("events",params)
+        except HTTPError as exc:
+            if exc.code != 429:
+                raise
+            page = _market_page()
+            events.clear()
         ts = int(time.time())
         for ev in page["events"]:
             key = ev["event_ticker"]
@@ -72,12 +93,23 @@ def review_count(page,title,close):
     if model._name(name)!=model._name(title):
         return None
     try:
-        if abs((datetime.fromtimestamp(close,timezone.utc).date()-datetime.fromisoformat(date[1]).date()).days)>60:
-            return None
+        deadline = datetime.fromtimestamp(close,timezone.utc).date()
         critics = json.loads(card[1])["criticsScore"]
         count = critics["reviewCount"]
-        if type(count) is int and count>=0 and (count or critics.get("score") is None):
-            return count
+        if type(count) is not int or count < 0:
+            return None
+        if abs((deadline-datetime.fromisoformat(date[1]).date()).days)<=60:
+            if count or (critics.get("score") is None and not critics.get("scorePercent")):
+                return count
+        # A festival premiere can precede theatrical release by months.
+        # The alternative date can only block trading, never certify zero reviews.
+        module = re.search(r'<script[^>]*data-json="rateAndReviewModule"[^>]*>(.*?)</script>',page,re.S)
+        if count and module:
+            data = json.loads(module[1])
+            release = datetime.strptime(data["releaseDate"],"%b %d, %Y").date()
+            if (data["mediaType"]=="movie" and data["title"]==name
+                    and abs((deadline-release).days)<=60):
+                return count
     except (ValueError,KeyError,TypeError):
         pass
     return None
@@ -94,10 +126,14 @@ def check(event):
     except Exception:
         pass  # Optional metadata. Never imply a verified festival date.
     slug = rt_live._slugify_rt(title)
-    for candidate in dict.fromkeys([slug,slug+"_"+str(release.year),slug.removeprefix("the_")]):
+    candidates = [slug,slug+"_"+str(release.year),slug.removeprefix("the_")]
+    previous = (release-timedelta(days=57)).year
+    if previous != release.year:
+        candidates.append(f"{slug}_{previous}")
+    for candidate in dict.fromkeys(candidates):
         url = "https://www.rottentomatoes.com/m/"+candidate
         n = review_count(rt_live._fetch_html(url) or "",title,close)
-        if n is not None:
+        if n is not None and (n or candidate in candidates[:3]):
             meta.update(rt_checked=True,reviews=n,rt_url=url)
             break
     return meta

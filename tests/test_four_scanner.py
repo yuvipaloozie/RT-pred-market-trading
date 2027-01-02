@@ -17,6 +17,31 @@ class ScannerTests(unittest.TestCase):
         self.assertIsNone(scanner.review_count(page,'Pendulum',close-365*scanner.DAY))
         self.assertIsNone(scanner.review_count(page.replace('reviewCount','other'),'Pendulum',close))
 
+    def test_previous_year_release_can_only_block(self):
+        page = ('<title>Artificial (2026) | Rotten Tomatoes</title>"dateCreated":"2026-10-05"'
+                '<script id="media-scorecard-json">{"criticsScore":{"reviewCount":107}}</script>'
+                '<script data-json="rateAndReviewModule">{"title":"Artificial",'
+                '"mediaType":"movie","releaseDate":"Dec 25, 2026"}</script>')
+        close = scanner.k._parse_iso_ts("2027-01-11T15:00:00Z")
+        with patch.object(scanner,"TMDBCollector"), patch.object(scanner.rt_live,"_fetch_html") as fetch:
+            fetch.side_effect = lambda url: page if url.endswith("artificial_2026") else None
+            meta = scanner.check(("Artificial",close,[]))
+            self.assertEqual(meta["reviews"],107)
+            self.assertEqual(scanner.gate(meta,[],9*scanner.DAY),"Reviews published")
+            page = page.replace("107","0").replace("2026-10-05","2026-12-25")
+            self.assertFalse(scanner.check(("Artificial",close,[]))["rt_checked"])
+
+    def test_rate_limit_fallback(self):
+        error = scanner.HTTPError("events",429,"Too Many Requests",{},None)
+        row = dict(title="Artificial Rotten Tomatoes score?",event_ticker="KXRT-ART",
+                   ticker="KXRT-ART-90",status="active",strike_type="greater",
+                   close_time="2035-01-11T15:00:00Z",yes_bid_dollars=".32",yes_ask_dollars=".33")
+        with patch.object(scanner.k,"_get_json",side_effect=[error,dict(markets=[row])]):
+            self.assertEqual(scanner.discover()["KXRT-ART"][0],"Artificial")
+        with patch.object(scanner.k,"_get_json",return_value=dict(cursor="more")):
+            with self.assertRaises(RuntimeError):
+                scanner._market_page()
+
     def test_gates_persist(self):
         m = dict(rt_checked=True,reviews=0,festival=False,implied_mean=50)
         for day in (5,14):
