@@ -1,0 +1,1139 @@
+{
+  "activity": {
+    "A2-Protected": {
+      "n": 10,
+      "shared": 10,
+      "shared_pnl": -240.44,
+      "skipped_pnl": -200.23,
+      "median": -149.43,
+      "pct_at_least_as_good": 46.88,
+      "matched_turnover": -139.89
+    },
+    "S3-NO": {
+      "n": 10,
+      "shared": 10,
+      "shared_pnl": -208.71,
+      "skipped_pnl": -306.31,
+      "median": -202.34,
+      "pct_at_least_as_good": 42.23,
+      "matched_turnover": -190.43
+    },
+    "S3-EV": {
+      "n": 10,
+      "shared": 10,
+      "shared_pnl": -199.46,
+      "skipped_pnl": -460.84,
+      "median": -242.17,
+      "pct_at_least_as_good": 38.43,
+      "matched_turnover": -236.35
+    }
+  },
+  "prefix": {
+    "1762182000": 2464,
+    "1779890400": 4916,
+    "1788184800": 7356
+  },
+  "diagnostics": {
+    "2024": {
+      "films": 13,
+      "quotes": 811,
+      "history": 6.0,
+      "weight": 0.0857643845721455,
+      "bias": 0.0016702677642081551,
+      "buffer": 0.1171280480278682,
+      "mid_price": {
+        "error": 0.06739340520590521,
+        "brier": 0.14124777435758687
+      },
+      "p_s3": {
+        "error": 0.05173072836517024,
+        "brier": 0.1395023116923058
+      },
+      "p_adaptive": {
+        "error": 0.06616406245745754,
+        "brier": 0.1417031634681802
+      }
+    },
+    "2025": {
+      "films": 30,
+      "quotes": 1953,
+      "history": 26.0,
+      "weight": 0.16820980834268648,
+      "bias": 0.021793424738763317,
+      "buffer": 0.050366080124831736,
+      "mid_price": {
+        "error": 0.014017694203944208,
+        "brier": 0.14244217707732082
+      },
+      "p_s3": {
+        "error": -0.02126582444422063,
+        "brier": 0.14665376884302317
+      },
+      "p_adaptive": {
+        "error": -0.010431562663931183,
+        "brier": 0.1438922800688984
+      }
+    },
+    "2026": {
+      "films": 76,
+      "quotes": 7021,
+      "history": 30.0,
+      "weight": 0.1248514510326116,
+      "bias": 0.014290923959945611,
+      "buffer": 0.048840120950398656,
+      "mid_price": {
+        "error": 0.05456450190837283,
+        "brier": 0.1483571507659452
+      },
+      "p_s3": {
+        "error": 0.02942643379243676,
+        "brier": 0.14776253207496778
+      },
+      "p_adaptive": {
+        "error": 0.040446878745413174,
+        "brier": 0.1471253095961839
+      }
+    }
+  },
+  "panel_sha256": "9d8c55c1fddf92f2e3d79da508bd8708807531f54bc75bf95b7d2f154badef7f",
+  "accounts": {
+    "A2-Protected": {
+      "net_pnl": 5930.66,
+      "ending_equity": 15930.66,
+      "return_pct": 59.30660000000001,
+      "max_dd_pct": 15.443252825458087,
+      "sharpe": 1.285147734888256,
+      "sortino": 2.067559907824761,
+      "calmar": 1.2110769566529584,
+      "films": 117,
+      "n_trades": 210,
+      "contracts": 71247,
+      "avg_days": 11.710244294074238,
+      "exited": 66,
+      "peak_exposure_pct": 23.079939819846302,
+      "worse": 3606.17,
+      "annual": {
+        "2024": {
+          "films": 13,
+          "orders": 19,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 19,
+            "pnl": 523.05,
+            "wins": 10
+          },
+          "staked": 3867.85,
+          "pnl": 523.05,
+          "midpoint": 1098.64,
+          "spread": 139.97,
+          "stop_effect": -297.36,
+          "fees": 138.26,
+          "above_volume": 12,
+          "opening": 10000,
+          "return_pct": 5.2305,
+          "ending": 10523.05
+        },
+        "2025": {
+          "films": 30,
+          "orders": 53,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 53,
+            "pnl": -440.67,
+            "wins": 27
+          },
+          "staked": 9450.85,
+          "pnl": -440.67,
+          "midpoint": 37.64,
+          "spread": 301.84,
+          "stop_effect": 126.04,
+          "fees": 302.51,
+          "above_volume": 33,
+          "opening": 10523.05,
+          "return_pct": -4.1877,
+          "ending": 10082.38
+        },
+        "2026": {
+          "films": 74,
+          "orders": 138,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 138,
+            "pnl": 5848.28,
+            "wins": 88
+          },
+          "staked": 25344.21,
+          "pnl": 5848.28,
+          "midpoint": 6330.82,
+          "spread": 564.1,
+          "stop_effect": 955.89,
+          "fees": 874.33,
+          "above_volume": 73,
+          "opening": 10082.38,
+          "return_pct": 58.005,
+          "ending": 15930.66
+        }
+      },
+      "audit": {
+        "days": 992,
+        "orders": 210,
+        "films": 117,
+        "parity": true
+      },
+      "cap100": 1320.62,
+      "all": {
+        "films": 117,
+        "orders": 210,
+        "YES": {
+          "orders": 0,
+          "pnl": 0,
+          "wins": 0
+        },
+        "NO": {
+          "orders": 210,
+          "pnl": 5930.66,
+          "wins": 125
+        },
+        "staked": 38662.91,
+        "pnl": 5930.66,
+        "midpoint": 7467.1,
+        "spread": 1005.92,
+        "stop_effect": 784.57,
+        "fees": 1315.1,
+        "above_volume": 118
+      },
+      "limited_annual": {
+        "2024": {
+          "films": 13,
+          "orders": 19,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 19,
+            "pnl": 10.29,
+            "wins": 10
+          },
+          "staked": 1071.93,
+          "pnl": 10.29,
+          "midpoint": 196.5,
+          "spread": 37.5,
+          "stop_effect": -112.0,
+          "fees": 36.71,
+          "above_volume": 7,
+          "opening": 10000,
+          "return_pct": 0.1029,
+          "ending": 10010.29
+        },
+        "2025": {
+          "films": 30,
+          "orders": 53,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 53,
+            "pnl": -255.53,
+            "wins": 27
+          },
+          "staked": 3316.75,
+          "pnl": -255.53,
+          "midpoint": -138.0,
+          "spread": 101.0,
+          "stop_effect": 80.0,
+          "fees": 96.53,
+          "above_volume": 21,
+          "opening": 10010.29,
+          "return_pct": -2.5527,
+          "ending": 9754.76
+        },
+        "2026": {
+          "films": 74,
+          "orders": 138,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 138,
+            "pnl": 1565.86,
+            "wins": 88
+          },
+          "staked": 7569.88,
+          "pnl": 1565.86,
+          "midpoint": 1719.0,
+          "spread": 164.0,
+          "stop_effect": 258.0,
+          "fees": 247.14,
+          "above_volume": 42,
+          "opening": 9754.76,
+          "return_pct": 16.0523,
+          "ending": 11320.62
+        }
+      }
+    },
+    "S3-NO": {
+      "net_pnl": 3792.8,
+      "ending_equity": 13792.8,
+      "return_pct": 37.92799999999998,
+      "max_dd_pct": 13.59307087116235,
+      "sharpe": 1.2862556870678545,
+      "sortino": 2.0129855727842636,
+      "calmar": 0.9246737373321087,
+      "films": 86,
+      "n_trades": 137,
+      "contracts": 43135,
+      "avg_days": 11.992675625136842,
+      "exited": 30,
+      "peak_exposure_pct": 14.982505594315516,
+      "worse": 2553.34,
+      "annual": {
+        "2024": {
+          "films": 7,
+          "orders": 8,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 8,
+            "pnl": 372.32,
+            "wins": 7
+          },
+          "staked": 2116.89,
+          "pnl": 372.32,
+          "midpoint": 707.71,
+          "spread": 52.14,
+          "stop_effect": -250.26,
+          "fees": 32.98,
+          "above_volume": 6,
+          "opening": 10000,
+          "return_pct": 3.7232,
+          "ending": 10372.32
+        },
+        "2025": {
+          "films": 26,
+          "orders": 39,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 39,
+            "pnl": -515.02,
+            "wins": 22
+          },
+          "staked": 8113.63,
+          "pnl": -515.02,
+          "midpoint": -65.61,
+          "spread": 186.61,
+          "stop_effect": -64.09,
+          "fees": 198.71,
+          "above_volume": 24,
+          "opening": 10372.32,
+          "return_pct": -4.9653,
+          "ending": 9857.3
+        },
+        "2026": {
+          "films": 53,
+          "orders": 90,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 90,
+            "pnl": 3935.5,
+            "wins": 68
+          },
+          "staked": 17331.29,
+          "pnl": 3935.5,
+          "midpoint": 4063.05,
+          "spread": 274.17,
+          "stop_effect": 597.25,
+          "fees": 450.63,
+          "above_volume": 44,
+          "opening": 9857.3,
+          "return_pct": 39.9247,
+          "ending": 13792.8
+        }
+      },
+      "audit": {
+        "days": 992,
+        "orders": 137,
+        "films": 86,
+        "parity": true
+      },
+      "cap100": 1025.08,
+      "all": {
+        "films": 86,
+        "orders": 137,
+        "YES": {
+          "orders": 0,
+          "pnl": 0,
+          "wins": 0
+        },
+        "NO": {
+          "orders": 137,
+          "pnl": 3792.8,
+          "wins": 97
+        },
+        "staked": 27561.81,
+        "pnl": 3792.8,
+        "midpoint": 4705.14,
+        "spread": 512.92,
+        "stop_effect": 282.9,
+        "fees": 682.32,
+        "above_volume": 74
+      },
+      "limited_annual": {
+        "2024": {
+          "films": 7,
+          "orders": 8,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 8,
+            "pnl": 88.2,
+            "wins": 7
+          },
+          "staked": 614.59,
+          "pnl": 88.2,
+          "midpoint": 210.0,
+          "spread": 15.0,
+          "stop_effect": -97.0,
+          "fees": 9.8,
+          "above_volume": 3,
+          "opening": 10000,
+          "return_pct": 0.882,
+          "ending": 10088.2
+        },
+        "2025": {
+          "films": 26,
+          "orders": 39,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 39,
+            "pnl": -304.98,
+            "wins": 22
+          },
+          "staked": 2672.74,
+          "pnl": -304.98,
+          "midpoint": -156.5,
+          "spread": 62.5,
+          "stop_effect": -22.0,
+          "fees": 63.98,
+          "above_volume": 15,
+          "opening": 10088.2,
+          "return_pct": -3.0231,
+          "ending": 9783.22
+        },
+        "2026": {
+          "films": 53,
+          "orders": 90,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 90,
+            "pnl": 1241.86,
+            "wins": 68
+          },
+          "staked": 5716.2,
+          "pnl": 1241.86,
+          "midpoint": 1308.5,
+          "spread": 92.5,
+          "stop_effect": 168.0,
+          "fees": 142.14,
+          "above_volume": 28,
+          "opening": 9783.22,
+          "return_pct": 12.6938,
+          "ending": 11025.08
+        }
+      }
+    },
+    "S3-EV": {
+      "net_pnl": 2855.2,
+      "ending_equity": 12855.2,
+      "return_pct": 28.552,
+      "max_dd_pct": 15.543240072473651,
+      "sharpe": 0.9603366699473158,
+      "sortino": 1.4346536189090868,
+      "calmar": 0.6233458943465631,
+      "films": 98,
+      "n_trades": 161,
+      "contracts": 45650,
+      "avg_days": 12.249243204383188,
+      "exited": 35,
+      "peak_exposure_pct": 15.04582306147864,
+      "worse": 1592.35,
+      "annual": {
+        "2024": {
+          "films": 8,
+          "orders": 14,
+          "YES": {
+            "orders": 9,
+            "pnl": -234.45,
+            "wins": 5
+          },
+          "NO": {
+            "orders": 5,
+            "pnl": 158.09,
+            "wins": 4
+          },
+          "staked": 2397.88,
+          "pnl": -76.36,
+          "midpoint": 284.02,
+          "spread": 58.06,
+          "stop_effect": -251.89,
+          "fees": 50.43,
+          "above_volume": 6,
+          "opening": 10000,
+          "return_pct": -0.7636,
+          "ending": 9923.64
+        },
+        "2025": {
+          "films": 28,
+          "orders": 42,
+          "YES": {
+            "orders": 5,
+            "pnl": -62.14,
+            "wins": 4
+          },
+          "NO": {
+            "orders": 37,
+            "pnl": -598.16,
+            "wins": 20
+          },
+          "staked": 8381.55,
+          "pnl": -660.3,
+          "midpoint": -208.76,
+          "spread": 192.65,
+          "stop_effect": -57.68,
+          "fees": 201.21,
+          "above_volume": 26,
+          "opening": 9923.64,
+          "return_pct": -6.6538,
+          "ending": 9263.34
+        },
+        "2026": {
+          "films": 62,
+          "orders": 105,
+          "YES": {
+            "orders": 19,
+            "pnl": -158.83,
+            "wins": 15
+          },
+          "NO": {
+            "orders": 86,
+            "pnl": 3750.69,
+            "wins": 65
+          },
+          "staked": 18916.19,
+          "pnl": 3591.86,
+          "midpoint": 3755.43,
+          "spread": 294.77,
+          "stop_effect": 596.8,
+          "fees": 465.6,
+          "above_volume": 46,
+          "opening": 9263.34,
+          "return_pct": 38.775,
+          "ending": 12855.2
+        }
+      },
+      "audit": {
+        "days": 992,
+        "orders": 161,
+        "films": 98,
+        "parity": false
+      },
+      "cap100": 914.97,
+      "all": {
+        "films": 98,
+        "orders": 161,
+        "YES": {
+          "orders": 33,
+          "pnl": -455.42,
+          "wins": 24
+        },
+        "NO": {
+          "orders": 128,
+          "pnl": 3310.62,
+          "wins": 89
+        },
+        "staked": 29695.62,
+        "pnl": 2855.2,
+        "midpoint": 3830.7,
+        "spread": 545.48,
+        "stop_effect": 287.23,
+        "fees": 717.24,
+        "above_volume": 78
+      },
+      "limited_annual": {
+        "2024": {
+          "films": 8,
+          "orders": 14,
+          "YES": {
+            "orders": 9,
+            "pnl": -100.49,
+            "wins": 5
+          },
+          "NO": {
+            "orders": 5,
+            "pnl": 44.88,
+            "wins": 4
+          },
+          "staked": 1069.35,
+          "pnl": -55.61,
+          "midpoint": 71.0,
+          "spread": 23.0,
+          "stop_effect": -83.0,
+          "fees": 20.61,
+          "above_volume": 4,
+          "opening": 10000,
+          "return_pct": -0.5561,
+          "ending": 9944.39
+        },
+        "2025": {
+          "films": 28,
+          "orders": 42,
+          "YES": {
+            "orders": 5,
+            "pnl": 5.08,
+            "wins": 4
+          },
+          "NO": {
+            "orders": 37,
+            "pnl": -335.09,
+            "wins": 20
+          },
+          "staked": 2897.77,
+          "pnl": -330.01,
+          "midpoint": -172.5,
+          "spread": 67.5,
+          "stop_effect": -22.0,
+          "fees": 68.01,
+          "above_volume": 18,
+          "opening": 9944.39,
+          "return_pct": -3.3186,
+          "ending": 9614.38
+        },
+        "2026": {
+          "films": 62,
+          "orders": 105,
+          "YES": {
+            "orders": 19,
+            "pnl": 37.02,
+            "wins": 15
+          },
+          "NO": {
+            "orders": 86,
+            "pnl": 1263.57,
+            "wins": 65
+          },
+          "staked": 6868.76,
+          "pnl": 1300.59,
+          "midpoint": 1388.5,
+          "spread": 107.5,
+          "stop_effect": 180.0,
+          "fees": 160.41,
+          "above_volume": 31,
+          "opening": 9614.38,
+          "return_pct": 13.5275,
+          "ending": 10914.97
+        }
+      }
+    },
+    "S3-Adaptive": {
+      "net_pnl": 894.17,
+      "ending_equity": 10894.17,
+      "return_pct": 8.941700000000008,
+      "max_dd_pct": 9.032297862547257,
+      "sharpe": 0.6014975937003991,
+      "sortino": 0.9061729673273701,
+      "calmar": 0.3546793945111119,
+      "films": 20,
+      "n_trades": 32,
+      "contracts": 10761,
+      "avg_days": 10.88018452479289,
+      "exited": 9,
+      "peak_exposure_pct": 13.586388580630548,
+      "worse": 621.66,
+      "annual": {
+        "2024": {
+          "films": 0,
+          "orders": 0,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "staked": 0,
+          "pnl": 0,
+          "midpoint": 0,
+          "spread": 0,
+          "stop_effect": 0,
+          "fees": 0,
+          "above_volume": 0,
+          "opening": 10000,
+          "return_pct": 0.0,
+          "ending": 10000.0
+        },
+        "2025": {
+          "films": 10,
+          "orders": 16,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 16,
+            "pnl": -104.82,
+            "wins": 7
+          },
+          "staked": 3000.1,
+          "pnl": -104.82,
+          "midpoint": 212.43,
+          "spread": 78.55,
+          "stop_effect": -147.04,
+          "fees": 91.66,
+          "above_volume": 8,
+          "opening": 10000.0,
+          "return_pct": -1.0482,
+          "ending": 9895.18
+        },
+        "2026": {
+          "films": 10,
+          "orders": 16,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 16,
+            "pnl": 998.99,
+            "wins": 11
+          },
+          "staked": 2953.47,
+          "pnl": 998.99,
+          "midpoint": 965.82,
+          "spread": 38.7,
+          "stop_effect": 175.96,
+          "fees": 104.1,
+          "above_volume": 5,
+          "opening": 9895.18,
+          "return_pct": 10.0957,
+          "ending": 10894.17
+        }
+      },
+      "audit": {
+        "days": 992,
+        "orders": 32,
+        "films": 20,
+        "parity": false
+      },
+      "cap100": 135.28,
+      "all": {
+        "films": 20,
+        "orders": 32,
+        "YES": {
+          "orders": 0,
+          "pnl": 0,
+          "wins": 0
+        },
+        "NO": {
+          "orders": 32,
+          "pnl": 894.17,
+          "wins": 18
+        },
+        "staked": 5953.57,
+        "pnl": 894.17,
+        "midpoint": 1178.25,
+        "spread": 117.25,
+        "stop_effect": 28.92,
+        "fees": 195.76,
+        "above_volume": 13
+      },
+      "limited_annual": {
+        "2024": {
+          "films": 0,
+          "orders": 0,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "staked": 0,
+          "pnl": 0,
+          "midpoint": 0,
+          "spread": 0,
+          "stop_effect": 0,
+          "fees": 0,
+          "above_volume": 0,
+          "opening": 10000,
+          "return_pct": 0.0,
+          "ending": 10000.0
+        },
+        "2025": {
+          "films": 10,
+          "orders": 16,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 16,
+            "pnl": -216.93,
+            "wins": 7
+          },
+          "staked": 989.52,
+          "pnl": -216.93,
+          "midpoint": -139.5,
+          "spread": 25.5,
+          "stop_effect": -23.0,
+          "fees": 28.93,
+          "above_volume": 5,
+          "opening": 10000.0,
+          "return_pct": -2.1693,
+          "ending": 9783.07
+        },
+        "2026": {
+          "films": 10,
+          "orders": 17,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 17,
+            "pnl": 352.21,
+            "wins": 12
+          },
+          "staked": 887.72,
+          "pnl": 352.21,
+          "midpoint": 352.0,
+          "spread": 11.0,
+          "stop_effect": 42.0,
+          "fees": 30.79,
+          "above_volume": 3,
+          "opening": 9783.07,
+          "return_pct": 3.6002,
+          "ending": 10135.28
+        }
+      }
+    },
+    "S3-Conservative": {
+      "net_pnl": -291.63,
+      "ending_equity": 9708.37,
+      "return_pct": -2.916299999999994,
+      "max_dd_pct": 2.916299999999994,
+      "sharpe": -0.799018787821864,
+      "sortino": -0.798723368975721,
+      "calmar": -0.3716424860121264,
+      "films": 1,
+      "n_trades": 1,
+      "contracts": 431,
+      "avg_days": 2.5833333333333335,
+      "exited": 1,
+      "peak_exposure_pct": 2.9965,
+      "worse": -295.57,
+      "annual": {
+        "2024": {
+          "films": 0,
+          "orders": 0,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "staked": 0,
+          "pnl": 0,
+          "midpoint": 0,
+          "spread": 0,
+          "stop_effect": 0,
+          "fees": 0,
+          "above_volume": 0,
+          "opening": 10000,
+          "return_pct": 0.0,
+          "ending": 10000.0
+        },
+        "2025": {
+          "films": 1,
+          "orders": 1,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 1,
+            "pnl": -291.63,
+            "wins": 0
+          },
+          "staked": 299.65,
+          "pnl": -291.63,
+          "midpoint": -290.92,
+          "spread": 2.16,
+          "stop_effect": 8.62,
+          "fees": 7.17,
+          "above_volume": 0,
+          "opening": 10000.0,
+          "return_pct": -2.9163,
+          "ending": 9708.37
+        },
+        "2026": {
+          "films": 0,
+          "orders": 0,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "staked": 0,
+          "pnl": 0,
+          "midpoint": 0,
+          "spread": 0,
+          "stop_effect": 0,
+          "fees": 0,
+          "above_volume": 0,
+          "opening": 9708.37,
+          "return_pct": 0.0,
+          "ending": 9708.37
+        }
+      },
+      "audit": {
+        "days": 992,
+        "orders": 1,
+        "films": 1,
+        "parity": false
+      },
+      "cap100": -67.67,
+      "all": {
+        "films": 1,
+        "orders": 1,
+        "YES": {
+          "orders": 0,
+          "pnl": 0,
+          "wins": 0
+        },
+        "NO": {
+          "orders": 1,
+          "pnl": -291.63,
+          "wins": 0
+        },
+        "staked": 299.65,
+        "pnl": -291.63,
+        "midpoint": -290.92,
+        "spread": 2.16,
+        "stop_effect": 8.62,
+        "fees": 7.17,
+        "above_volume": 0
+      },
+      "limited_annual": {
+        "2024": {
+          "films": 0,
+          "orders": 0,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "staked": 0,
+          "pnl": 0,
+          "midpoint": 0,
+          "spread": 0,
+          "stop_effect": 0,
+          "fees": 0,
+          "above_volume": 0,
+          "opening": 10000,
+          "return_pct": 0.0,
+          "ending": 10000.0
+        },
+        "2025": {
+          "films": 1,
+          "orders": 1,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 1,
+            "pnl": -67.67,
+            "wins": 0
+          },
+          "staked": 69.53,
+          "pnl": -67.67,
+          "midpoint": -67.5,
+          "spread": 0.5,
+          "stop_effect": 2.0,
+          "fees": 1.67,
+          "above_volume": 0,
+          "opening": 10000.0,
+          "return_pct": -0.6767,
+          "ending": 9932.33
+        },
+        "2026": {
+          "films": 0,
+          "orders": 0,
+          "YES": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "NO": {
+            "orders": 0,
+            "pnl": 0,
+            "wins": 0
+          },
+          "staked": 0,
+          "pnl": 0,
+          "midpoint": 0,
+          "spread": 0,
+          "stop_effect": 0,
+          "fees": 0,
+          "above_volume": 0,
+          "opening": 9932.33,
+          "return_pct": 0.0,
+          "ending": 9932.33
+        }
+      }
+    }
+  },
+  "paired": {
+    "S3-NO": {
+      "delta": -17.965210084033615,
+      "weeks": 82,
+      "ci": [
+        -51.04682843401309,
+        15.06969386087768
+      ],
+      "omit_week": [
+        -23.06586206896552,
+        -13.614741379310347
+      ],
+      "p": 0.28995,
+      "reference": "A2-Protected",
+      "total": -2137.86,
+      "ex_top3": -3240.38,
+      "holm": 0.86985
+    },
+    "S3-EV": {
+      "delta": -7.878991596638657,
+      "weeks": 82,
+      "ci": [
+        -22.855171052631576,
+        6.474152169304681
+      ],
+      "omit_week": [
+        -10.796923076923079,
+        -4.962905982905983
+      ],
+      "p": 0.3051,
+      "reference": "S3-NO",
+      "total": -937.6,
+      "ex_top3": -1679.93,
+      "holm": 0.86985
+    },
+    "S3-Adaptive": {
+      "delta": -16.479243697478992,
+      "weeks": 82,
+      "ci": [
+        -47.11188162442395,
+        13.585012523299154
+      ],
+      "omit_week": [
+        -21.68247863247863,
+        -9.50068376068376
+      ],
+      "p": 0.3033,
+      "reference": "S3-EV",
+      "total": -1961.03,
+      "ex_top3": -2886.9,
+      "holm": 0.86985
+    },
+    "S3-Conservative": {
+      "delta": -9.964705882352943,
+      "weeks": 82,
+      "ci": [
+        -25.112423189522342,
+        4.372332300884951
+      ],
+      "omit_week": [
+        -12.394576271186443,
+        -6.757372881355933
+      ],
+      "p": 0.1969,
+      "reference": "S3-Adaptive",
+      "total": -1185.8,
+      "ex_top3": -2070.86,
+      "holm": 0.7876
+    }
+  },
+  "source": "56397b823c6f4d8a",
+  "code": {
+    "rt_ev_audit.py": "e273411218d7f775ff8b7840bedca7a93dd29ec003a13971ca26fd2decda85e1",
+    "rt_ev_forecasts.py": "72e719658c128720f1369bf6248f736bc94300230f006d6c22778854a36812d2",
+    "rt_ev_replay.py": "d04ecc3d5efae2344b78429bb9b13963f955832c98b56c1f95cc1fdca3c84b48",
+    "rt_ev_study.py": "0976642d75c120dfe89c3a475a15ce0cd1c8578dfd769a3b8d8dae187d45fd8f"
+  },
+  "run_id": "8f5c1dd6660e1723"
+}

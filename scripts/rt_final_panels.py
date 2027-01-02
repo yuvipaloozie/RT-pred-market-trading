@@ -122,11 +122,11 @@ def attach(book,phase,add):
     first=1+sum(c.source.startswith("## ") for c in book.cells)
     chapters=[] if phase not in ("2b","6") else list(book.metadata["chapters"])
     topics={"0":["YES bias","After costs"],"1–2":["Shuffle test"],"2b":["Recalibration"],
-            "3":["Trade selection","Stress tests"],"6":["Final tearsheet","Annual results"]}[phase]
+            "3":["Trade selection","Stress tests"],"6":["Final tearsheet","Annual results","YES vs NO","2025 losses"]}[phase]
     note={"0":"Check the repaired sample and trading costs","1–2":"Check whether the forecast identifies the right movie",
           "2b":"Trace the calibration change","3":"Compare the five rules on repaired quotes",
-          "6":"Start with the five-account tearsheet"}[phase]
-    book.cells[0].source+=f"\n\n**Final validation · sections {first}–{first+1}.** {note}. Earlier results use other samples or rules." if len(topics)>1 else f"\n\n**Final validation · section {first}.** {note}."
+          "6":"Start with the five-account tearsheet, then compare trading both sides"}[phase]
+    book.cells[0].source+=f"\n\n**Final validation · sections {first}–{first+len(topics)-1}.** {note}. Earlier results use other samples or rules." if len(topics)>1 else f"\n\n**Final validation · section {first}.** {note}."
     ns={}
     def panel(heading,note,code):
         i=len(ns.get('_sections',[]))
@@ -174,6 +174,8 @@ A2 control holds to settlement. The other four use the same downside stop. S3 fi
               """All five lost money in 2025. Most of the gains came in 2026. The first and last years cover only part of each year. All years have informed strategy development.
 
 The intervals use 10,000 paired resamples of 82 closing weeks. Each film counts once, including skips. They hold realized position sizes fixed and do not account for the many rules previously tested. The three-best-film check subtracts their contributions without resizing later trades. Use the paper accounts to check how the rules perform on new movies.""",YEARS)
+        from rt_ev_panels import append
+        append(panel)
     if len(ns["_sections"])!=len(topics):
         raise ValueError("Final section count changed")
     book.metadata["chapters"]=chapters[-len(topics):]+chapters[:-len(topics)]
