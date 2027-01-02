@@ -10,6 +10,7 @@ SHARED = "00_shared_eda"
 RT = "01_rotten_tomatoes"
 MENTIONS = "02_mentions"
 SUBMARKET = MENTIONS + "/00_submarket_eda"
+EARNINGS = MENTIONS + "/02_earnings_base_rate"
 COMBINED = MENTIONS + "/01_combined_research"
 # Keys are the original study identifiers used by the data and publishing scripts.
 # Each entry has a folder, notebook filename stem, display title and original phase.
@@ -28,6 +29,21 @@ BOOKS = {
     "MN3": (COMBINED, "mn_03_language_and_attention", "Language and attention", "MN3"),
     "MN4": (COMBINED, "mn_04_trading_tests", "Trading tests", "MN4"),
     "MN5": (COMBINED, "mn_05_validation", "Chronological validation", "MN5"),
+    "EB1": (EARNINGS, "eb_01_language_corpus", "Language and corpus coverage", "EB1"),
+    "EB2": (EARNINGS, "eb_02_probability_models", "Base Rate V2 and attention", "EB2"),
+    "EB3": (EARNINGS, "eb_03_validation", "Earnings validation and trading", "EB3"),
+    "NL1": (MENTIONS+"/03_earnings_replication", "nl_01_speaker_history", "Speaker history and mention counts", "NL1"),
+    "NL2": (MENTIONS+"/03_earnings_replication", "nl_02_price_conditioning", "Language and price calibration", "NL2"),
+    "NL3": (MENTIONS+"/03_earnings_replication", "nl_03_order_replay", "First signals and execution", "NL3"),
+    "OT1": (MENTIONS+"/04_optimism_tax", "ot_01_market_structure", "Mention market structure", "OT1"),
+    "OT2": (MENTIONS+"/04_optimism_tax", "ot_02_calibration", "YES calibration and costs", "OT2"),
+    "OT3": (MENTIONS+"/04_optimism_tax", "ot_03_conditional_optimism", "Conditional optimism", "OT3"),
+    "OT4": (MENTIONS+"/04_optimism_tax", "ot_04_price_evolution", "Price evolution", "OT4"),
+    "OT5": (MENTIONS+"/04_optimism_tax", "ot_05_execution", "NO execution and stress tests", "OT5"),
+    "OT6": (MENTIONS+"/04_optimism_tax", "ot_06_validation", "Walk-forward validation", "OT6"),
+    "MP1": (MENTIONS+"/05_point_in_time", "mp_01_lifecycle_prices", "Lifecycle pricing coverage", "MP1"),
+    "MP2": (MENTIONS+"/05_point_in_time", "mp_02_event_clocks", "Historical event clocks", "MP2"),
+    "MP3": (MENTIONS+"/05_point_in_time", "mp_03_train_validation_test", "Chronological model evaluation", "MP3"),
 }
 TRACKS = {SHARED: "Shared EDA", RT: "Rotten Tomatoes", MENTIONS: "Mentions"}
 

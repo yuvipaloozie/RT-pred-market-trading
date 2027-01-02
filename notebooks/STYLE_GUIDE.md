@@ -14,7 +14,7 @@ Use [EDA-01](00_shared_eda/eda_01_market_screen.html) for a market comparison an
 | Page title | A question the study answers | Can a NO buyer capture the gap? |
 | Section | Two-digit number, middle dot and question | 03 · Does timing change the result? |
 
-Reserve folder 00 for shared EDA. Strategy 01 covers Rotten Tomatoes (RT). Strategy 02 covers Mentions. Within `02_mentions/`, keep the entertainment studies EM-01 and EM-02 in `00_submarket_eda/` and the combined earnings and entertainment studies MN-01 through MN-05 in `01_combined_research/`. Each stage has its own prefix and starts at 01. Number future verticals from 03.
+Reserve folder 00 for shared EDA. Strategy 01 covers Rotten Tomatoes (RT). Strategy 02 covers Mentions. Within `02_mentions/`, keep the entertainment studies EM-01 and EM-02 in `00_submarket_eda/` and the combined earnings and entertainment studies MN-01 through MN-05 in `01_combined_research/`. Each stage has its own prefix and starts at 01. Use 02 for EB, 03 for NL, 04 for OT and 05 for MP within Mentions. Keep the market-wide OT sequence independent of the earnings forecasts. Number future verticals from 03.
 
 Keep published IDs stable. Fix errors in place and record material revisions. Give a new study the next number. Keep dates, version labels and model names out of filenames unless they define the subject. Use the original phase numbers only when referring to historical runs, scripts or the [phase crosswalk](README.md).
 

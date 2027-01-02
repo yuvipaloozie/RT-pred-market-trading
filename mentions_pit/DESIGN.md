@@ -1,0 +1,21 @@
+# Mentions · Frozen time and evaluation rules
+
+Scope is the OT single-mention inventory from the December 28, 2026 series vintage. Keep unresolved, early-closed and unpriced listings in coverage. January 2, 2027 00:00 UTC is the exclusive decision and outcome cutoff. Younger markets are right-censored. This is a historical reconstruction. OT and other research have already examined portions of the outcomes.
+
+## Two clocks
+
+* Listing age measures time since each recorded opening rounded upward to the hour. Observe exact candles at +1, +6, +24, +48, +72, +168 and +336 hours. Decide 60 seconds later. This clock can include speech already in progress. It cannot be interpreted as an advance forecast of an event.
+* Advance forecasts use the published schedule at 168, 96, 72, 48, 24, 12, 6, 3, 2 or 1 hours before the announced start. The source version must predate the decision. Ignore tentative, indirect, undated and ambiguous references. A checkpoint fires once per event and horizon. Scheduled times can differ from actual starts. A calendar published ahead of a season can become stale. Play timestamps remain diagnostic only.
+* Require a completed candle ending at the latest UTC hour at least one minute before the decision, with a positive bid, strictly higher ask and both below par. Never carry forward a prior candle. No new decisions after a recorded close or first event settlement. Assign labels only when a recorded binary settlement is available. Time fields represent exchange time, not proof of contemporaneous receipt.
+
+## Splits fixed before fitting
+
+Use the earliest recorded opening in a group of related events. All sibling phrases, segments assigned to one broadcast and events sharing a milestone remain together. The retrospective grouping is for dependence control only. It cannot enter predictors or trigger orders. Train on groups opening before September 1, 2026 UTC. Validate from September 1 through October 31. Test from November 1 through the cutoff. The original October 15 boundary left zero qualifying advance validation triggers. On the initial timing screen, November 1 supplied 123 candidate validation events and 63 test events before quote requirements. These dates were chosen after inspecting calendar support, including the late-August exchange metadata refresh. Never reassign a group because its later listings cross a boundary. Keep those rows in the audit ledger, outside the original scoring window.
+
+For each clock and horizon separately, the validation fit uses only earlier groups, decisions and binary settlements strictly before September 1. Evaluate challengers against the midpoint on the same rows, weighting each group equally. Select by Brier loss using only validation labels released before November 1. Refit the selected rule on all earlier available training and validation labels at the test boundary. No update within the test. The test is a retrospective replay, not a pristine holdout. A real prospective test needs newly captured vintages and outcomes.
+
+The raw midpoint is always eligible. Fit challengers only with at least 30 resolved groups and both outcome classes. Require at least ten resolved validation groups to select a challenger. Fix logistic offset ridge penalty at 10. The first challenger recalibrates the midpoint on the log-odds scale. The second adds current spread and completed-hour trading volume. No outcome, calendar revision from the future, future trade, full-market volume or final duration is a predictor. Report all horizons, eligibility losses and opening-week bootstrap uncertainty. This is a forecasting benchmark, not a trading strategy.
+
+## Calendar audit amendment
+
+The initial replay exposed six decisions after first play in three games. Before final reporting we added five documented schedule revisions for NFL Weeks 14 and 16, Charlotte on January 31 and Memphis on February 2. Source links are in versions.csv. Date-only notices enter at midnight Eastern the next day. The Memphis preview enters an hour after publication. The dates, features and selection rules are unchanged. This targeted calendar repair is retrospective. Earlier forecasts retain their contemporary schedules and unobserved revisions may remain.

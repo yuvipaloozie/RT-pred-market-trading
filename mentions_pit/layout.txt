@@ -1,0 +1,3 @@
+    "MP1": (MENTIONS+"/05_point_in_time", "mp_01_lifecycle_prices", "Lifecycle pricing coverage", "MP1"),
+    "MP2": (MENTIONS+"/05_point_in_time", "mp_02_event_clocks", "Historical event clocks", "MP2"),
+    "MP3": (MENTIONS+"/05_point_in_time", "mp_03_train_validation_test", "Chronological model evaluation", "MP3"),
